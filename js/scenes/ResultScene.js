@@ -25,9 +25,9 @@ class ResultScene extends Phaser.Scene {
     const panel = this.add.container(WIDTH / 2, HEIGHT / 2 - 40);
     const g = this.add.graphics();
     g.fillStyle(0x1d1f33, 1);
-    g.fillRoundedRect(-300, -300, 600, 620, 36);
+    g.fillRoundedRect(-300, -300, 600, 720, 36);
     g.fillStyle(look.panel, 1);
-    g.fillRoundedRect(-290, -290, 580, 600, 30);
+    g.fillRoundedRect(-290, -290, 580, 700, 30);
     const title = this.add.text(0, -190, look.title, {
       fontFamily: CONFIG.FONT, fontSize: '110px', fontStyle: 'bold', color: look.color, stroke: '#1d1f33', strokeThickness: 14,
     }).setOrigin(0.5);
@@ -42,7 +42,8 @@ class ResultScene extends Phaser.Scene {
 
     const again = createButton(this, 0, 120, 440, 100, '같은 카드로 다시', () => this.restart(true));
     const fresh = createButton(this, 0, 240, 440, 100, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0);
-    panel.add([again, fresh]);
+    const home = createButton(this, 0, 350, 300, 76, '처음 화면', () => this.goTitle(), 0x5a5f8a);
+    panel.add([again, fresh, home]);
 
     panel.setScale(0.3);
     this.tweens.add({ targets: panel, scale: 1, duration: 450, ease: 'Back.easeOut' });
@@ -68,9 +69,14 @@ class ResultScene extends Phaser.Scene {
     }
   }
 
+  goTitle() {
+    this.scene.stop('Battle');
+    this.scene.start('Title');
+  }
+
   restart(sameDeck) {
     this.scene.stop('Battle');
-    if (sameDeck) this.scene.start('Battle', { deck: this.data_.deck });
+    if (sameDeck) this.scene.start('Battle', { deck: this.data_.deck, enemyDeck: this.data_.enemyDeck });
     else this.scene.start('Draft');
   }
 }

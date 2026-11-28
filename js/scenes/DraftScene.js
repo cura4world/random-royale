@@ -1,103 +1,153 @@
-// 판 시작: 무작위 카드 6장 중 4장을 고른다.
+// 카드 고르기 (4라운드 드래프트).
+// 라운드마다 무작위 카드 3장 중 1장을 골라 덱 4장을 만든다. 같은 카드는 최대 2장.
+// 컴퓨터도 같은 규칙으로 덱을 만들고, 다 고르면 서로의 덱을 보여 준 뒤 전투를 시작한다.
 class DraftScene extends Phaser.Scene {
   constructor() {
     super('Draft');
   }
 
-  // 무작위 카드 n장. 유닛 종류가 n보다 적으면 종류마다 고르게 반복해서 채운다.
-  static deal(n = CONFIG.DRAFT_OFFER) {
-    const keys = Object.keys(UNITS);
-    let pool = [];
-    while (pool.length < n) pool = pool.concat(keys);
-    if (keys.length >= n) pool = keys.slice();
-    return Phaser.Utils.Array.Shuffle(pool.slice()).slice(0, n);
+  // 한 라운드에 보여 줄 카드: 서로 다른 종류 DRAFT_CHOICES 장. 덱에 이미 최대 장수만큼 있는 카드는 빼고.
+  static offer(deck = []) {
+    const keys = Object.keys(UNITS).filter((k) => deck.filter((x) => x === k).length < CONFIG.DECK_MAX_COPIES);
+    return Phaser.Utils.Array.Shuffle(keys.slice()).slice(0, CONFIG.DRAFT_CHOICES);
   }
 
   create() {
     const { WIDTH, HEIGHT } = CONFIG;
+    this.levelKey = SETTINGS.level();
     this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x14182b).setOrigin(0);
-    // 배경 장식 줄무늬
     const g = this.add.graphics();
     for (let i = 0; i < 14; i++) {
       g.fillStyle(i % 2 ? 0x181d35 : 0x14182b, 1);
       g.fillRect(0, i * 100, WIDTH, 100);
     }
 
-    this.add.text(WIDTH / 2, 130, '랜덤 로얄', {
-      fontFamily: CONFIG.FONT, fontSize: '84px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 12,
+    this.add.text(WIDTH / 2, 92, '카드 고르기', {
+      fontFamily: CONFIG.FONT, fontSize: '64px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 10,
     }).setOrigin(0.5);
-    this.add.text(WIDTH / 2, 225, '이번 판에 쓸 카드 4장을 고르세요', {
-      fontFamily: CONFIG.FONT, fontSize: '32px', color: '#ffffff',
+    // 처음 화면으로 돌아가기
+    const back = this.add.text(36, 92, '‹', {
+      fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#9fb4ff',
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+    back.on('pointerup', () => this.scene.start('Title'));
+    this.roundText = this.add.text(WIDTH / 2, 170, '', {
+      fontFamily: CONFIG.FONT, fontSize: '32px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
-    this.countText = this.add.text(WIDTH / 2, 280, '', {
-      fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#9fb4ff',
-    }).setOrigin(0.5);
-
-    this.offer = DraftScene.deal();
-    this.selected = []; // 고른 카드 칸 번호 (순서대로)
-    this.cards = [];
-
-    const cols = [140, 360, 580];
-    const rows = [490, 800];
-    this.offer.forEach((key, i) => {
-      const x = cols[i % 3];
-      const y = rows[Math.floor(i / 3)];
-      const card = createCardView(this, x, y, key, 200, true);
-      const glow = this.add.graphics();
-      glow.lineStyle(10, 0xffd23f, 1);
-      glow.strokeRoundedRect(-card.cardW / 2 - 8, -card.cardH / 2 - 8, card.cardW + 16, card.cardH + 16, 26);
-      glow.setVisible(false);
-      card.addAt(glow, 0);
-      const badge = this.add.circle(card.cardW / 2 - 18, -card.cardH / 2 + 18, 26, 0xffd23f).setStrokeStyle(5, 0x1d1f33).setVisible(false);
-      const badgeText = this.add.text(badge.x, badge.y, '', {
-        fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#1d1f33',
-      }).setOrigin(0.5).setVisible(false);
-      card.add([badge, badgeText]);
-      card.glow = glow;
-      card.badge = badge;
-      card.badgeText = badgeText;
-
-      card.frame.setInteractive({ useHandCursor: true });
-      card.frame.on('pointerup', () => this.toggle(i));
-      this.cards.push(card);
-    });
-
-    this.startBtn = createButton(this, WIDTH / 2, 1080, 380, 110, '전투 시작!', () => this.startBattle());
-    this.add.text(WIDTH / 2, 1180, '카드에는 레벨이 없어요. 실력으로만 겨뤄요!', {
-      fontFamily: CONFIG.FONT, fontSize: '24px', color: '#8a93b8',
+    this.helpText = this.add.text(WIDTH / 2, 216, '마음에 드는 카드 1장을 누르세요 (같은 카드는 2장까지)', {
+      fontFamily: CONFIG.FONT, fontSize: '24px', color: '#9fb4ff',
     }).setOrigin(0.5);
 
-    this.refresh();
-  }
-
-  toggle(i) {
-    const at = this.selected.indexOf(i);
-    if (at >= 0) {
-      this.selected.splice(at, 1);
-    } else if (this.selected.length < CONFIG.HAND_SIZE) {
-      this.selected.push(i);
-      this.tweens.add({ targets: this.cards[i], scale: 1.06, duration: 90, yoyo: true });
-    } else {
-      this.cameras.main.shake(120, 0.004);
+    // 내 덱 칸 (아래)
+    this.add.text(WIDTH / 2, 800, '내 덱', {
+      fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#c9cfe8',
+    }).setOrigin(0.5);
+    this.slotX = (i) => 105 + i * 170;
+    this.slotY = 930;
+    this.slotW = 130;
+    const sg = this.add.graphics();
+    for (let i = 0; i < CONFIG.DRAFT_ROUNDS; i++) {
+      sg.lineStyle(4, 0x3b4270, 1);
+      sg.fillStyle(0x1b2040, 1);
+      const h = this.slotW * 1.37;
+      sg.fillRoundedRect(this.slotX(i) - this.slotW / 2, this.slotY - h / 2, this.slotW, h, 14);
+      sg.strokeRoundedRect(this.slotX(i) - this.slotW / 2, this.slotY - h / 2, this.slotW, h, 14);
+      this.add.text(this.slotX(i), this.slotY, String(i + 1), {
+        fontFamily: CONFIG.FONT, fontSize: '40px', fontStyle: 'bold', color: '#3b4270',
+      }).setOrigin(0.5);
     }
-    this.refresh();
+
+    this.deck = [];
+    this.enemyDeck = [];
+    this.offerCards = [];
+    this.busy = false;
+    this.nextRound();
   }
 
-  refresh() {
-    this.cards.forEach((card, i) => {
-      const order = this.selected.indexOf(i);
-      const on = order >= 0;
-      card.glow.setVisible(on);
-      card.badge.setVisible(on);
-      card.badgeText.setVisible(on).setText(on ? String(order + 1) : '');
-      card.setAlpha(on || this.selected.length < CONFIG.HAND_SIZE ? 1 : 0.55);
+  nextRound() {
+    const r = this.deck.length;
+    if (r >= CONFIG.DRAFT_ROUNDS) {
+      this.showDecks();
+      return;
+    }
+    this.roundText.setText(`${r + 1} / ${CONFIG.DRAFT_ROUNDS} 라운드`);
+    this.offer = DraftScene.offer(this.deck);
+    // 컴퓨터도 같은 라운드에 자기 카드를 고른다 (보이지 않게)
+    this.enemyDeck.push(EnemyAI.draftPick(DraftScene.offer(this.enemyDeck), this.enemyDeck, this.levelKey));
+
+    const xs = [125, 360, 595];
+    this.offerCards = this.offer.map((key, i) => {
+      const card = createCardView(this, xs[i], 500, key, 200, true);
+      card.frame.setInteractive({ useHandCursor: true });
+      card.frame.on('pointerup', () => this.pick(i));
+      card.setScale(0.2).setAlpha(0);
+      this.tweens.add({ targets: card, scale: 1, alpha: 1, duration: 260, delay: i * 70, ease: 'Back.easeOut' });
+      return card;
     });
-    this.countText.setText(`${this.selected.length} / ${CONFIG.HAND_SIZE}`);
-    this.startBtn.setEnabled(this.selected.length === CONFIG.HAND_SIZE);
+  }
+
+  // i 번째 카드를 고른다. instant = 연출 없이 바로 (테스트 도우미용)
+  pick(i, instant = false) {
+    if (this.busy || !this.offer || i < 0 || i >= this.offer.length) return;
+    const key = this.offer[i];
+    const slot = this.deck.length;
+    this.deck.push(key);
+    const chosen = this.offerCards[i];
+    const others = this.offerCards.filter((_, j) => j !== i);
+    this.offerCards = [];
+    this.offer = null;
+
+    const placeInSlot = () => {
+      chosen.destroy();
+      const mini = createCardView(this, this.slotX(slot), this.slotY, key, this.slotW);
+      if (!instant) {
+        mini.setScale(1.25);
+        this.tweens.add({ targets: mini, scale: 1, duration: 180, ease: 'Back.easeOut' });
+      }
+    };
+
+    if (instant) {
+      others.forEach((c) => c.destroy());
+      placeInSlot();
+      this.nextRound();
+      return;
+    }
+    this.busy = true;
+    others.forEach((c) => this.tweens.add({ targets: c, alpha: 0, scale: 0.8, duration: 180, onComplete: () => c.destroy() }));
+    this.tweens.add({
+      targets: chosen,
+      x: this.slotX(slot),
+      y: this.slotY,
+      scale: this.slotW / 200,
+      duration: 320,
+      ease: 'Cubic.easeInOut',
+      onComplete: () => {
+        placeInSlot();
+        this.busy = false;
+        this.nextRound();
+      },
+    });
+  }
+
+  // 다 골랐으면: 컴퓨터 덱을 공개하고 전투 시작 버튼
+  showDecks() {
+    const { WIDTH } = CONFIG;
+    this.roundText.setText('덱 완성!');
+    this.helpText.setText(`상대(컴퓨터 · ${CONFIG.AI.LEVELS[this.levelKey].label})의 덱이에요. 작전을 세워 보세요`);
+    this.add.text(WIDTH / 2, 300, '컴퓨터 덱', {
+      fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ff9b9b',
+    }).setOrigin(0.5);
+    this.enemyDeck.forEach((key, i) => {
+      const c = createCardView(this, this.slotX(i), 470, key, this.slotW);
+      c.setScale(0.2).setAlpha(0);
+      this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 260, delay: i * 90, ease: 'Back.easeOut' });
+    });
+    this.add.text(WIDTH / 2, 640, 'VS', {
+      fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
+    }).setOrigin(0.5);
+    this.startBtn = createButton(this, WIDTH / 2, 1130, 380, 110, '전투 시작!', () => this.startBattle());
   }
 
   startBattle() {
-    const deck = this.selected.map((i) => this.offer[i]);
-    this.scene.start('Battle', { deck });
+    this.scene.start('Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice() });
   }
 }

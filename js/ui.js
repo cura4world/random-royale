@@ -18,6 +18,8 @@ function createCardView(scene, x, y, key, w, showStats = false) {
     fontFamily: CONFIG.FONT, fontSize: Math.round((showStats ? 30 : 38) * k) + 'px', fontStyle: 'bold',
     color: '#ffffff', stroke: '#1d1f33', strokeThickness: Math.max(3, 6 * k),
   }).setOrigin(0.5);
+  // 이름이 길면(화염 마법사, 그리폰 기수) 카드 폭에 맞게 줄인다
+  if (name.width > w * 0.84) name.setScale((w * 0.84) / name.width);
 
   // 에너지 비용 (왼쪽 위 보라색 방울)
   const bx = -w / 2 + L.costInset * k;
@@ -83,6 +85,11 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
 
   c.setEnabled = (v) => {
     enabled = v;
+    draw();
+  };
+  // 버튼 색 바꾸기 (예: 고른 난이도만 초록)
+  c.setColor = (col) => {
+    color = col;
     draw();
   };
   c.label = text;

@@ -5,8 +5,10 @@ class BattleScene extends Phaser.Scene {
   }
 
   init(data) {
-    this.deck = data.deck || DraftScene.deal(CONFIG.HAND_SIZE);
-    this.enemyDeck = DraftScene.deal().slice(0, CONFIG.HAND_SIZE);
+    this.levelKey = SETTINGS.level();
+    this.deck = data.deck || EnemyAI.buildDeck('easy');
+    // 컴퓨터 덱: 카드 고르기 화면에서 만든 것(상대 덱 공개)을 받고, 없으면 같은 규칙으로 만든다
+    this.enemyDeck = data.enemyDeck || EnemyAI.buildDeck(this.levelKey);
     this.units = [];
     this.projectiles = [];
     this.energy = CONFIG.ENERGY_START;
@@ -46,7 +48,7 @@ class BattleScene extends Phaser.Scene {
     this.createBottomPanel();
     this.setupDragInput();
 
-    this.ai = new EnemyAI(this, this.enemyDeck);
+    this.ai = new EnemyAI(this, this.enemyDeck, this.levelKey);
     this.setSpeed(1); // 다시 시작할 때 이전 배속이 남지 않게
 
     if (CONFIG.DEBUG) this.setupDebug();
@@ -61,7 +63,14 @@ class BattleScene extends Phaser.Scene {
     this.add.text(20, 35, '● 컴퓨터', {
       fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ff8a8a',
     }).setOrigin(0, 0.5).setDepth(3001);
-    this.add.text(WIDTH - 20, 35, '쉬움', {
+    // 컴퓨터 덱 4장 (작은 그림) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
+    this.enemyDeck.forEach((key, i) => {
+      const x = 150 + i * 38;
+      this.add.circle(x, 35, 17, 0x2a2f55).setStrokeStyle(2, 0x4a5285).setDepth(3001);
+      const img = this.add.image(x, 35, UNITS[key].art).setDepth(3002);
+      img.setScale(Math.min(30 / img.width, 30 / img.height));
+    });
+    this.add.text(WIDTH - 20, 35, CONFIG.AI.LEVELS[this.levelKey].label, {
       fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
     }).setOrigin(1, 0.5).setDepth(3001);
     this.timerText = this.add.text(WIDTH / 2, 35, '2:00', {
@@ -158,13 +167,18 @@ class BattleScene extends Phaser.Scene {
     if (def.projectile) {
       ghost.add(this.add.circle(0, 0, def.range + r, 0xffffff, 0.08).setStrokeStyle(3, 0xffffff, 0.5));
     }
-    // 실제 유닛과 같은 배치표(art.js)로 그린다
-    const base = ART.place(this.add.image(0, 0, 'unit_base_player'), 'unit_base_player', r);
-    const img = ART.place(this.add.image(0, 0, def.art), def.art, r);
-    ghost.add([base, img]);
+    // 실제 유닛과 같은 배치표(art.js)로, 실제로 나올 자리(여러 마리면 그 수만큼)에 그린다
+    const imgs = [];
+    const lift = def.flying ? (ART.placement(def.art).lift || 1.2) * r : 0;
+    for (const o of BattleScene.spawnOffsets(def)) {
+      const base = ART.place(this.add.image(o.x, o.y, 'unit_base_player'), 'unit_base_player', r, o.y);
+      const img = ART.place(this.add.image(o.x, o.y, def.art), def.art, r, o.y - lift);
+      ghost.add([base, img]);
+      imgs.push(img);
+    }
     ghost.setAlpha(0.8);
 
-    this.drag = { slot, key: card.key, ghost, img, pointerId: pointer.id, valid: false, x: pointer.worldX, y: pointer.worldY };
+    this.drag = { slot, key: card.key, ghost, imgs, pointerId: pointer.id, valid: false, x: pointer.worldX, y: pointer.worldY };
     card.y = card.homeY - 16;
     this.zoneHint.setVisible(true);
     this.moveDrag(pointer);
@@ -180,8 +194,7 @@ class BattleScene extends Phaser.Scene {
     d.ghost.setPosition(d.x, d.y);
     const enoughEnergy = this.energy >= UNITS[d.key].cost;
     d.valid = this.inZone('player', d.x, d.y) && enoughEnergy;
-    if (d.valid) d.img.clearTint();
-    else d.img.setTint(0xff7070);
+    d.imgs.forEach((img) => (d.valid ? img.clearTint() : img.setTint(0xff7070)));
   }
 
   endDrag(p, insideCanvas) {
@@ -216,33 +229,56 @@ class BattleScene extends Phaser.Scene {
   }
 
   // ---------------- 유닛 · 발사체 ----------------
-  spawnUnit(key, team, x, y) {
-    if (!UNITS[key] || this.phase !== 'playing' || !this.inZone(team, x, y)) return null;
-    const u = new Unit(this, key, team, x, y);
-    this.units.push(u);
-    this.stats[team].spawned += 1;
-    return u;
+  // 카드 한 장에 여러 마리가 나오는 유닛(count)의 자리: 놓은 곳을 가운데로 한 삼각형
+  static spawnOffsets(def) {
+    const n = def.count || 1;
+    if (n === 1) return [{ x: 0, y: 0 }];
+    const d = def.radius * 1.7;
+    return Array.from({ length: n }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / n;
+      return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+    });
   }
 
-  fireProjectile(source, target, key, damage, speed, sx, sy) {
+  spawnUnit(key, team, x, y) {
+    const def = UNITS[key];
+    if (!def || this.phase !== 'playing' || !this.inZone(team, x, y)) return null;
+    let first = null;
+    for (const o of BattleScene.spawnOffsets(def)) {
+      const u = new Unit(this, key, team, x + o.x, y + o.y);
+      this.units.push(u);
+      first = first || u;
+    }
+    this.stats[team].spawned += 1; // 카드 한 장 = 1번 소환
+    return first;
+  }
+
+  // splash > 0 이면 맞은 자리 둘레의 적 모두에게 피해 (화염 마법사)
+  fireProjectile(source, target, key, damage, speed, sx, sy, splash = 0) {
     const img = ART.place(this.add.image(sx, sy, key), key, 1, sy).setDepth(1500);
-    this.projectiles.push({ img, target, damage, speed });
+    this.projectiles.push({ img, target, damage, speed, splash, team: source.team });
   }
 
   updateProjectiles(dt) {
     for (const pr of this.projectiles) {
       if (!pr.target.alive) {
-        pr.done = true;
-        continue;
+        // 범위 공격은 표적이 먼저 쓰러져도 마지막 자리에 떨어진다
+        if (!pr.splash || !pr.last) {
+          pr.done = true;
+          continue;
+        }
+      } else {
+        pr.last = { x: pr.target.x, y: pr.target.aimY, gx: pr.target.x, gy: pr.target.y };
       }
-      const tx = pr.target.x;
-      const ty = pr.target.isTower ? pr.target.aimY : pr.target.y;
+      const tx = pr.last.x;
+      const ty = pr.last.y;
       const dx = tx - pr.img.x;
       const dy = ty - pr.img.y;
       const dist = Math.hypot(dx, dy);
       const step = pr.speed * dt;
       if (dist <= step + 6) {
-        pr.target.takeDamage(pr.damage);
+        if (pr.splash) this.splashDamage(pr, pr.last.gx, pr.last.gy);
+        else pr.target.takeDamage(pr.damage);
         pr.done = true;
         continue;
       }
@@ -256,6 +292,18 @@ class BattleScene extends Phaser.Scene {
     });
   }
 
+  // 범위 피해: (gx, gy) 땅 위치 둘레 splash 반지름 안의 적 유닛 모두 (하늘 유닛 포함). 맞은 표적이 탑이면 탑도.
+  splashDamage(pr, gx, gy) {
+    const enemyTeam = pr.team === 'player' ? 'enemy' : 'player';
+    if (pr.target.alive && pr.target.isTower) pr.target.takeDamage(pr.damage);
+    for (const u of this.units) {
+      if (!u.alive || u.team !== enemyTeam) continue;
+      if (Phaser.Math.Distance.Between(gx, gy, u.x, u.y) - u.radius <= pr.splash) u.takeDamage(pr.damage);
+    }
+    this.ring(gx, gy, 0xff7b29, 20, pr.splash * 2.4, 380, 1600);
+    this.sparks(gx, gy, 10, [0xffd23f, 0xff7b29, 0xff4a2e], pr.splash, 360, 1600);
+  }
+
   // 겹친 유닛 밀어내기 + 같은 유닛끼리 닿으면 합체
   resolveContacts() {
     const us = this.units;
@@ -264,6 +312,7 @@ class BattleScene extends Phaser.Scene {
         const a = us[i];
         const b = us[j];
         if (!a.alive || !b.alive) continue;
+        if (a.flying !== b.flying) continue; // 하늘 유닛과 땅 유닛은 서로 지나간다
         let dx = b.x - a.x;
         let dy = b.y - a.y;
         let d = Math.hypot(dx, dy);
@@ -421,6 +470,7 @@ class BattleScene extends Phaser.Scene {
       enemyHp: Math.ceil(this.towers.enemy.hp),
       stats: this.stats,
       deck: this.deck,
+      enemyDeck: this.enemyDeck,
     };
     this.lastResult = data;
     if (reason === 'time') this.toast('시간 종료!', '#ffffff', 56);

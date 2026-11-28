@@ -59,6 +59,8 @@ MAX_SIDE = {
     "unit_base_player": 256, "unit_base_enemy": 256,
     "proj_arrow": 256, "proj_ball": 128,
     "fx_spark": 64, "fx_ring": 256,
+    # 새 유닛 3종과 불덩이
+    "unit_mage": 512, "unit_scout": 512, "unit_griffon": 512, "proj_fireball": 128,
 }
 # 배경(arena_bg)은 배경 지우기 없이, 게임의 배경 칸 비율에 맞게 잘라서 저장한다.
 # 게임은 배경을 칸 크기로 늘려 그리므로, 비율이 다르면 찌그러진다.

@@ -15,7 +15,7 @@ const game = new Phaser.Game({
   disableContextMenu: true,
   // 테스트 모드에서는 창이 가려져 있어도 게임이 멈추지 않게 타이머로 돌린다
   fps: CONFIG.DEBUG ? { target: 60, forceSetTimeOut: true } : {},
-  scene: [BootScene, DraftScene, BattleScene, ResultScene],
+  scene: [BootScene, TitleScene, HowToScene, DraftScene, BattleScene, ResultScene],
 });
 
 // iOS 사파리: 두 손가락 확대, 더블탭 확대 막기
@@ -40,10 +40,20 @@ if (CONFIG.DEBUG) {
     setSpeed(n) { battle().setSpeed(n); },
     spawn(key, team, x, y) { return !!battle().spawnUnit(key, team, x, y); },
     damageTower(team, amount) { battle().towers[team].takeDamage(amount); },
-    pickDraft(indices = [0, 1, 2, 3]) {
+    // 카드 고르기를 건너뛰고 전투 시작: 라운드마다 picks[i] 번째 카드를 고른다 (await 해서 쓴다)
+    async pickDraft(picks = [0, 0, 0, 0]) {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const d = game.scene.getScene('Draft');
-      indices.forEach((i) => d.toggle(i));
+      if (!game.scene.isActive('Draft')) {
+        game.scene.getScenes(true).forEach((s) => s.scene.stop());
+        d.offer = null;
+        game.scene.start('Draft');
+      }
+      for (let i = 0; i < 60 && !(game.scene.isActive('Draft') && d.offer); i++) await wait(50);
+      d.busy = false;
+      picks.forEach((i) => d.pick(i, true));
       d.startBattle();
+      await wait(300);
     },
     state() {
       const b = battle();

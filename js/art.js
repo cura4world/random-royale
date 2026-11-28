@@ -13,7 +13,11 @@ const ART = (() => {
 
   // 일부러 그림을 만들지 않고 도형을 쓰는 키. 파일을 불러오지 않아서 콘솔에 404 가 생기지 않는다.
   // 나중에 그림을 만들어 넣으면 여기서 그 키를 지우면 된다.
-  const SHAPE_ONLY = ['fx_spark', 'fx_ring'];
+  const SHAPE_ONLY = [
+    'fx_spark', 'fx_ring',
+    // 새 유닛 3종과 불덩이: 그림을 만드는 중. 그림을 assets/raw 에 넣고 처리한 뒤 여기서 지운다.
+    'unit_mage', 'unit_scout', 'unit_griffon', 'proj_fireball',
+  ];
 
   // ==================================================================
   // 그림 배치표: 각 그림을 화면에 "얼마나 크게, 어디에" 그릴지.
@@ -39,6 +43,10 @@ const ART = (() => {
     unit_swordsman: { ...UNIT_DEFAULT },
     unit_archer: { ...UNIT_DEFAULT },
     unit_giant: { ...UNIT_DEFAULT },
+    unit_mage: { ...UNIT_DEFAULT },
+    unit_scout: { ...UNIT_DEFAULT },
+    // 하늘 유닛: lift = 땅(발밑 고리)에서 그림을 얼마나 띄울지 (radius 의 배수). 체력 바도 같이 올라간다.
+    unit_griffon: { ...UNIT_DEFAULT, lift: 1.3 },
     // 유닛 발밑 팀 고리 (숫자 × radius, 유닛 중심 기준)
     unit_base_player: { width: 2.6, y: 0.75 },
     unit_base_enemy: { width: 2.6, y: 0.75 },
@@ -59,6 +67,7 @@ const ART = (() => {
     // ---- 발사체 (픽셀) ----
     proj_arrow: { width: 40 },
     proj_ball: { width: 22 },
+    proj_fireball: { width: 30 },
 
     // ---- 카드 (가로 200px 카드 기준 픽셀. 전투 화면의 작은 카드는 비율대로 줄어든다) ----
     //   icon*  카드 안 유닛 그림 위치와 들어갈 상자 크기(가로·세로 중 먼저 닿는 쪽에 맞춤)
@@ -155,6 +164,22 @@ const ART = (() => {
         g.fillPoints(pts, true);
         g.strokePoints(pts, true);
         eyeY = 60;
+        break;
+      }
+      case 'wings': {
+        // 날개 달린 몸 (하늘 유닛)
+        const wing = shade(color, 0.45);
+        g.fillStyle(wing, 1);
+        const left = [{ x: 44, y: 58 }, { x: 4, y: 28 }, { x: 10, y: 60 }, { x: 2, y: 84 }, { x: 46, y: 78 }];
+        const right = left.map((p) => ({ x: 128 - p.x, y: p.y }));
+        g.fillPoints(left, true);
+        g.strokePoints(left, true);
+        g.fillPoints(right, true);
+        g.strokePoints(right, true);
+        g.fillStyle(color, 1);
+        g.fillCircle(64, 66, 40);
+        g.strokeCircle(64, 66, 40);
+        eyeY = 62;
         break;
       }
       default: // circle
@@ -274,6 +299,14 @@ const ART = (() => {
     g.fillTriangle(36, 0, 48, 6, 36, 12);
     g.fillStyle(0xffffff, 1);
     g.fillTriangle(0, 1, 10, 6, 0, 11);
+  });
+  register('proj_fireball', 32, 32, (g) => {
+    g.fillStyle(0xff4a2e, 1);
+    g.fillCircle(16, 16, 15);
+    g.fillStyle(0xffa53b, 1);
+    g.fillCircle(16, 16, 10);
+    g.fillStyle(0xffe066, 1);
+    g.fillCircle(14, 14, 5);
   });
   register('proj_ball', 24, 24, (g) => {
     g.fillStyle(OUTLINE, 1);

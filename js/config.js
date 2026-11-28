@@ -11,7 +11,6 @@ const CONFIG = {
   ENERGY_PER_SECOND: 1,      // 약 1초에 1씩
 
   HAND_SIZE: 4,              // 카드 칸 수
-  DRAFT_OFFER: 6,            // 판 시작 때 보여주는 카드 수
   LOCKED_SLOTS: 2,           // 잠긴 카드 칸 (아들이 채울 자리)
 
   MERGE: {
@@ -43,12 +42,33 @@ const CONFIG = {
     ENEMY_ZONE: { x: 24, y: 86, w: 672, h: 414 },
   },
 
+  // 컴퓨터 난이도. 시작 화면에서 고른다. 숫자를 바꾸면 컴퓨터가 세지거나 약해진다.
+  //   MIN_GAP        카드 사이 최소 간격 (초). 줄이면 더 자주 낸다
+  //   EXTRA_GAP      여기에 0~이 값만큼 무작위로 더 기다림
+  //   REACT_CHANCE   다가오는 내 유닛에 맞대응할 확률
+  //   COUNTER_CHANCE 맞대응할 때 상성이 좋은 카드(units.js 의 goodVs)를 고를 확률
+  //   MERGE_CHANCE   자기 유닛 위에 같은 카드를 겹쳐 일부러 합체시킬 확률
+  //   PUSH           거인을 낸 뒤 원거리 유닛을 뒤에 붙여 함께 밀기
+  //   SMART_DRAFT    카드 고르기에서 역할(하늘 공격, 탑 공격 등)을 생각해서 고르기
   AI: {
     THINK_INTERVAL: 0.6,     // 몇 초마다 생각할지
-    MIN_GAP: 4.0,            // 카드 사이 최소 간격 (초). 줄이면 컴퓨터가 더 세진다
-    EXTRA_GAP: 3.0,          // 여기에 0~이 값만큼 무작위로 더 기다림
-    REACT_CHANCE: 0.35,      // 내 유닛에 대응해서 낼 확률
+    DEFAULT_LEVEL: 'easy',
+    LEVELS: {
+      easy: {
+        label: '쉬움', MIN_GAP: 4.0, EXTRA_GAP: 3.0, REACT_CHANCE: 0.35,
+        COUNTER_CHANCE: 0.25, MERGE_CHANCE: 0, PUSH: false, SMART_DRAFT: false,
+      },
+      normal: {
+        label: '보통', MIN_GAP: 2.2, EXTRA_GAP: 1.6, REACT_CHANCE: 0.7,
+        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true,
+      },
+      // 어려움(hard)은 아들이 숫자를 정해서 여기에 추가하면 시작 화면에 자동으로 나온다
+    },
   },
+
+  DRAFT_ROUNDS: 4,           // 카드 고르기 라운드 수 (= 덱 카드 수)
+  DRAFT_CHOICES: 3,          // 라운드마다 보여 줄 카드 수
+  DECK_MAX_COPIES: 2,        // 같은 카드는 덱에 최대 몇 장
 
   COLORS: {
     player: 0x3b82f6,
@@ -61,3 +81,22 @@ const CONFIG = {
 
 // 주소 끝에 ?debug=1 을 붙이면 테스트 도우미가 켜진다.
 CONFIG.DEBUG = new URLSearchParams(location.search).get('debug') === '1';
+
+// 폰에 기억하는 설정 (난이도, 사용법을 봤는지)
+const SETTINGS = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem('rr.' + key);
+      return v === null ? fallback : JSON.parse(v);
+    } catch (e) {
+      return fallback;
+    }
+  },
+  set(key, value) {
+    try { localStorage.setItem('rr.' + key, JSON.stringify(value)); } catch (e) { /* 저장 못 해도 게임은 진행 */ }
+  },
+  level() {
+    const k = SETTINGS.get('difficulty', CONFIG.AI.DEFAULT_LEVEL);
+    return CONFIG.AI.LEVELS[k] ? k : CONFIG.AI.DEFAULT_LEVEL;
+  },
+};

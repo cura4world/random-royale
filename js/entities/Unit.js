@@ -7,6 +7,7 @@ class Unit {
     this.team = team;
     this.tier = tier;
     this.alive = true;
+    this.flying = !!this.def.flying; // 하늘 유닛: 땅 유닛과 부딪히지 않고, 하늘을 때릴 수 있는 적만 공격 가능
     this.deployTimer = 0.5;          // 막 나온 뒤 잠깐은 움직이지 않음
     this.attackTimer = 0.3;          // 첫 공격까지 준비 시간
     this.target = null;
@@ -51,9 +52,13 @@ class Unit {
     const r = this.radius;
     ART.place(this.sprite, this.def.art, r);
     ART.place(this.base, 'unit_base_' + this.team, r);
+    // 하늘 유닛은 그림과 체력 바를 위로 띄운다 (발밑 고리는 땅에 남아 그림자 역할)
+    this.lift = this.flying ? (this.look.lift || 1.2) * r : 0;
+    this.sprite.y -= this.lift;
+    this.spriteBaseY = this.sprite.y;
 
     this.barW = Math.max(36, r * 2);
-    const barY = this.look.hpBarY * r;
+    const barY = this.look.hpBarY * r - this.lift;
     this.hpBg.setPosition(-this.barW / 2, barY).setSize(this.barW, 9);
     this.hpFill.setPosition(-this.barW / 2 + 1.5, barY).setSize(this.barW - 3, 5);
     this.tierText.setPosition(0, barY - 16).setText(this.tier > 1 ? '★'.repeat(this.tier) : '');
@@ -68,6 +73,20 @@ class Unit {
     return !!this.def.projectile;
   }
 
+  // 하늘 유닛을 때릴 수 있나: hitsAir 를 따로 정하지 않았으면 원거리 유닛만 가능
+  get hitsAir() {
+    return this.def.hitsAir !== undefined ? !!this.def.hitsAir : this.isRanged;
+  }
+
+  canTarget(other) {
+    return !other.flying || this.hitsAir;
+  }
+
+  // 화살·포탄이 노리는 지점의 y (하늘 유닛은 띄운 높이)
+  get aimY() {
+    return this.y - this.lift;
+  }
+
   findTarget() {
     const enemyTeam = this.team === 'player' ? 'enemy' : 'player';
     const tower = this.scene.towers[enemyTeam];
@@ -77,6 +96,7 @@ class Unit {
     let bestD = best ? this.edgeDist(best) : Infinity;
     for (const u of this.scene.units) {
       if (!u.alive || u.team === this.team) continue;
+      if (!this.canTarget(u)) continue; // 근접 유닛은 하늘 유닛을 건너뛰고 다음 적이나 탑으로 간다
       const d = this.edgeDist(u);
       if (d < bestD) {
         best = u;
@@ -92,7 +112,13 @@ class Unit {
 
   update(dt) {
     if (!this.alive) return;
-    this.container.setDepth(this.y);
+    // 하늘 유닛은 땅 유닛보다 항상 위에 그린다
+    this.container.setDepth(this.flying ? 1000 + this.y : this.y);
+    if (this.flying) {
+      // 날갯짓하듯 살짝 위아래로
+      this.flapT = (this.flapT || 0) + dt * 6;
+      this.sprite.y = this.spriteBaseY + Math.sin(this.flapT) * this.radius * 0.12;
+    }
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.deployTimer > 0) {
       this.deployTimer -= dt;
@@ -123,13 +149,14 @@ class Unit {
 
   attack(target) {
     if (this.isRanged) {
-      this.scene.fireProjectile(this, target, this.def.projectile, this.damage, this.def.projectileSpeed || 600, this.x, this.y + this.look.shootY * this.radius);
+      this.scene.fireProjectile(this, target, this.def.projectile, this.damage, this.def.projectileSpeed || 600,
+        this.x, this.y + this.look.shootY * this.radius - this.lift, this.def.splash || 0);
       // 활 쏘는 반동
       this.scene.tweens.add({ targets: this.sprite, scaleY: this.sprite.scaleY * 0.85, duration: 70, yoyo: true });
     } else {
       // 근접: 상대 쪽으로 살짝 찌르기
       const ang = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y);
-      const baseY = this.look.y * this.radius; // 찌른 뒤 돌아올 원래 그림 위치
+      const baseY = this.spriteBaseY; // 찌른 뒤 돌아올 원래 그림 위치
       this.scene.tweens.add({
         targets: this.sprite,
         x: Math.cos(ang) * this.radius * 0.5,
@@ -145,7 +172,7 @@ class Unit {
   takeDamage(amount) {
     if (!this.alive) return;
     this.hp -= amount;
-    this.scene.showDamage(this.x, this.y - this.radius, amount, this.team);
+    this.scene.showDamage(this.x, this.y - this.radius - this.lift, amount, this.team);
     this.scene.flash(this.sprite);
     this.refreshBar();
     if (this.hp <= 0) this.die();
@@ -157,7 +184,8 @@ class Unit {
       this.team === other.team &&
       this.key === other.key &&
       this.tier === other.tier &&
-      this.tier < CONFIG.MERGE.MAX_TIER;
+      this.tier < CONFIG.MERGE.MAX_TIER &&
+      !this.def.noMerge;             // 정찰대처럼 여러 마리가 나오는 유닛은 합체하지 않음
   }
 
   // other 를 흡수해서 한 단계 위 유닛이 된다.

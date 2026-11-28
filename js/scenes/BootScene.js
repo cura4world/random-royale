@@ -1,4 +1,4 @@
-// 그림을 불러오고, 없는 그림은 도형으로 만든 뒤 카드 고르기 화면으로 넘어간다.
+// 그림을 불러오고, 없는 그림은 도형으로 만든 뒤 시작 화면으로 넘어간다.
 class BootScene extends Phaser.Scene {
   constructor() {
     super('Boot');
@@ -14,6 +14,6 @@ class BootScene extends Phaser.Scene {
 
   create() {
     ART.createFallbacks(this);
-    this.scene.start('Draft');
+    this.scene.start('Title');
   }
 }

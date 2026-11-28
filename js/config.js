@@ -69,6 +69,7 @@ const CONFIG = {
   DRAFT_ROUNDS: 4,           // 카드 고르기 라운드 수 (= 덱 카드 수)
   DRAFT_CHOICES: 3,          // 라운드마다 보여 줄 카드 수
   DECK_MAX_COPIES: 2,        // 같은 카드는 덱에 최대 몇 장
+  RESULT_LOCK_MS: 800,       // 결과 화면이 뜬 뒤 버튼이 눌리지 않는 시간 (잘못 눌림 막기)
 
   COLORS: {
     player: 0x3b82f6,

@@ -44,6 +44,8 @@ class ResultScene extends Phaser.Scene {
     const fresh = createButton(this, 0, 240, 440, 100, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0);
     const home = createButton(this, 0, 350, 300, 76, '처음 화면', () => this.goTitle(), 0x5a5f8a);
     panel.add([again, fresh, home]);
+    // 결과 화면이 뜬 뒤 0.8초는 버튼이 눌리지 않게 (전투 중 누르던 손가락에 잘못 눌림 막기)
+    [again, fresh, home].forEach((b) => b.lockFor(CONFIG.RESULT_LOCK_MS));
 
     panel.setScale(0.3);
     this.tweens.add({ targets: panel, scale: 1, duration: 450, ease: 'Back.easeOut' });

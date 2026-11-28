@@ -73,17 +73,34 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   };
   draw();
 
+  // 버튼 위에서 눌렀다가 버튼 위에서 뗄 때만 눌린 것으로 친다.
+  // (다른 곳에서 끌던 손가락을 버튼 위에서 떼면 무시 — 예: 전투 중 카드를 끌다 결과 화면이 뜬 경우)
+  let pressed = false;
+  let lockedUntil = 0;
+  const locked = () => performance.now() < lockedUntil;
   hit.on('pointerdown', () => {
-    if (!enabled) return;
+    if (!enabled || locked()) return;
+    pressed = true;
     c.setScale(0.95);
   });
-  hit.on('pointerout', () => c.setScale(1));
+  hit.on('pointerout', () => {
+    pressed = false;
+    c.setScale(1);
+  });
   hit.on('pointerup', () => {
     c.setScale(1);
-    if (!enabled) return;
+    const wasPressed = pressed;
+    pressed = false;
+    if (!enabled || !wasPressed || locked()) return;
     SOUND.play(scene, 'ui_click');
     onClick();
   });
+
+  // ms 동안 눌리지 않게 (화면이 막 떴을 때 잘못 눌림 막기)
+  c.lockFor = (ms) => {
+    lockedUntil = performance.now() + ms;
+    pressed = false;
+  };
 
   c.setEnabled = (v) => {
     enabled = v;

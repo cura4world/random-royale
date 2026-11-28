@@ -233,6 +233,17 @@ class BattleScene extends Phaser.Scene {
     }
   }
 
+  // 끌던 카드를 소환 없이 제자리로 (판이 끝나는 순간 등)
+  cancelDrag() {
+    const d = this.drag;
+    if (!d) return;
+    this.drag = null;
+    d.ghost.destroy();
+    this.zoneHint.setVisible(false);
+    const card = this.cardViews[d.slot];
+    card.y = card.homeY;
+  }
+
   inZone(team, x, y) {
     const z = team === 'player' ? CONFIG.LAYOUT.PLAYER_ZONE : CONFIG.LAYOUT.ENEMY_ZONE;
     return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
@@ -478,11 +489,7 @@ class BattleScene extends Phaser.Scene {
   endMatch(result, reason) {
     this.phase = 'ending';
     SOUND.stopMusic(this);
-    if (this.drag) {
-      this.drag.ghost.destroy();
-      this.drag = null;
-      this.zoneHint.setVisible(false);
-    }
+    this.cancelDrag(); // 끌던 카드는 놓지 않고 취소 (손을 떼도 아무 일 없음)
     const data = {
       result,
       reason,

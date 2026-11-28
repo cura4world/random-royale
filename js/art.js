@@ -15,8 +15,7 @@ const ART = (() => {
   // 나중에 그림을 만들어 넣으면 여기서 그 키를 지우면 된다.
   const SHAPE_ONLY = [
     'fx_spark', 'fx_ring',
-    // 새 유닛 3종과 불덩이: 그림을 만드는 중. 그림을 assets/raw 에 넣고 처리한 뒤 여기서 지운다.
-    'unit_mage', 'unit_scout', 'unit_griffon', 'proj_fireball',
+    'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
   ];
 
   // ==================================================================
@@ -44,9 +43,12 @@ const ART = (() => {
     unit_archer: { ...UNIT_DEFAULT },
     unit_giant: { ...UNIT_DEFAULT },
     unit_mage: { ...UNIT_DEFAULT },
-    unit_scout: { ...UNIT_DEFAULT },
+    // 정찰대는 판정 몸(radius 14)이 작아서, 3마리로 나와도 얼굴과 청록색이 보이게 그림만 조금 크게
+    unit_scout: { ...UNIT_DEFAULT, width: 2.8, hpBarY: -2.15 },
     // 하늘 유닛: lift = 땅(발밑 고리)에서 그림을 얼마나 띄울지 (radius 의 배수). 체력 바도 같이 올라간다.
-    unit_griffon: { ...UNIT_DEFAULT, lift: 1.3 },
+    // 그리폰은 날개를 펼친 가로로 넓은 그림이라 폭을 넉넉히(3.4배) 줘야 몸이 다른 유닛만큼 보인다.
+    // 발밑 고리(그림자)와 발 사이가 떠 보이도록 lift 를 크게.
+    unit_griffon: { ...UNIT_DEFAULT, width: 3.4, lift: 1.5, hpBarY: -2.0 },
     // 유닛 발밑 팀 고리 (숫자 × radius, 유닛 중심 기준)
     unit_base_player: { width: 2.6, y: 0.75 },
     unit_base_enemy: { width: 2.6, y: 0.75 },
@@ -82,7 +84,7 @@ const ART = (() => {
     },
     // 잠긴 카드: 사슬이 양옆으로 삐져나와 그림이 더 넓다.
     //   width  카드 폭의 몇 배로 그릴지 (그림 폭 ÷ 카드 몸통 폭). 몸통이 일반 카드와 같은 크기가 된다.
-    //   y      위아래 위치 (가로 200 카드 기준 픽셀)    labelY "준비 중" 글자 높이 (아래 띠 가운데)
+    //   y      위아래 위치 (가로 200 카드 기준 픽셀)    labelY "7번째·8번째" 글자 높이 (아래 띠 가운데)
     card_locked: { width: 1.095, y: 0, labelY: 86 },
   };
 

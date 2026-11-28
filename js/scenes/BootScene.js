@@ -10,10 +10,12 @@ class BootScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '36px', color: '#ffffff',
     }).setOrigin(0.5);
     ART.preload(this);
+    SOUND.preload(this); // 효과음 (배경음은 시작 화면에서 따로 받는다)
   }
 
   create() {
     ART.createFallbacks(this);
+    SOUND.applyMute(this.game); // 지난번에 소리를 껐으면 꺼진 채로
     this.scene.start('Title');
   }
 }

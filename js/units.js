@@ -1,4 +1,5 @@
 // 유닛 데이터. 새 유닛을 만들려면 아래에 한 덩어리를 복사해서 값만 바꾸면 된다.
+// 숫자는 컴퓨터끼리 500판 자동 대전으로 맞췄다 (기록은 밸런스-노트.md).
 //
 //   name           카드에 보이는 이름
 //   cost           필요한 에너지
@@ -27,8 +28,8 @@ const UNITS = {
   swordsman: {
     name: '검사',
     cost: 3,
-    hp: 340,
-    damage: 60,
+    hp: 400,
+    damage: 68,
     attackInterval: 1.0,
     range: 14,
     speed: 85,
@@ -45,8 +46,8 @@ const UNITS = {
   archer: {
     name: '궁수',
     cost: 3,
-    hp: 150,
-    damage: 42,
+    hp: 130,
+    damage: 35,
     attackInterval: 1.1,
     range: 200,
     speed: 80,
@@ -82,16 +83,16 @@ const UNITS = {
   mage: {
     name: '화염 마법사',
     cost: 4,
-    hp: 220,
-    damage: 70,
-    attackInterval: 1.6,
-    range: 160,
+    hp: 200,
+    damage: 54,
+    attackInterval: 1.7,
+    range: 150,
     speed: 75,
     radius: 21,
     targets: 'any',
     projectile: 'proj_fireball',
     projectileSpeed: 420,
-    splash: 60,                    // 불덩이가 떨어진 자리 반지름 60 안의 적 모두 피해
+    splash: 50,                    // 불덩이가 떨어진 자리 반지름 50 안의 적 모두 피해
     art: 'unit_mage',
     shape: 'diamond',
     color: 0xff7a3d,
@@ -102,11 +103,11 @@ const UNITS = {
   scout: {
     name: '정찰대',
     cost: 2,
-    hp: 70,                        // 한 마리 체력 (3마리 합 210)
-    damage: 22,
+    hp: 105,                       // 한 마리 체력 (3마리 합 315)
+    damage: 28,
     attackInterval: 0.7,
     range: 10,
-    speed: 120,
+    speed: 130,
     radius: 14,
     count: 3,                      // 카드 한 장에 3마리
     noMerge: true,                 // 붙어서 나오므로 서로 합체하지 않음 (합체 규칙은 아들 몫으로 남김)
@@ -122,8 +123,8 @@ const UNITS = {
   griffon: {
     name: '그리폰 기수',
     cost: 4,
-    hp: 340,
-    damage: 48,
+    hp: 360,
+    damage: 52,
     attackInterval: 1.1,
     range: 40,
     speed: 90,

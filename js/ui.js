@@ -80,7 +80,9 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   hit.on('pointerout', () => c.setScale(1));
   hit.on('pointerup', () => {
     c.setScale(1);
-    if (enabled) onClick();
+    if (!enabled) return;
+    SOUND.play(scene, 'ui_click');
+    onClick();
   });
 
   c.setEnabled = (v) => {

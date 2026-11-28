@@ -54,6 +54,10 @@ class BattleScene extends Phaser.Scene {
     if (CONFIG.DEBUG) this.setupDebug();
 
     this.toast('시작!', '#ffd23f', 56);
+    this.lastTick = null;
+    SOUND.ensureMusic(this);
+    SOUND.music(this, 'music_battle');
+    SOUND.play(this, 'start');
   }
 
   // ---------------- 화면 위·아래 ----------------
@@ -73,6 +77,7 @@ class BattleScene extends Phaser.Scene {
     this.add.text(WIDTH - 20, 35, CONFIG.AI.LEVELS[this.levelKey].label, {
       fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
     }).setOrigin(1, 0.5).setDepth(3001);
+    SOUND.addMuteButton(this, WIDTH - 110, 35, 3002).setFontSize(30);
     this.timerText = this.add.text(WIDTH / 2, 35, '2:00', {
       fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#ffffff', stroke: '#0b0e1a', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(3001);
@@ -123,11 +128,13 @@ class BattleScene extends Phaser.Scene {
       } else {
         const LL = ART.placement('card_locked'); // 사슬이 삐져나온 만큼 넓게 그려서 몸통을 일반 카드와 맞춘다
         const lock = ART.fitWidth(this.add.image(x, cardY + LL.y * (cardW / 200), 'card_locked'), cardW * LL.width).setDepth(3010);
-        this.add.text(x, cardY + LL.labelY * (cardW / 200), '준비 중', {
+        // 7·8번째 유닛 자리 (아들이 새 유닛을 만들어 채울 곳 — 밸런스-노트.md 참고)
+        const no = i + 3; // 카드 칸 5·6번째 = 유닛 7·8번째
+        this.add.text(x, cardY + LL.labelY * (cardW / 200), `${no}번째`, {
           fontFamily: CONFIG.FONT, fontSize: '16px', fontStyle: 'bold', color: '#9aa0b4',
         }).setOrigin(0.5).setDepth(3011);
         lock.setInteractive();
-        lock.on('pointerup', () => this.toast('새 카드가 들어올 자리예요', '#c9cfe8', 30));
+        lock.on('pointerup', () => this.toast(`${no}번째 새 유닛이 들어올 자리예요`, '#c9cfe8', 30));
       }
     }
 
@@ -179,6 +186,7 @@ class BattleScene extends Phaser.Scene {
     ghost.setAlpha(0.8);
 
     this.drag = { slot, key: card.key, ghost, imgs, pointerId: pointer.id, valid: false, x: pointer.worldX, y: pointer.worldY };
+    SOUND.play(this, 'card_drag');
     card.y = card.homeY - 16;
     this.zoneHint.setVisible(true);
     this.moveDrag(pointer);
@@ -212,10 +220,12 @@ class BattleScene extends Phaser.Scene {
     const def = UNITS[d.key];
     if (!this.inZone('player', d.x, d.y)) {
       this.toast('내 진영(아래쪽)에만 놓을 수 있어요', '#ffb0b0', 30);
+      SOUND.play(this, 'invalid');
       return;
     }
     if (this.energy < def.cost) {
       this.toast('에너지가 부족해요', '#e9b0ff', 34);
+      SOUND.play(this, 'invalid');
       return;
     }
     if (this.spawnUnit(d.key, 'player', d.x, d.y)) {
@@ -250,13 +260,16 @@ class BattleScene extends Phaser.Scene {
       first = first || u;
     }
     this.stats[team].spawned += 1; // 카드 한 장 = 1번 소환
+    const deploySound = { scout: 'deploy_scout', griffon: 'deploy_griffon', giant: 'deploy_giant' }[key] || 'deploy';
+    SOUND.play(this, deploySound, team === 'enemy' ? 0.6 : 1);
     return first;
   }
 
   // splash > 0 이면 맞은 자리 둘레의 적 모두에게 피해 (화염 마법사)
   fireProjectile(source, target, key, damage, speed, sx, sy, splash = 0) {
     const img = ART.place(this.add.image(sx, sy, key), key, 1, sy).setDepth(1500);
-    this.projectiles.push({ img, target, damage, speed, splash, team: source.team });
+    this.projectiles.push({ img, key, target, damage, speed, splash, team: source.team });
+    SOUND.play(this, { proj_arrow: 'arrow_shoot', proj_fireball: 'fire_cast', proj_ball: 'cannon_fire' }[key]);
   }
 
   updateProjectiles(dt) {
@@ -278,7 +291,10 @@ class BattleScene extends Phaser.Scene {
       const step = pr.speed * dt;
       if (dist <= step + 6) {
         if (pr.splash) this.splashDamage(pr, pr.last.gx, pr.last.gy);
-        else pr.target.takeDamage(pr.damage);
+        else {
+          pr.target.takeDamage(pr.damage);
+          SOUND.play(this, pr.key === 'proj_ball' ? 'cannon_hit' : 'arrow_hit');
+        }
         pr.done = true;
         continue;
       }
@@ -300,6 +316,7 @@ class BattleScene extends Phaser.Scene {
       if (!u.alive || u.team !== enemyTeam) continue;
       if (Phaser.Math.Distance.Between(gx, gy, u.x, u.y) - u.radius <= pr.splash) u.takeDamage(pr.damage);
     }
+    SOUND.play(this, 'fire_boom');
     this.ring(gx, gy, 0xff7b29, 20, pr.splash * 2.4, 380, 1600);
     this.sparks(gx, gy, 10, [0xffd23f, 0xff7b29, 0xff4a2e], pr.splash, 360, 1600);
   }
@@ -366,6 +383,7 @@ class BattleScene extends Phaser.Scene {
     keep.absorb(gone);
     this.stats[keep.team].merges += 1;
     this.mergeFx(keep.x, keep.y, keep.tier);
+    SOUND.play(this, keep.tier >= CONFIG.MERGE.MAX_TIER ? 'merge_max' : 'merge');
   }
 
   // ---------------- 연출 ----------------
@@ -451,6 +469,7 @@ class BattleScene extends Phaser.Scene {
   onTowerDestroyed(tower) {
     tower.crumble();
     this.explode(tower.x, tower.y + tower.look.boomY);
+    SOUND.play(this, 'tower_down');
     if (this.phase === 'playing') {
       this.endMatch(tower.team === 'enemy' ? 'win' : 'lose', 'tower');
     }
@@ -458,6 +477,7 @@ class BattleScene extends Phaser.Scene {
 
   endMatch(result, reason) {
     this.phase = 'ending';
+    SOUND.stopMusic(this);
     if (this.drag) {
       this.drag.ghost.destroy();
       this.drag = null;
@@ -487,6 +507,12 @@ class BattleScene extends Phaser.Scene {
 
     if (this.phase === 'playing') {
       this.timeLeft -= dt;
+      // 남은 10초: 1초마다 째깍
+      const sec = Math.ceil(this.timeLeft);
+      if (sec <= 10 && sec > 0 && sec !== this.lastTick) {
+        this.lastTick = sec;
+        SOUND.play(this, 'tick');
+      }
       this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * dt);
       this.ai.update(dt);
       if (this.drag) this.moveDrag(this.input.activePointer.id === this.drag.pointerId ? this.input.activePointer : { id: -1 });

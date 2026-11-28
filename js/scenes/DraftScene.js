@@ -30,6 +30,9 @@ class DraftScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#9fb4ff',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     back.on('pointerup', () => this.scene.start('Title'));
+    SOUND.ensureMusic(this);
+    SOUND.music(this, 'music_menu');
+    SOUND.addMuteButton(this, WIDTH - 46, 92);
     this.roundText = this.add.text(WIDTH / 2, 170, '', {
       fontFamily: CONFIG.FONT, fontSize: '32px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
@@ -90,6 +93,7 @@ class DraftScene extends Phaser.Scene {
     if (this.busy || !this.offer || i < 0 || i >= this.offer.length) return;
     const key = this.offer[i];
     const slot = this.deck.length;
+    if (!instant) SOUND.play(this, 'card_pick');
     this.deck.push(key);
     const chosen = this.offerCards[i];
     const others = this.offerCards.filter((_, j) => j !== i);
@@ -132,6 +136,7 @@ class DraftScene extends Phaser.Scene {
   showDecks() {
     const { WIDTH } = CONFIG;
     this.roundText.setText('덱 완성!');
+    SOUND.play(this, 'deck_reveal');
     this.helpText.setText(`상대(컴퓨터 · ${CONFIG.AI.LEVELS[this.levelKey].label})의 덱이에요. 작전을 세워 보세요`);
     this.add.text(WIDTH / 2, 300, '컴퓨터 덱', {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ff9b9b',

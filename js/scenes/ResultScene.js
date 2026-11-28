@@ -50,6 +50,7 @@ class ResultScene extends Phaser.Scene {
     this.tweens.add({ targets: title, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     if (data.result === 'win') this.confetti();
+    SOUND.play(this, data.result); // win / lose / draw 짧은 음악
   }
 
   confetti() {

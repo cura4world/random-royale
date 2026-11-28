@@ -2,10 +2,15 @@
 //   쉬움: 에너지가 모이면 거의 무작위로 내고, 가끔 다가오는 내 유닛 앞에 맞대응한다.
 //   보통: 상성이 좋은 카드로 맞대응하고, 거인 뒤에 원거리 유닛을 붙여 밀고, 일부러 합체도 노린다.
 // 컴퓨터도 플레이어와 똑같은 규칙(에너지, 놓을 수 있는 구역, 합체)을 따른다.
+// team 을 'player' 로 주면 아래쪽 편에서도 싸울 수 있다 (밸런스 확인용 컴퓨터끼리 대전).
 class EnemyAI {
-  constructor(scene, deck, levelKey = SETTINGS.level()) {
+  constructor(scene, deck, levelKey = SETTINGS.level(), team = 'enemy') {
     this.scene = scene;
     this.deck = deck;
+    this.team = team;
+    this.foe = team === 'enemy' ? 'player' : 'enemy';
+    this.zone = team === 'enemy' ? CONFIG.LAYOUT.ENEMY_ZONE : CONFIG.LAYOUT.PLAYER_ZONE;
+    this.back = team === 'enemy' ? -1 : 1;   // 내 탑 쪽(뒤) 방향: 위쪽 편은 -y, 아래쪽 편은 +y
     this.level = CONFIG.AI.LEVELS[levelKey];
     this.energy = CONFIG.ENERGY_START;
     this.thinkTimer = 1.5;
@@ -60,7 +65,7 @@ class EnemyAI {
       const f = this.followUp;
       this.followUp = null;
       if (f.anchor.alive && this.energy >= UNITS[f.key].cost) {
-        this.play(f.key, f.anchor.x + Phaser.Math.Between(-40, 40), f.anchor.y - 70);
+        this.play(f.key, f.anchor.x + Phaser.Math.Between(-40, 40), f.anchor.y + this.back * 70);
         return;
       }
     }
@@ -81,25 +86,28 @@ class EnemyAI {
   }
 
   play(key, x, y) {
-    const z = CONFIG.LAYOUT.ENEMY_ZONE;
+    const z = this.zone;
     const m = 30;
     x = Phaser.Math.Clamp(x, z.x + m, z.x + z.w - m);
     y = Phaser.Math.Clamp(y, z.y + m, z.y + z.h - m);
-    const u = this.scene.spawnUnit(key, 'enemy', x, y);
+    const u = this.scene.spawnUnit(key, this.team, x, y);
     if (u) this.energy -= UNITS[key].cost;
     return u;
   }
 
   // 이번에 낼 카드와 자리
   decide() {
-    const z = CONFIG.LAYOUT.ENEMY_ZONE;
+    const z = this.zone;
     const lv = this.level;
+    const R = CONFIG.LAYOUT.RIVER_Y;
     const affordable = (k) => this.energy >= UNITS[k].cost;
 
-    // 1) 다가오는 내 유닛에 맞대응
-    const threats = this.scene.units.filter((u) => u.alive && u.team === 'player' && u.y < CONFIG.LAYOUT.RIVER_Y + 200);
+    // 1) 다가오는 상대 유닛에 맞대응 (강을 넘어 내 쪽으로 200 이내)
+    const threats = this.scene.units.filter((u) => u.alive && u.team === this.foe &&
+      (this.team === 'enemy' ? u.y < R + 200 : u.y > R - 200));
     if (threats.length && Math.random() < lv.REACT_CHANCE) {
-      const t = threats.reduce((a, b) => (a.y < b.y ? a : b));
+      // 내 탑에 가장 가까운 위협
+      const t = threats.reduce((a, b) => ((a.y - b.y) * this.back > 0 ? a : b));
       let key = this.nextKey;
       if (Math.random() < lv.COUNTER_CHANCE) {
         const counters = this.deck.filter((k) => (UNITS[k].goodVs || []).includes(t.key) && affordable(k));
@@ -107,17 +115,17 @@ class EnemyAI {
       }
       if (affordable(key)) {
         const back = UNITS[key].projectile ? 230 : 150; // 원거리는 조금 뒤에서
-        return { key, x: t.x + Phaser.Math.Between(-60, 60), y: t.y - back, fromQueue: key === this.nextKey };
+        return { key, x: t.x + Phaser.Math.Between(-60, 60), y: t.y + this.back * back, fromQueue: key === this.nextKey };
       }
     }
 
     // 2) 일부러 합체: 내 진영에 있는 자기 유닛 위에 같은 카드를 겹쳐 낸다
     if (Math.random() < lv.MERGE_CHANCE) {
-      const mine = this.scene.units.filter((u) => u.alive && u.team === 'enemy' && this.deck.includes(u.key) &&
+      const mine = this.scene.units.filter((u) => u.alive && u.team === this.team && this.deck.includes(u.key) &&
         !u.def.noMerge && u.tier < CONFIG.MERGE.MAX_TIER && affordable(u.key) && u.y > z.y && u.y < z.y + z.h);
       if (mine.length) {
         const u = Phaser.Utils.Array.GetRandom(mine);
-        return { key: u.key, x: u.x, y: u.y - u.radius, fromQueue: u.key === this.nextKey };
+        return { key: u.key, x: u.x, y: u.y + this.back * u.radius, fromQueue: u.key === this.nextKey };
       }
     }
 
@@ -125,15 +133,15 @@ class EnemyAI {
     const def = UNITS[this.nextKey];
     if (this.energy < Math.min(CONFIG.ENERGY_MAX, def.cost + this.reserve)) return null;
     const margin = 40;
+    const backY = this.team === 'enemy' ? z.y + 120 : z.y + z.h - 120;
     if (lv.PUSH && def.targets === 'tower') {
       // 거인은 뒤쪽 가운데 근처에서 출발 (뒤에 붙일 시간을 번다)
-      return { key: this.nextKey, x: CONFIG.WIDTH / 2 + Phaser.Math.Between(-120, 120), y: z.y + 120, fromQueue: true };
+      return { key: this.nextKey, x: CONFIG.WIDTH / 2 + Phaser.Math.Between(-120, 120), y: backY, fromQueue: true };
     }
-    return {
-      key: this.nextKey,
-      x: Phaser.Math.Between(z.x + margin, z.x + z.w - margin),
-      y: Phaser.Math.Between(z.y + margin, z.y + z.h * 0.7),
-      fromQueue: true,
-    };
+    // 아니면 진영 안 아무 곳 (내 탑 쪽 70% 안에서)
+    const y = this.team === 'enemy'
+      ? Phaser.Math.Between(z.y + margin, z.y + z.h * 0.7)
+      : Phaser.Math.Between(z.y + z.h * 0.3, z.y + z.h - margin);
+    return { key: this.nextKey, x: Phaser.Math.Between(z.x + margin, z.x + z.w - margin), y, fromQueue: true };
   }
 }

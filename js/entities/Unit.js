@@ -55,6 +55,7 @@ class Unit {
     // 하늘 유닛은 그림과 체력 바를 위로 띄운다 (발밑 고리는 땅에 남아 그림자 역할)
     this.lift = this.flying ? (this.look.lift || 1.2) * r : 0;
     this.sprite.y -= this.lift;
+    this.base.setAlpha(this.flying ? 0.65 : 1); // 하늘 유닛의 발밑 고리는 그림자처럼 옅게
     this.spriteBaseY = this.sprite.y;
 
     this.barW = Math.max(36, r * 2);
@@ -166,6 +167,8 @@ class Unit {
         onComplete: () => { if (this.sprite.active) this.sprite.setPosition(0, baseY); },
       });
       target.takeDamage(this.damage, this);
+      // 거인은 쿵, 나머지 근접 유닛은 칼 소리
+      SOUND.play(this.scene, this.def.targets === 'tower' ? 'deploy_giant' : 'sword_hit', this.team === 'enemy' ? 0.8 : 1);
     }
   }
 
@@ -203,6 +206,7 @@ class Unit {
 
   die() {
     this.alive = false;
+    SOUND.play(this.scene, 'unit_die');
     this.scene.puff(this.x, this.y, this.def.color || 0xffffff);
     this.scene.tweens.add({
       targets: this.container,

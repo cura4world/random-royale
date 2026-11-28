@@ -70,6 +70,11 @@ class TitleScene extends Phaser.Scene {
     window.addEventListener('rr-installable', this.onInstallable);
     this.events.once('shutdown', () => window.removeEventListener('rr-installable', this.onInstallable));
 
+    // 소리: 배경음(없으면 받기)과 오른쪽 위 켜기/끄기 버튼
+    SOUND.ensureMusic(this);
+    SOUND.music(this, 'music_menu');
+    SOUND.addMuteButton(this, WIDTH - 50, 50);
+
     // 처음 한 번은 사용법을 자동으로 보여 준다
     if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG) this.time.delayedCall(500, () => this.openHowTo());
   }

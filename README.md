@@ -27,7 +27,10 @@ python serve.py
 `python serve.py`를 실행하면 `폰에서: http://192.168.x.x:8765` 주소가 나옵니다. 폰 브라우저에 그 주소를 입력하세요.
 안 열리면 Windows 방화벽이 막은 것이니, 처음 실행할 때 뜨는 "Python 허용" 창에서 **개인 네트워크**를 허용하세요.
 
-### 내 폰에 앱처럼 설치하기 (USB, 안드로이드)
+### 개발 중에 USB로 내 폰에서 해보기 (안드로이드)
+
+설치용이 아니라 고친 내용을 바로 확인하는 용도입니다. 실제 설치는 아래 "웹에 올린 주소"에서 하세요
+(localhost 주소로 설치하면 앱 꾸러미가 만들어지지 않아 반쪽 설치가 될 수 있습니다).
 
 폰을 USB로 연결하고(USB 디버깅 켜짐) 이 폴더에서 서버를 켠 다음:
 
@@ -35,9 +38,10 @@ python serve.py
 adb reverse tcp:8765 tcp:8765
 ```
 
-폰 크롬에서 `http://localhost:8765` → 오른쪽 아래(또는 위) `⋮` → **설치 및 바로가기 만들기** → **설치**.
-홈 화면의 "랜덤 로얄"은 전체 화면·세로 고정으로 열립니다. 단, **PC 서버가 켜져 있고 USB가 연결된 동안만** 실행됩니다
-(케이블을 뺐다 꽂으면 `adb reverse`를 다시 실행). 아이콘을 바꾸려면 `assets/icon/app_icon.png`를 바꾸고 `python tools/make_icons.py`.
+폰 크롬에서 `http://localhost:8765` 를 엽니다. PC 서버가 켜져 있고 USB가 연결된 동안만 열립니다
+(케이블을 뺐다 꽂으면 `adb reverse`를 다시 실행).
+
+아이콘을 바꾸려면 `assets/icon/app_icon.png`를 바꾸고 `python tools/make_icons.py`.
 
 ## 조작
 
@@ -78,13 +82,24 @@ js/scenes/            Boot(불러오기) → Draft(카드 고르기) → Battle(
 `js/units.js`에 기존 유닛 한 덩어리를 복사해서 이름(키)과 숫자만 바꾸면 카드 고르기, 전투, 합체에 자동으로 들어갑니다.
 그림이 없으면 `shape`(circle / triangle / square / diamond)와 `color`로 도형이 그려집니다.
 
-## 무료로 웹에 올리기 (GitHub Pages)
+## 웹에 올린 주소 (GitHub Pages)
 
-1. https://github.com 에 가입하고 오른쪽 위 `+` → **New repository**. 이름은 예: `random-royale`, **Public** 선택 → Create.
-2. 만든 저장소 화면에서 **uploading an existing file** 클릭 → 이 폴더 안의 파일과 폴더(`index.html`, `css`, `js`, `assets` …)를 끌어다 놓고 **Commit changes**.
-   (`.claude` 폴더와 `serve.py`는 올리지 않아도 됩니다.)
-3. 저장소의 **Settings** → 왼쪽 **Pages** → Source를 **Deploy from a branch**, Branch를 **main** / **(root)** 로 고르고 Save.
-4. 1~2분 뒤 같은 화면 위쪽에 주소가 나옵니다: `https://<아이디>.github.io/random-royale/`
-   이 링크를 폰에서 열면 바로 플레이할 수 있습니다.
+- 게임 주소: **https://cura4world.github.io/random-royale/**
+- 저장소(공개): https://github.com/cura4world/random-royale
+- 올라가지 않는 파일은 `.gitignore`에 있습니다: `assets/raw/`(원본 그림), `assets/icon/`(아이콘 원본), `기획서.md`, `.claude/`.
 
-파일을 고친 뒤에는 2번처럼 다시 올리면 몇 분 안에 링크에 반영됩니다.
+### 게임을 고친 뒤 다시 올리기
+
+이 폴더에서 PowerShell로 (그림을 바꿨다면 먼저 `python tools/prepare_images.py`):
+
+```powershell
+git add -A; git commit -m "고친 내용 한 줄 설명"; git push
+```
+
+1~2분 뒤 주소에 반영됩니다. GitHub가 파일을 약 10분 동안 기억(캐시)하므로, 폰에 설치한 앱에서 바로 안 바뀌면
+10분쯤 뒤에 앱을 완전히 닫았다 다시 여세요. 반영 상황은 `gh run list` 또는 저장소의 **Actions** 탭에서 볼 수 있습니다.
+
+### 폰에 앱처럼 설치하기
+
+폰 크롬에서 위 게임 주소를 열고 `⋮` → **설치 및 바로가기 만들기** → **설치**.
+아이폰은 Safari에서 열고 공유 버튼 → **홈 화면에 추가**.

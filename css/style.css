@@ -26,6 +26,47 @@ html, body {
   touch-action: none;
 }
 
+/* 카카오톡 등 인앱 브라우저 안내 (js/inapp.js) */
+#inapp-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(11, 14, 26, 0.92);
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color: #e8ebff;
+  touch-action: manipulation;
+}
+#inapp-guide .card {
+  width: 100%;
+  max-width: 340px;
+  padding: 26px 22px 20px;
+  border-radius: 20px;
+  background: #1d2140;
+  border: 3px solid #3b4270;
+  text-align: center;
+  line-height: 1.5;
+}
+#inapp-guide .title { font-size: 24px; font-weight: bold; color: #ffd23f; margin-bottom: 8px; }
+#inapp-guide p { margin: 8px 0; font-size: 16px; }
+#inapp-guide .small { font-size: 14px; color: #aab2d8; }
+#inapp-guide ol { text-align: left; padding-left: 22px; margin: 14px 0; font-size: 15px; }
+#inapp-guide li { margin: 6px 0; }
+#inapp-guide button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+#inapp-guide .go { margin: 16px 0 8px; padding: 14px; font-size: 19px; color: #fff; background: #2fbf71; box-shadow: 0 4px 0 #1d1f33; }
+#inapp-guide .stay { margin-top: 10px; padding: 10px; font-size: 14px; color: #aab2d8; background: transparent; text-decoration: underline; }
+
 #game canvas {
   touch-action: none;
   display: block;

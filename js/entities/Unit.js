@@ -1,0 +1,193 @@
+// 유닛: 가장 가까운 적에게 걸어가서 공격한다. 같은 편·같은 종류·같은 단계끼리 닿으면 합체한다.
+class Unit {
+  constructor(scene, key, team, x, y, tier = 1) {
+    this.scene = scene;
+    this.key = key;
+    this.def = UNITS[key];
+    this.team = team;
+    this.tier = tier;
+    this.alive = true;
+    this.deployTimer = 0.5;          // 막 나온 뒤 잠깐은 움직이지 않음
+    this.attackTimer = 0.3;          // 첫 공격까지 준비 시간
+    this.target = null;
+
+    this.container = scene.add.container(x, y);
+    this.base = scene.add.image(0, 0, 'unit_base_' + team);
+    this.sprite = scene.add.image(0, 0, this.def.art);
+    this.hpBg = scene.add.rectangle(0, 0, 10, 9, 0x1d1f33).setOrigin(0, 0.5);
+    this.hpFill = scene.add.rectangle(0, 0, 10, 5, CONFIG.COLORS[team]).setOrigin(0, 0.5);
+    this.tierText = scene.add.text(0, 0, '', {
+      fontFamily: CONFIG.FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffe066', stroke: '#1d1f33', strokeThickness: 4,
+    }).setOrigin(0.5);
+    this.container.add([this.base, this.sprite, this.hpBg, this.hpFill, this.tierText]);
+
+    this.applyTier(1);
+
+    // 등장 연출
+    this.container.setScale(0.2);
+    scene.tweens.add({ targets: this.container, scale: 1, duration: 260, ease: 'Back.easeOut' });
+  }
+
+  get x() { return this.container.x; }
+  get y() { return this.container.y; }
+  set x(v) { this.container.x = v; }
+  set y(v) { this.container.y = v; }
+
+  // 그림 배치값 (art.js 의 PLACEMENT 표). 숫자는 radius 의 배수.
+  get look() {
+    return ART.placement(this.def.art);
+  }
+
+  // 단계(tier)에 맞게 크기·체력·공격력을 다시 계산한다.
+  applyTier(hpFrac) {
+    const m = CONFIG.MERGE;
+    const step = this.tier - 1;
+    // radius 는 판정용 몸 크기(부딪힘·사거리·합체). 보이는 그림 크기는 art.js 배치표가 정한다.
+    this.radius = this.def.radius * Math.pow(m.SCALE, step);
+    this.maxHp = Math.round(this.def.hp * Math.pow(m.POWER, step));
+    this.damage = Math.round(this.def.damage * Math.pow(m.POWER, step));
+    this.hp = Math.max(1, Math.round(this.maxHp * hpFrac));
+
+    const r = this.radius;
+    ART.place(this.sprite, this.def.art, r);
+    ART.place(this.base, 'unit_base_' + this.team, r);
+
+    this.barW = Math.max(36, r * 2);
+    const barY = this.look.hpBarY * r;
+    this.hpBg.setPosition(-this.barW / 2, barY).setSize(this.barW, 9);
+    this.hpFill.setPosition(-this.barW / 2 + 1.5, barY).setSize(this.barW - 3, 5);
+    this.tierText.setPosition(0, barY - 16).setText(this.tier > 1 ? '★'.repeat(this.tier) : '');
+    this.refreshBar();
+  }
+
+  refreshBar() {
+    this.hpFill.setScale(Math.max(0, this.hp / this.maxHp), 1);
+  }
+
+  get isRanged() {
+    return !!this.def.projectile;
+  }
+
+  findTarget() {
+    const enemyTeam = this.team === 'player' ? 'enemy' : 'player';
+    const tower = this.scene.towers[enemyTeam];
+    if (this.def.targets === 'tower') return tower.alive ? tower : null;
+
+    let best = tower.alive ? tower : null;
+    let bestD = best ? this.edgeDist(best) : Infinity;
+    for (const u of this.scene.units) {
+      if (!u.alive || u.team === this.team) continue;
+      const d = this.edgeDist(u);
+      if (d < bestD) {
+        best = u;
+        bestD = d;
+      }
+    }
+    return best;
+  }
+
+  edgeDist(other) {
+    return Phaser.Math.Distance.Between(this.x, this.y, other.x, other.y) - this.radius - other.radius;
+  }
+
+  update(dt) {
+    if (!this.alive) return;
+    this.container.setDepth(this.y);
+    if (this.attackTimer > 0) this.attackTimer -= dt;
+    if (this.deployTimer > 0) {
+      this.deployTimer -= dt;
+      return;
+    }
+
+    this.target = this.findTarget();
+    if (!this.target) return;
+
+    const d = this.edgeDist(this.target);
+    if (d > this.def.range) {
+      // 다가가기
+      const step = Math.min(this.def.speed * dt, d - this.def.range + 1);
+      const ang = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y);
+      this.x += Math.cos(ang) * step;
+      this.y += Math.sin(ang) * step;
+      // 걷는 느낌으로 살짝 흔들기
+      this.walkT = (this.walkT || 0) + dt * 10;
+      this.sprite.setAngle(Math.sin(this.walkT) * 6);
+    } else {
+      this.sprite.setAngle(0);
+      if (this.attackTimer <= 0) {
+        this.attackTimer = this.def.attackInterval;
+        this.attack(this.target);
+      }
+    }
+  }
+
+  attack(target) {
+    if (this.isRanged) {
+      this.scene.fireProjectile(this, target, this.def.projectile, this.damage, this.def.projectileSpeed || 600, this.x, this.y + this.look.shootY * this.radius);
+      // 활 쏘는 반동
+      this.scene.tweens.add({ targets: this.sprite, scaleY: this.sprite.scaleY * 0.85, duration: 70, yoyo: true });
+    } else {
+      // 근접: 상대 쪽으로 살짝 찌르기
+      const ang = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y);
+      const baseY = this.look.y * this.radius; // 찌른 뒤 돌아올 원래 그림 위치
+      this.scene.tweens.add({
+        targets: this.sprite,
+        x: Math.cos(ang) * this.radius * 0.5,
+        y: baseY + Math.sin(ang) * this.radius * 0.5,
+        duration: 80,
+        yoyo: true,
+        onComplete: () => { if (this.sprite.active) this.sprite.setPosition(0, baseY); },
+      });
+      target.takeDamage(this.damage, this);
+    }
+  }
+
+  takeDamage(amount) {
+    if (!this.alive) return;
+    this.hp -= amount;
+    this.scene.showDamage(this.x, this.y - this.radius, amount, this.team);
+    this.scene.flash(this.sprite);
+    this.refreshBar();
+    if (this.hp <= 0) this.die();
+  }
+
+  canMergeWith(other) {
+    return this.alive && other.alive &&
+      this !== other &&
+      this.team === other.team &&
+      this.key === other.key &&
+      this.tier === other.tier &&
+      this.tier < CONFIG.MERGE.MAX_TIER;
+  }
+
+  // other 를 흡수해서 한 단계 위 유닛이 된다.
+  absorb(other) {
+    const frac = (this.hp / this.maxHp + other.hp / other.maxHp) / 2;
+    this.x = (this.x + other.x) / 2;
+    this.y = (this.y + other.y) / 2;
+    other.remove();
+    this.tier += 1;
+    this.applyTier(frac);
+    this.deployTimer = Math.max(this.deployTimer, 0.25);
+    this.container.setScale(0.6);
+    this.scene.tweens.add({ targets: this.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
+  }
+
+  die() {
+    this.alive = false;
+    this.scene.puff(this.x, this.y, this.def.color || 0xffffff);
+    this.scene.tweens.add({
+      targets: this.container,
+      scale: 0.1,
+      alpha: 0,
+      duration: 220,
+      onComplete: () => this.container.destroy(),
+    });
+  }
+
+  // 연출 없이 바로 없앤다 (합체 때)
+  remove() {
+    this.alive = false;
+    this.container.destroy();
+  }
+}

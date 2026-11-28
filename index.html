@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <!-- 폰에서 확대/축소 없이 화면에 꽉 차게 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="랜덤 로얄">
+  <meta name="theme-color" content="#1d2140">
+  <title>랜덤 로얄</title>
+  <!-- 홈 화면에 추가(PWA): 앱 이름·아이콘·세로 고정·전체 화면은 manifest.json 에 -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="game"></div>
+
+  <!-- Phaser 3 (CDN, 빌드 과정 없음) -->
+  <script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
+
+  <!-- 게임 코드: 순서가 중요합니다 (설정 → 데이터 → 그림 → 객체 → 화면 → 시작) -->
+  <script src="js/config.js"></script>
+  <script src="js/units.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/entities/Tower.js"></script>
+  <script src="js/entities/Unit.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/scenes/BootScene.js"></script>
+  <script src="js/scenes/DraftScene.js"></script>
+  <script src="js/scenes/BattleScene.js"></script>
+  <script src="js/scenes/ResultScene.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

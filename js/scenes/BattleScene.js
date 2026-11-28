@@ -1,0 +1,478 @@
+// 전투 화면: 탑 2개, 에너지 바, 카드 4장(+잠긴 칸 2개), 유닛 전투, 합체, 타이머.
+class BattleScene extends Phaser.Scene {
+  constructor() {
+    super('Battle');
+  }
+
+  init(data) {
+    this.deck = data.deck || DraftScene.deal(CONFIG.HAND_SIZE);
+    this.enemyDeck = DraftScene.deal().slice(0, CONFIG.HAND_SIZE);
+    this.units = [];
+    this.projectiles = [];
+    this.energy = CONFIG.ENERGY_START;
+    this.timeLeft = CONFIG.MATCH_SECONDS;
+    this.phase = 'playing'; // playing → ending → (결과 화면)
+    this.drag = null;
+    this.speed = 1;
+    this.lastResult = null;
+    this.stats = {
+      player: { spawned: 0, merges: 0 },
+      enemy: { spawned: 0, merges: 0 },
+    };
+  }
+
+  create() {
+    const L = CONFIG.LAYOUT;
+    const { WIDTH, HEIGHT } = CONFIG;
+
+    // 경기장
+    this.add.image(0, L.ARENA_TOP, 'arena_bg').setOrigin(0).setDisplaySize(WIDTH, L.ARENA_BOTTOM - L.ARENA_TOP).setDepth(-10);
+
+    // 카드를 끄는 동안 보이는 "놓을 수 있는 곳" 표시
+    const z = L.PLAYER_ZONE;
+    this.zoneHint = this.add.graphics().setDepth(5).setVisible(false);
+    this.zoneHint.fillStyle(0xffffff, 0.14);
+    this.zoneHint.fillRoundedRect(z.x, z.y, z.w, z.h, 16);
+    this.zoneHint.lineStyle(4, 0xffffff, 0.6);
+    this.zoneHint.strokeRoundedRect(z.x, z.y, z.w, z.h, 16);
+
+    // 탑
+    this.towers = {
+      enemy: new Tower(this, 'enemy', L.ENEMY_TOWER.x, L.ENEMY_TOWER.y),
+      player: new Tower(this, 'player', L.PLAYER_TOWER.x, L.PLAYER_TOWER.y),
+    };
+
+    this.createTopBar();
+    this.createBottomPanel();
+    this.setupDragInput();
+
+    this.ai = new EnemyAI(this, this.enemyDeck);
+    this.setSpeed(1); // 다시 시작할 때 이전 배속이 남지 않게
+
+    if (CONFIG.DEBUG) this.setupDebug();
+
+    this.toast('시작!', '#ffd23f', 56);
+  }
+
+  // ---------------- 화면 위·아래 ----------------
+  createTopBar() {
+    const { WIDTH } = CONFIG;
+    this.add.rectangle(0, 0, WIDTH, CONFIG.LAYOUT.TOP_BAR, 0x1d2140).setOrigin(0).setDepth(3000);
+    this.add.text(20, 35, '● 컴퓨터', {
+      fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ff8a8a',
+    }).setOrigin(0, 0.5).setDepth(3001);
+    this.add.text(WIDTH - 20, 35, '쉬움', {
+      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
+    }).setOrigin(1, 0.5).setDepth(3001);
+    this.timerText = this.add.text(WIDTH / 2, 35, '2:00', {
+      fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#ffffff', stroke: '#0b0e1a', strokeThickness: 6,
+    }).setOrigin(0.5).setDepth(3001);
+  }
+
+  createBottomPanel() {
+    const { WIDTH, HEIGHT } = CONFIG;
+    const top = CONFIG.LAYOUT.ARENA_BOTTOM;
+    this.add.rectangle(0, top, WIDTH, HEIGHT - top, 0x232846).setOrigin(0).setDepth(3000);
+    this.add.rectangle(0, top, WIDTH, 6, 0x1d1f33).setOrigin(0).setDepth(3001);
+
+    // 에너지 바
+    const barX = 110;
+    const barY = 1022;
+    const barW = 580;
+    const barH = 34;
+    this.energyBar = { x: barX, w: barW };
+    const eg = this.add.graphics().setDepth(3001);
+    eg.fillStyle(0x12152a, 1);
+    eg.fillRoundedRect(barX - 4, barY - barH / 2 - 4, barW + 8, barH + 8, 12);
+    this.energyFill = this.add.rectangle(barX, barY, barW, barH, CONFIG.COLORS.energy).setOrigin(0, 0.5).setDepth(3002);
+    const dg = this.add.graphics().setDepth(3003);
+    dg.lineStyle(3, 0x12152a, 1);
+    for (let i = 1; i < CONFIG.ENERGY_MAX; i++) {
+      const x = barX + (barW / CONFIG.ENERGY_MAX) * i;
+      dg.lineBetween(x, barY - barH / 2, x, barY + barH / 2);
+    }
+    this.add.circle(58, barY, 32, CONFIG.COLORS.energy).setStrokeStyle(5, 0xffffff).setDepth(3003);
+    this.energyText = this.add.text(58, barY, '5', {
+      fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: 5,
+    }).setOrigin(0.5).setDepth(3004);
+
+    // 카드 칸 4개 + 잠긴 칸 2개
+    const cardW = 100;
+    const cardY = 1152;
+    this.cardViews = [];
+    const total = CONFIG.HAND_SIZE + CONFIG.LOCKED_SLOTS;
+    for (let i = 0; i < total; i++) {
+      const x = 80 + i * 112;
+      if (i < CONFIG.HAND_SIZE) {
+        const key = this.deck[i];
+        const card = createCardView(this, x, cardY, key, cardW).setDepth(3010);
+        card.key = key;
+        card.homeY = cardY;
+        card.frame.setInteractive({ useHandCursor: true });
+        card.frame.on('pointerdown', (p) => this.startDrag(i, p));
+        this.cardViews.push(card);
+      } else {
+        const LL = ART.placement('card_locked'); // 사슬이 삐져나온 만큼 넓게 그려서 몸통을 일반 카드와 맞춘다
+        const lock = ART.fitWidth(this.add.image(x, cardY + LL.y * (cardW / 200), 'card_locked'), cardW * LL.width).setDepth(3010);
+        this.add.text(x, cardY + LL.labelY * (cardW / 200), '준비 중', {
+          fontFamily: CONFIG.FONT, fontSize: '16px', fontStyle: 'bold', color: '#9aa0b4',
+        }).setOrigin(0.5).setDepth(3011);
+        lock.setInteractive();
+        lock.on('pointerup', () => this.toast('새 카드가 들어올 자리예요', '#c9cfe8', 30));
+      }
+    }
+
+    this.add.text(WIDTH / 2, 1252, '카드를 끌어서 내 진영(아래쪽)에 놓으세요', {
+      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
+    }).setOrigin(0.5).setDepth(3001);
+  }
+
+  updateHud() {
+    const t = Math.max(0, Math.ceil(this.timeLeft));
+    this.timerText.setText(`${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`);
+    this.timerText.setColor(t <= 10 ? '#ff5a5a' : '#ffffff');
+
+    this.energyFill.setScale(this.energy / CONFIG.ENERGY_MAX, 1);
+    this.energyText.setText(String(Math.floor(this.energy)));
+
+    this.cardViews.forEach((card) => {
+      const ok = this.energy >= UNITS[card.key].cost;
+      card.setAlpha(ok ? 1 : 0.45);
+    });
+  }
+
+  // ---------------- 카드 끌어서 놓기 ----------------
+  setupDragInput() {
+    this.input.on('pointermove', (p) => this.moveDrag(p));
+    this.input.on('pointerup', (p) => this.endDrag(p, true));
+    this.input.on('pointerupoutside', (p) => this.endDrag(p, false));
+  }
+
+  startDrag(slot, pointer) {
+    if (this.phase !== 'playing' || this.drag) return;
+    const card = this.cardViews[slot];
+    const def = UNITS[card.key];
+
+    const ghost = this.add.container(pointer.worldX, pointer.worldY).setDepth(3500);
+    const r = def.radius;
+    if (def.projectile) {
+      ghost.add(this.add.circle(0, 0, def.range + r, 0xffffff, 0.08).setStrokeStyle(3, 0xffffff, 0.5));
+    }
+    // 실제 유닛과 같은 배치표(art.js)로 그린다
+    const base = ART.place(this.add.image(0, 0, 'unit_base_player'), 'unit_base_player', r);
+    const img = ART.place(this.add.image(0, 0, def.art), def.art, r);
+    ghost.add([base, img]);
+    ghost.setAlpha(0.8);
+
+    this.drag = { slot, key: card.key, ghost, img, pointerId: pointer.id, valid: false, x: pointer.worldX, y: pointer.worldY };
+    card.y = card.homeY - 16;
+    this.zoneHint.setVisible(true);
+    this.moveDrag(pointer);
+  }
+
+  moveDrag(p) {
+    const d = this.drag;
+    if (!d || p.id !== d.pointerId) return;
+    // 손가락에 가려지지 않게 터치일 때는 조금 위에 띄운다
+    const offset = p.wasTouch ? -90 : 0;
+    d.x = p.worldX;
+    d.y = p.worldY + offset;
+    d.ghost.setPosition(d.x, d.y);
+    const enoughEnergy = this.energy >= UNITS[d.key].cost;
+    d.valid = this.inZone('player', d.x, d.y) && enoughEnergy;
+    if (d.valid) d.img.clearTint();
+    else d.img.setTint(0xff7070);
+  }
+
+  endDrag(p, insideCanvas) {
+    const d = this.drag;
+    if (!d || p.id !== d.pointerId) return;
+    this.drag = null;
+    d.ghost.destroy();
+    this.zoneHint.setVisible(false);
+    const card = this.cardViews[d.slot];
+    card.y = card.homeY;
+
+    if (!insideCanvas || this.phase !== 'playing') return;
+    if (d.y > CONFIG.LAYOUT.ARENA_BOTTOM) return; // 카드 칸으로 되돌려 놓음 = 취소
+
+    const def = UNITS[d.key];
+    if (!this.inZone('player', d.x, d.y)) {
+      this.toast('내 진영(아래쪽)에만 놓을 수 있어요', '#ffb0b0', 30);
+      return;
+    }
+    if (this.energy < def.cost) {
+      this.toast('에너지가 부족해요', '#e9b0ff', 34);
+      return;
+    }
+    if (this.spawnUnit(d.key, 'player', d.x, d.y)) {
+      this.energy -= def.cost;
+    }
+  }
+
+  inZone(team, x, y) {
+    const z = team === 'player' ? CONFIG.LAYOUT.PLAYER_ZONE : CONFIG.LAYOUT.ENEMY_ZONE;
+    return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+  }
+
+  // ---------------- 유닛 · 발사체 ----------------
+  spawnUnit(key, team, x, y) {
+    if (!UNITS[key] || this.phase !== 'playing' || !this.inZone(team, x, y)) return null;
+    const u = new Unit(this, key, team, x, y);
+    this.units.push(u);
+    this.stats[team].spawned += 1;
+    return u;
+  }
+
+  fireProjectile(source, target, key, damage, speed, sx, sy) {
+    const img = ART.place(this.add.image(sx, sy, key), key, 1, sy).setDepth(1500);
+    this.projectiles.push({ img, target, damage, speed });
+  }
+
+  updateProjectiles(dt) {
+    for (const pr of this.projectiles) {
+      if (!pr.target.alive) {
+        pr.done = true;
+        continue;
+      }
+      const tx = pr.target.x;
+      const ty = pr.target.isTower ? pr.target.aimY : pr.target.y;
+      const dx = tx - pr.img.x;
+      const dy = ty - pr.img.y;
+      const dist = Math.hypot(dx, dy);
+      const step = pr.speed * dt;
+      if (dist <= step + 6) {
+        pr.target.takeDamage(pr.damage);
+        pr.done = true;
+        continue;
+      }
+      pr.img.x += (dx / dist) * step;
+      pr.img.y += (dy / dist) * step;
+      pr.img.rotation = Math.atan2(dy, dx);
+    }
+    this.projectiles = this.projectiles.filter((pr) => {
+      if (pr.done) pr.img.destroy();
+      return !pr.done;
+    });
+  }
+
+  // 겹친 유닛 밀어내기 + 같은 유닛끼리 닿으면 합체
+  resolveContacts() {
+    const us = this.units;
+    for (let i = 0; i < us.length; i++) {
+      for (let j = i + 1; j < us.length; j++) {
+        const a = us[i];
+        const b = us[j];
+        if (!a.alive || !b.alive) continue;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let d = Math.hypot(dx, dy);
+        const minD = a.radius + b.radius;
+        if (d >= minD) continue;
+
+        if (a.canMergeWith(b)) {
+          this.mergeUnits(a, b);
+          continue;
+        }
+        if (d < 0.01) {
+          const ang = Math.random() * Math.PI * 2;
+          dx = Math.cos(ang);
+          dy = Math.sin(ang);
+          d = 1;
+        }
+        const push = (minD - d) * 0.5;
+        const nx = dx / d;
+        const ny = dy / d;
+        a.x -= nx * push;
+        a.y -= ny * push;
+        b.x += nx * push;
+        b.y += ny * push;
+      }
+    }
+
+    // 탑 안으로 파고들지 않게, 화면 밖으로 나가지 않게
+    const L = CONFIG.LAYOUT;
+    for (const u of us) {
+      if (!u.alive) continue;
+      for (const t of Object.values(this.towers)) {
+        if (!t.alive) continue;
+        const dx = u.x - t.x;
+        const dy = u.y - t.y;
+        const d = Math.hypot(dx, dy) || 0.01;
+        const minD = u.radius + t.radius * 0.8;
+        if (d < minD) {
+          u.x = t.x + (dx / d) * minD;
+          u.y = t.y + (dy / d) * minD;
+        }
+      }
+      u.x = Phaser.Math.Clamp(u.x, 20, CONFIG.WIDTH - 20);
+      u.y = Phaser.Math.Clamp(u.y, L.ARENA_TOP + 16, L.ARENA_BOTTOM - 16);
+    }
+  }
+
+  mergeUnits(a, b) {
+    // 진영 앞쪽(적 탑에 더 가까운) 유닛이 남는다
+    const keep = a.team === 'player' ? (a.y <= b.y ? a : b) : (a.y >= b.y ? a : b);
+    const gone = keep === a ? b : a;
+    keep.absorb(gone);
+    this.stats[keep.team].merges += 1;
+    this.mergeFx(keep.x, keep.y, keep.tier);
+  }
+
+  // ---------------- 연출 ----------------
+  flash(sprite) {
+    if (!sprite.active) return;
+    sprite.setTintFill(0xffffff);
+    this.time.delayedCall(70, () => {
+      if (sprite.active) sprite.clearTint();
+    });
+  }
+
+  showDamage(x, y, amount, team) {
+    const t = this.add.text(x + Phaser.Math.Between(-10, 10), y, String(Math.round(amount)), {
+      fontFamily: CONFIG.FONT, fontSize: '26px', fontStyle: 'bold',
+      color: team === 'player' ? '#ffb4b4' : '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
+    }).setOrigin(0.5).setDepth(2600);
+    this.tweens.add({
+      targets: t, y: y - 46, alpha: 0, duration: 650, ease: 'Cubic.easeOut',
+      onComplete: () => t.destroy(),
+    });
+  }
+
+  sparks(x, y, count, colors, spread, duration, depth = 2500) {
+    for (let i = 0; i < count; i++) {
+      const s = this.add.image(x, y, 'fx_spark').setDepth(depth).setTint(Phaser.Utils.Array.GetRandom(colors));
+      s.setScale(Phaser.Math.FloatBetween(0.5, 1.4));
+      const ang = Math.random() * Math.PI * 2;
+      const dist = spread * Phaser.Math.FloatBetween(0.4, 1);
+      this.tweens.add({
+        targets: s,
+        x: x + Math.cos(ang) * dist,
+        y: y + Math.sin(ang) * dist,
+        alpha: 0,
+        scale: 0.1,
+        duration: duration * Phaser.Math.FloatBetween(0.7, 1.2),
+        ease: 'Cubic.easeOut',
+        onComplete: () => s.destroy(),
+      });
+    }
+  }
+
+  ring(x, y, color, fromSize, toSize, duration, depth = 2500) {
+    const r = this.add.image(x, y, 'fx_ring').setDepth(depth).setTint(color);
+    r.setDisplaySize(fromSize, fromSize);
+    const s = toSize / 128;
+    this.tweens.add({ targets: r, scale: s, alpha: 0, duration, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+  }
+
+  puff(x, y, color) {
+    this.sparks(x, y, 8, [color, 0xffffff], 40, 300);
+  }
+
+  mergeFx(x, y, tier) {
+    this.ring(x, y, 0xffe066, 30, 160, 420);
+    this.sparks(x, y, 14, [0xffe066, 0xffffff], 70, 450);
+    const t = this.add.text(x, y - 50, `합체! ${'★'.repeat(tier)}`, {
+      fontFamily: CONFIG.FONT, fontSize: '32px', fontStyle: 'bold', color: '#ffe066', stroke: '#1d1f33', strokeThickness: 6,
+    }).setOrigin(0.5).setDepth(2700);
+    this.tweens.add({ targets: t, y: y - 100, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+  }
+
+  explode(x, y) {
+    this.cameras.main.shake(550, 0.018);
+    this.cameras.main.flash(160, 255, 240, 200);
+    this.ring(x, y, 0xffffff, 40, 300, 500, 2800);
+    this.ring(x, y, 0xffa53b, 20, 220, 650, 2800);
+    this.sparks(x, y, 30, [0xffd23f, 0xff7b29, 0xff4a2e, 0x8a8a96], 190, 800, 2800);
+    this.time.delayedCall(180, () => this.sparks(x, y - 30, 16, [0xffd23f, 0xffffff], 120, 600, 2800));
+  }
+
+  toast(msg, color = '#ffffff', size = 34) {
+    if (this.toastText) this.toastText.destroy();
+    const t = this.add.text(CONFIG.WIDTH / 2, CONFIG.LAYOUT.RIVER_Y, msg, {
+      fontFamily: CONFIG.FONT, fontSize: size + 'px', fontStyle: 'bold', color, stroke: '#1d1f33', strokeThickness: 7,
+    }).setOrigin(0.5).setDepth(4000);
+    this.toastText = t;
+    t.setScale(0.6);
+    this.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, alpha: 0, delay: 900, duration: 400, onComplete: () => t.destroy() });
+  }
+
+  // ---------------- 승패 ----------------
+  onTowerDestroyed(tower) {
+    tower.crumble();
+    this.explode(tower.x, tower.y + tower.look.boomY);
+    if (this.phase === 'playing') {
+      this.endMatch(tower.team === 'enemy' ? 'win' : 'lose', 'tower');
+    }
+  }
+
+  endMatch(result, reason) {
+    this.phase = 'ending';
+    if (this.drag) {
+      this.drag.ghost.destroy();
+      this.drag = null;
+      this.zoneHint.setVisible(false);
+    }
+    const data = {
+      result,
+      reason,
+      playerHp: Math.ceil(this.towers.player.hp),
+      enemyHp: Math.ceil(this.towers.enemy.hp),
+      stats: this.stats,
+      deck: this.deck,
+    };
+    this.lastResult = data;
+    if (reason === 'time') this.toast('시간 종료!', '#ffffff', 56);
+    this.time.delayedCall(1500, () => {
+      this.scene.pause();
+      this.scene.launch('Result', data);
+    });
+  }
+
+  // ---------------- 매 프레임 ----------------
+  update(time, delta) {
+    let dt = Math.min(delta, 50) / 1000 * this.speed;
+    if (this.phase === 'ending') dt *= 0.25; // 끝날 때 슬로 모션
+
+    if (this.phase === 'playing') {
+      this.timeLeft -= dt;
+      this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * dt);
+      this.ai.update(dt);
+      if (this.drag) this.moveDrag(this.input.activePointer.id === this.drag.pointerId ? this.input.activePointer : { id: -1 });
+    }
+
+    for (const u of this.units) u.update(dt);
+    this.resolveContacts();
+    for (const t of Object.values(this.towers)) t.update(dt);
+    this.updateProjectiles(dt);
+    this.units = this.units.filter((u) => u.alive);
+
+    if (this.phase === 'playing' && this.timeLeft <= 0) {
+      this.timeLeft = 0;
+      const p = this.towers.player.hp;
+      const e = this.towers.enemy.hp;
+      this.endMatch(p > e ? 'win' : p < e ? 'lose' : 'draw', 'time');
+    }
+    this.updateHud();
+  }
+
+  // ---------------- 테스트 도우미 (?debug=1) ----------------
+  setupDebug() {
+    this.add.text(10, CONFIG.LAYOUT.ARENA_TOP + 8, 'DEBUG  E:에너지  T:-30초  1/2/4:배속', {
+      fontFamily: CONFIG.FONT, fontSize: '18px', color: '#ffff66', backgroundColor: '#000000aa',
+    }).setDepth(5000);
+    const kb = this.input.keyboard;
+    kb.on('keydown-E', () => { this.energy = CONFIG.ENERGY_MAX; });
+    kb.on('keydown-T', () => { this.timeLeft = Math.max(0.1, this.timeLeft - 30); });
+    kb.on('keydown-ONE', () => this.setSpeed(1));
+    kb.on('keydown-TWO', () => this.setSpeed(2));
+    kb.on('keydown-FOUR', () => this.setSpeed(4));
+  }
+
+  setSpeed(n) {
+    this.speed = n;
+    this.tweens.timeScale = n;
+    this.time.timeScale = n;
+  }
+}

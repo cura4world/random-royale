@@ -1,0 +1,377 @@
+// 그림 관리.
+//
+// 게임은 모든 그림을 "이미지 키"로 부른다 (예: 'unit_swordsman', 'tower_player').
+// 시작할 때 assets/images/<키>.webp 를 불러오고,
+//   - 파일이 있으면 그 그림을 쓰고
+//   - 없거나 불러오지 못하면 아래 fallback 함수로 도형을 그려 같은 키로 등록한다.
+// 그래서 나중에 그림을 넣을 때는 코드를 고칠 필요 없이 파일만 넣으면 된다.
+// 그림 크기는 자유. 게임이 아래 "그림 배치표"의 크기에 맞춰 줄이거나 늘린다(가로세로 비율은 유지).
+
+const ART = (() => {
+  const IMAGE_DIR = 'assets/images/';
+  const IMAGE_EXT = '.webp'; // tools/prepare_images.py 가 가벼운 WebP 로 저장한다
+
+  // 일부러 그림을 만들지 않고 도형을 쓰는 키. 파일을 불러오지 않아서 콘솔에 404 가 생기지 않는다.
+  // 나중에 그림을 만들어 넣으면 여기서 그 키를 지우면 된다.
+  const SHAPE_ONLY = ['fx_spark', 'fx_ring'];
+
+  // ==================================================================
+  // 그림 배치표: 각 그림을 화면에 "얼마나 크게, 어디에" 그릴지.
+  // 그림을 넣은 뒤 크기나 위치가 어긋나면 여기 숫자만 고치면 된다.
+  //
+  //   width  그림 가로 크기 (세로는 그림 비율대로 자동으로 정해짐)
+  //   y      그림 중심의 위아래 위치 (음수 = 위로, 양수 = 아래로)
+  //
+  // ※ 그림 크기와 판정용 크기는 따로다.
+  //    이 표는 "보이는 그림"만 바꾼다. 부딪힘·사거리·합체·탑 조준에 쓰는 실제 몸 크기는
+  //    유닛은 units.js 의 radius, 탑은 config.js 의 TOWER.RADIUS 이고 이 표와 상관없이 움직인다.
+  //    그림만 키우고 싶으면 radius 는 그대로 두고 여기 width 만 바꾼다.
+  // ==================================================================
+
+  // 유닛 기본값. 숫자는 "몸 반지름(radius)의 몇 배"라서, 합체로 radius 가 1.3배 커지면 그림도 같이 커진다.
+  // units.js 에 새 유닛을 추가하면 이 값으로 자동 등록된다 (따로 바꾸려면 아래 표에 그 유닛 키를 추가).
+  //   hpBarY  체력 바 높이 (★ 표시는 그보다 16px 위)
+  //   shootY  화살 같은 발사체가 나가는 높이 (원거리 유닛만 씀)
+  const UNIT_DEFAULT = { width: 2.3, y: -0.25, hpBarY: -1.55, shootY: -0.4 };
+
+  const PLACEMENT = {
+    // ---- 유닛 (숫자 × radius) ----
+    unit_swordsman: { ...UNIT_DEFAULT },
+    unit_archer: { ...UNIT_DEFAULT },
+    unit_giant: { ...UNIT_DEFAULT },
+    // 유닛 발밑 팀 고리 (숫자 × radius, 유닛 중심 기준)
+    unit_base_player: { width: 2.6, y: 0.75 },
+    unit_base_enemy: { width: 2.6, y: 0.75 },
+
+    // ---- 탑 (픽셀, 탑 중심 기준. 탑 중심 좌표는 config.js LAYOUT) ----
+    //   shootY  포탄이 나가는 높이       hitY    적이 탑을 조준하는 높이
+    //   damageY 데미지 숫자가 뜨는 높이  boomY   무너질 때 폭발 중심 높이
+    //   hpBarY  체력 바 높이 (상대 탑은 경기장 쪽인 아래, 내 탑은 위)
+    //   hpTextY 체력 숫자 높이 (체력 바 기준)
+    // 세로로 긴 탑 그림(약 3:5, 가로 130 → 세로 약 217px)에 맞춘 값.
+    //   가로 130: 바위 받침 폭이 판정 지름(TOWER.RADIUS 56 × 2 = 112)과 비슷해진다.
+    //   y -5: 상대 탑 꼭대기(수정)가 상단바(70) 아래, 내 탑 바닥이 전장 끝(985) 위에 온다.
+    tower_player: { width: 130, y: -5, shootY: -45, hitY: 0, damageY: -60, boomY: 0, hpBarY: -124, hpTextY: -22 },
+    tower_enemy: { width: 130, y: -5, shootY: -45, hitY: 0, damageY: -60, boomY: 0, hpBarY: 112, hpTextY: 24 },
+    // 잔해: 바위 받침의 폭(약 110px)과 바닥(탑 중심 +93)이 탑 그림과 같아지게 맞춘 값
+    tower_rubble: { width: 124, y: 56 },
+
+    // ---- 발사체 (픽셀) ----
+    proj_arrow: { width: 40 },
+    proj_ball: { width: 22 },
+
+    // ---- 카드 (가로 200px 카드 기준 픽셀. 전투 화면의 작은 카드는 비율대로 줄어든다) ----
+    //   icon*  카드 안 유닛 그림 위치와 들어갈 상자 크기(가로·세로 중 먼저 닿는 쪽에 맞춤)
+    //   name*  이름 글자 위치    draft* 카드 고르기 화면(큰 카드)에서의 값
+    //   costInset 에너지 방울이 모서리에서 들어온 거리
+    // 지금 카드 그림(가로 200 기준 세로 약 273): 위쪽 창 y -118~40, 아래 이름 띠 y 60~112,
+    // 왼쪽 위 움푹한 자리 가운데가 모서리에서 (31, 30) → 에너지 방울이 그 자리에 들어간다.
+    card_frame: {
+      iconY: -39, iconWidth: 140, iconHeight: 140, nameY: 86,
+      draftIconY: -64, draftIconWidth: 130, draftIconHeight: 104, draftNameY: 6, draftStatsY: 30, draftDescY: 86,
+      costInset: 30,
+    },
+    // 잠긴 카드: 사슬이 양옆으로 삐져나와 그림이 더 넓다.
+    //   width  카드 폭의 몇 배로 그릴지 (그림 폭 ÷ 카드 몸통 폭). 몸통이 일반 카드와 같은 크기가 된다.
+    //   y      위아래 위치 (가로 200 카드 기준 픽셀)    labelY "준비 중" 글자 높이 (아래 띠 가운데)
+    card_locked: { width: 1.095, y: 0, labelY: 86 },
+  };
+
+  // units.js 에 있는데 표에 없는 유닛은 기본값으로 채운다
+  Object.values(UNITS).forEach((def) => {
+    if (!PLACEMENT[def.art]) PLACEMENT[def.art] = { ...UNIT_DEFAULT };
+  });
+
+  function placement(key) {
+    const p = PLACEMENT[key];
+    if (!p) console.warn(`[art] 배치표에 '${key}' 가 없습니다 (art.js PLACEMENT)`);
+    return p || { width: 64, y: 0 };
+  }
+
+  // 배치표대로 크기와 위아래 위치를 맞춘다.
+  //   unit    숫자에 곱할 단위 (유닛은 radius, 탑·발사체는 1)
+  //   originY 기준점의 y (컨테이너 안 유닛은 0, 탑은 탑 중심 y)
+  function place(image, key, unit = 1, originY = 0) {
+    const p = placement(key);
+    fitWidth(image, p.width * unit);
+    image.y = originY + (p.y || 0) * unit;
+    return image;
+  }
+
+  // 키 → { w, h, draw(g, w, h) } : 그림이 없을 때 쓸 도형
+  const fallbacks = {};
+
+  function register(key, w, h, draw) {
+    fallbacks[key] = { w, h, draw };
+  }
+
+  // ---------- 공통 도형 그리기 ----------
+  const OUTLINE = 0x1d1f33;
+
+  function shade(color, amount) {
+    // amount < 0 이면 어둡게, > 0 이면 밝게
+    const c = Phaser.Display.Color.IntegerToColor(color);
+    const f = (v) => Math.max(0, Math.min(255, Math.round(amount < 0 ? v * (1 + amount) : v + (255 - v) * amount)));
+    return Phaser.Display.Color.GetColor(f(c.red), f(c.green), f(c.blue));
+  }
+
+  function drawEyes(g, cx, cy, gap, r) {
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(cx - gap, cy, r);
+    g.fillCircle(cx + gap, cy, r);
+    g.fillStyle(OUTLINE, 1);
+    g.fillCircle(cx - gap + 2, cy + 2, r * 0.5);
+    g.fillCircle(cx + gap + 2, cy + 2, r * 0.5);
+  }
+
+  function drawUnitShape(g, shape, color) {
+    g.lineStyle(8, OUTLINE, 1);
+    g.fillStyle(color, 1);
+    let eyeY = 56;
+    switch (shape) {
+      case 'triangle': {
+        const pts = [{ x: 64, y: 8 }, { x: 120, y: 116 }, { x: 8, y: 116 }];
+        g.fillPoints(pts, true);
+        g.strokePoints(pts, true);
+        // 아랫부분 그림자
+        g.fillStyle(shade(color, -0.25), 1);
+        g.fillTriangle(30, 104, 98, 104, 110, 112);
+        eyeY = 78;
+        break;
+      }
+      case 'square':
+        g.fillRoundedRect(10, 10, 108, 108, 22);
+        g.strokeRoundedRect(10, 10, 108, 108, 22);
+        g.fillStyle(shade(color, -0.25), 1);
+        g.fillRoundedRect(18, 92, 92, 18, 8);
+        // 화난 눈썹 (튼튼한 느낌)
+        g.lineStyle(7, OUTLINE, 1);
+        g.lineBetween(32, 38, 56, 46);
+        g.lineBetween(96, 38, 72, 46);
+        eyeY = 60;
+        break;
+      case 'diamond': {
+        const pts = [{ x: 64, y: 6 }, { x: 122, y: 64 }, { x: 64, y: 122 }, { x: 6, y: 64 }];
+        g.fillPoints(pts, true);
+        g.strokePoints(pts, true);
+        eyeY = 60;
+        break;
+      }
+      default: // circle
+        g.fillCircle(64, 64, 54);
+        g.strokeCircle(64, 64, 54);
+        g.fillStyle(shade(color, 0.35), 1);
+        g.fillCircle(46, 38, 12); // 반짝임
+        eyeY = 62;
+    }
+    drawEyes(g, 64, eyeY, 18, 11);
+    // 입
+    g.lineStyle(5, OUTLINE, 1);
+    g.beginPath();
+    g.arc(64, eyeY + 18, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+    g.strokePath();
+  }
+
+  function drawTower(g, color) {
+    const dark = shade(color, -0.35);
+    // 몸통
+    g.fillStyle(dark, 1);
+    g.fillRoundedRect(18, 70, 124, 104, 10);
+    g.fillStyle(color, 1);
+    g.fillRoundedRect(24, 64, 112, 100, 10);
+    // 성가퀴
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle(color, 1);
+      g.fillRect(24 + i * 30, 40, 22, 30);
+      g.lineStyle(5, OUTLINE, 1);
+      g.strokeRect(24 + i * 30, 40, 22, 30);
+    }
+    g.lineStyle(6, OUTLINE, 1);
+    g.strokeRoundedRect(24, 64, 112, 100, 10);
+    // 벽돌 무늬
+    g.lineStyle(3, dark, 0.8);
+    g.lineBetween(30, 96, 130, 96);
+    g.lineBetween(30, 128, 130, 128);
+    g.lineBetween(60, 64, 60, 96);
+    g.lineBetween(100, 96, 100, 128);
+    // 문
+    g.fillStyle(OUTLINE, 1);
+    g.fillRoundedRect(62, 120, 36, 44, { tl: 18, tr: 18, bl: 0, br: 0 });
+    // 깃발
+    g.lineStyle(5, OUTLINE, 1);
+    g.lineBetween(80, 40, 80, 4);
+    g.fillStyle(0xffffff, 1);
+    g.fillTriangle(82, 4, 112, 13, 82, 22);
+    g.lineStyle(3, OUTLINE, 1);
+    g.strokeTriangle(82, 4, 112, 13, 82, 22);
+  }
+
+  // ---------- 등록: 배경 ----------
+  register('arena_bg', 720, 915, (g, w, h) => {
+    const riverY = CONFIG.LAYOUT.RIVER_Y - CONFIG.LAYOUT.ARENA_TOP;
+    const half = CONFIG.LAYOUT.RIVER_HALF;
+    // 잔디 줄무늬
+    for (let y = 0; y < h; y += 60) {
+      g.fillStyle((y / 60) % 2 ? 0x67b947 : 0x72c451, 1);
+      g.fillRect(0, y, w, 60);
+    }
+    // 진영 색 살짝
+    g.fillStyle(CONFIG.COLORS.enemy, 0.06);
+    g.fillRect(0, 0, w, riverY - half);
+    g.fillStyle(CONFIG.COLORS.player, 0.06);
+    g.fillRect(0, riverY + half, w, h - riverY - half);
+    // 강
+    g.fillStyle(0x3b8fd6, 1);
+    g.fillRect(0, riverY - half, w, half * 2);
+    g.fillStyle(0x7cc4f2, 0.7);
+    for (let x = 10; x < w; x += 70) {
+      g.fillRoundedRect(x, riverY - 4, 34, 6, 3);
+    }
+    // 징검다리 돌
+    g.fillStyle(0xd6cfc0, 1);
+    for (let x = 40; x < w; x += 110) {
+      g.fillEllipse(x, riverY, 34, 22);
+    }
+    // 가장자리
+    g.lineStyle(10, 0x3e7d2c, 1);
+    g.strokeRect(5, 5, w - 10, h - 10);
+  });
+
+  // ---------- 등록: 탑 ----------
+  register('tower_player', 160, 180, (g) => drawTower(g, CONFIG.COLORS.player));
+  register('tower_enemy', 160, 180, (g) => drawTower(g, CONFIG.COLORS.enemy));
+  register('tower_rubble', 160, 100, (g) => {
+    const stones = [[30, 70, 26], [70, 60, 32], [110, 72, 24], [52, 40, 20], [92, 36, 22], [130, 50, 16]];
+    stones.forEach(([x, y, r]) => {
+      g.fillStyle(0x8a8a96, 1);
+      g.fillCircle(x, y, r);
+      g.lineStyle(4, OUTLINE, 1);
+      g.strokeCircle(x, y, r);
+    });
+  });
+
+  // ---------- 등록: 유닛 (units.js 에 있는 모든 유닛) ----------
+  Object.values(UNITS).forEach((def) => {
+    register(def.art, 128, 128, (g) => drawUnitShape(g, def.shape || 'circle', def.color || 0xcccccc));
+  });
+
+  // 유닛 발밑 팀 표시 고리
+  ['player', 'enemy'].forEach((team) => {
+    register('unit_base_' + team, 128, 64, (g) => {
+      const c = CONFIG.COLORS[team];
+      g.fillStyle(c, 0.35);
+      g.fillEllipse(64, 32, 122, 58);
+      g.lineStyle(7, c, 1);
+      g.strokeEllipse(64, 32, 116, 52);
+    });
+  });
+
+  // ---------- 등록: 발사체 ----------
+  register('proj_arrow', 48, 12, (g) => {
+    g.lineStyle(4, 0x7a4a22, 1);
+    g.lineBetween(4, 6, 38, 6);
+    g.fillStyle(0xdddddd, 1);
+    g.fillTriangle(36, 0, 48, 6, 36, 12);
+    g.fillStyle(0xffffff, 1);
+    g.fillTriangle(0, 1, 10, 6, 0, 11);
+  });
+  register('proj_ball', 24, 24, (g) => {
+    g.fillStyle(OUTLINE, 1);
+    g.fillCircle(12, 12, 11);
+    g.fillStyle(0xffd34d, 1);
+    g.fillCircle(12, 12, 7);
+  });
+
+  // ---------- 등록: 카드 ----------
+  register('card_frame', 200, 272, (g, w, h) => {
+    g.fillStyle(0x1b2140, 1);
+    g.fillRoundedRect(0, 0, w, h, 22);
+    g.fillStyle(0x3a4682, 1);
+    g.fillRoundedRect(8, 8, w - 16, h - 16, 16);
+    g.fillStyle(0x52609f, 1);
+    g.fillRoundedRect(16, 16, w - 32, h * 0.58, 12);
+    g.lineStyle(6, 0xe6e9ff, 1);
+    g.strokeRoundedRect(3, 3, w - 6, h - 6, 20);
+  });
+  register('card_locked', 200, 272, (g, w, h) => {
+    g.fillStyle(0x1a1c24, 1);
+    g.fillRoundedRect(0, 0, w, h, 22);
+    g.fillStyle(0x2c2f3b, 1);
+    g.fillRoundedRect(8, 8, w - 16, h - 16, 16);
+    g.lineStyle(5, 0x5a5f72, 1);
+    g.strokeRoundedRect(3, 3, w - 6, h - 6, 20);
+    // 자물쇠
+    g.lineStyle(14, 0x9aa0b4, 1);
+    g.beginPath();
+    g.arc(100, 118, 30, Math.PI, 0);
+    g.strokePath();
+    g.lineBetween(70, 118, 70, 134);
+    g.lineBetween(130, 118, 130, 134);
+    g.fillStyle(0xc9a227, 1);
+    g.fillRoundedRect(56, 128, 88, 70, 12);
+    g.lineStyle(5, OUTLINE, 1);
+    g.strokeRoundedRect(56, 128, 88, 70, 12);
+    g.fillStyle(OUTLINE, 1);
+    g.fillCircle(100, 156, 9);
+    g.fillRect(96, 158, 8, 20);
+  });
+
+  // ---------- 등록: 효과 ----------
+  register('fx_spark', 16, 16, (g) => {
+    g.fillStyle(0xffffff, 1);
+    g.fillCircle(8, 8, 8);
+  });
+  register('fx_ring', 128, 128, (g) => {
+    g.lineStyle(8, 0xffffff, 1);
+    g.strokeCircle(64, 64, 58);
+  });
+
+  // ---------- 불러오기 ----------
+  const failed = new Set();
+
+  function preload(scene) {
+    scene.load.on('loaderror', (file) => {
+      if (fallbacks[file.key]) failed.add(file.key);
+    });
+    Object.keys(fallbacks).forEach((key) => {
+      if (SHAPE_ONLY.includes(key)) return; // 도형만 쓰는 키는 불러오지 않는다
+      scene.load.image(key, IMAGE_DIR + key + IMAGE_EXT);
+    });
+  }
+
+  // 불러오지 못한 키는 도형으로 그려서 같은 키로 등록하고, 콘솔에 경고를 남긴다.
+  // (SHAPE_ONLY 의 키는 일부러 도형을 쓰는 것이라 경고하지 않는다)
+  function createFallbacks(scene) {
+    const replaced = [];
+    Object.entries(fallbacks).forEach(([key, fb]) => {
+      if (scene.textures.exists(key)) return; // 그림 파일을 잘 불러옴
+      const g = scene.make.graphics({ x: 0, y: 0, add: false });
+      fb.draw(g, fb.w, fb.h);
+      g.generateTexture(key, fb.w, fb.h);
+      g.destroy();
+      replaced.push(key);
+      if (SHAPE_ONLY.includes(key)) return;
+      const why = failed.has(key) ? '불러오지 못해' : '찾지 못해';
+      console.warn(`[art] '${key}' 이미지를 ${why} 도형으로 대체했습니다 → ${IMAGE_DIR}${key}${IMAGE_EXT}`);
+    });
+    const loaded = Object.keys(fallbacks).length - replaced.length;
+    const shapes = replaced.filter((k) => SHAPE_ONLY.includes(k)).length;
+    console.info(`[art] 그림 파일 ${loaded}개 사용, 도형 대체 ${replaced.length - shapes}개, 일부러 도형 사용 ${shapes}개`);
+  }
+
+  // 그림 크기와 상관없이 원하는 크기(가로 기준)로 맞춘다. 비율은 유지.
+  function fitWidth(image, width) {
+    const src = image.texture.getSourceImage();
+    const s = width / src.width;
+    image.setScale(s);
+    return image;
+  }
+
+  function fitHeight(image, height) {
+    const src = image.texture.getSourceImage();
+    image.setScale(height / src.height);
+    return image;
+  }
+
+  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, keys: () => Object.keys(fallbacks) };
+})();

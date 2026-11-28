@@ -1,0 +1,21 @@
+# 공개 저장소(GitHub Pages)에 올리지 않는 파일
+
+# 이 PC의 Claude Code 설정
+.claude/
+
+# 파이썬 임시 파일
+__pycache__/
+*.pyc
+
+# 원본 그림 13.4MB: 게임에는 assets/images/ 의 WebP 만 필요
+assets/raw/
+
+# 아이콘 원본 1.6MB: icons/ 에 만든 파일만 있으면 됨
+assets/icon/
+
+# 개인 기획 메모
+기획서.md
+
+# Windows 가 만드는 파일
+Thumbs.db
+desktop.ini

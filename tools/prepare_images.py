@@ -1,0 +1,501 @@
+"""
+제미나이에서 받은 흰 배경 그림을 게임에 넣을 투명한 가벼운 그림(WebP)으로 바꾼다.
+
+    assets/raw/<이름>.png  →  assets/images/<이름>.webp
+
+사용법 (random-royale 폴더에서):
+    python tools/prepare_images.py                    raw 폴더의 그림 전부
+    python tools/prepare_images.py unit_swordsman     이 그림만 (여러 개 써도 됨)
+
+하는 일
+    1. 그림 바깥 테두리에서 이어진 흰 배경만 투명하게 지운다.
+       외곽선 안쪽의 흰색(눈 흰자, 하이라이트)은 바깥과 이어져 있지 않으므로 남는다.
+       단, 사방이 막혔어도 크고 순수한 흰 영역(활과 활시위 사이 등)은 배경으로 보고 지운다.
+       (KEEP_ENCLOSED_WHITE 목록의 그림은 이 단계를 건너뛴다.)
+       배경과 맞닿은 가장자리는 부드럽게 처리해서 흰 테두리가 남지 않게 한다.
+    2. 그림 둘레에 여백을 5%만 남기고 자른다.
+    3. 가이드 표의 권장 크기보다 크면 그 크기로 줄인다 (비율 유지, 폰 로딩용).
+    4. WebP 로 저장한다 (WEBP_QUALITY). 투명도는 그대로이고 PNG 보다 훨씬 가볍다.
+
+예외
+    - arena_bg       배경 지우기 없이, 게임의 배경 칸 비율에 맞게 자르기만 한다(찌그러짐 방지).
+                     그림의 물길이 게임의 강 경계선 높이에 오도록 자르는 위치를 고른다.
+    - fx_spark, fx_ring  흰색 그림이라 "검은 배경"에서 만든다. 밝기를 투명도로 바꾼다.
+    - 이미 투명한 PNG(ChatGPT 등)  배경 지우기는 건너뛰고 자르기만 한다.
+    - 체크무늬가 그려진 그림(가짜 투명)  경고를 출력하고 저장하지 않는다.
+
+필요한 것: pip install pillow numpy scipy
+"""
+import difflib
+import re
+import sys
+from pathlib import Path
+
+try:
+    import numpy as np
+    from PIL import Image
+    from scipy import ndimage
+except ImportError as e:
+    print(f"필요한 파이썬 패키지가 없습니다: {e.name}")
+    print("    pip install pillow numpy scipy")
+    sys.exit(1)
+
+ROOT = Path(__file__).resolve().parent.parent
+# 게임용 그림은 WebP 로 저장한다: 투명도 그대로, PNG 보다 훨씬 가볍다 (폰 로딩용).
+# 품질 0~100. 높을수록 원본에 가깝고 무겁다. js/art.js 의 IMAGE_EXT 와 확장자를 맞춘다.
+OUT_EXT = ".webp"
+WEBP_QUALITY = 90          # 캐릭터·탑·카드 등 (외곽선이 굵은 그림)
+ARENA_WEBP_QUALITY = 85    # 배경 (화면 전체에 깔리고 위에 유닛이 올라가 차이가 덜 보인다)
+RAW_DIR = ROOT / "assets" / "raw"
+OUT_DIR = ROOT / "assets" / "images"
+EXTS = (".png", ".jpg", ".jpeg", ".webp")
+
+# 게임이 쓰는 그림 이름과 최대 크기(긴 변, px). 그림-제작-가이드.md 1번 표의 권장 크기.
+MAX_SIDE = {
+    "unit_swordsman": 512, "unit_archer": 512, "unit_giant": 512,
+    "tower_player": 576, "tower_enemy": 576, "tower_rubble": 512,
+    "arena_bg": None,
+    "card_frame": 544, "card_locked": 544,
+    "unit_base_player": 256, "unit_base_enemy": 256,
+    "proj_arrow": 256, "proj_ball": 128,
+    "fx_spark": 64, "fx_ring": 256,
+}
+# 배경(arena_bg)은 배경 지우기 없이, 게임의 배경 칸 비율에 맞게 잘라서 저장한다.
+# 게임은 배경을 칸 크기로 늘려 그리므로, 비율이 다르면 찌그러진다.
+# 자를 때 그림의 물길(가운데 파란 띠)이 게임의 강 경계선 높이에 오도록 위아래 위치를 고른다.
+# 칸 크기와 강 위치는 js/config.js 의 WIDTH, LAYOUT.ARENA_TOP / ARENA_BOTTOM / RIVER_Y 에서 읽는다.
+ARENA_KEY = "arena_bg"
+# 물길 위치를 자동으로 못 찾거나 잘못 찾으면, 그림 세로 몇 %에 물길 가운데가 있는지 직접 적는다 (예: 0.49).
+ARENA_RIVER_OVERRIDE = None
+# 배경 확대 배율. 1.0 = 비율만 맞추고 최대한 넓게, 클수록 가운데만 남기고 양옆 절벽·구름을 더 잘라낸다.
+# 1.12 = 섬 느낌(양옆 절벽, 구석 구름)을 남기면서 내 탑 받침이 풀밭 위에 오는 값. 1.17 = 절벽을 거의 다 잘라냄.
+# 물길 위치 맞추기는 확대해도 그대로 된다.
+ARENA_ZOOM = 1.12
+GLOW = {"fx_spark", "fx_ring"}      # 검은 배경 → 밝기를 투명도로
+
+MARGIN = 0.05     # 남길 여백 (그림 긴 변의 5%)
+BG_TOL = 24       # 배경색과 채널마다 이 값(0~255) 이내로 비슷하면 배경 후보
+EDGE = 3          # 배경과 맞닿은 가장자리 몇 px을 부드럽게 처리할지
+
+# 사방이 막힌 흰 영역(예: 활과 활시위 사이)도 아래 두 조건을 모두 만족하면 배경으로 보고 지운다.
+#   크기: 그림 넓이의 0.15% 이상. 눈 흰자는 0.02% 안팎, 방패 하이라이트는 0.08% 정도라 남는다.
+#   색:   배경과 거의 같은 순수한 흰색 (배경색과의 평균 차이가 5 이하).
+#         실제 그림에서 활 안쪽 빈 곳은 1~2, 칼날 하이라이트는 약 10이었다.
+#         칼날처럼 크지만 살짝 회색·푸른빛이 도는 하이라이트는 이 조건 때문에 남는다.
+HOLE_MIN_AREA = 0.0015
+HOLE_MAX_TINT = 5.0
+
+# 위의 "막힌 흰 영역 지우기"를 끌 그림 목록. 여기 있는 그림은 바깥과 이어진 흰 배경만 지운다.
+# 흰 문양(탑 깃발의 날개·불꽃)처럼 크고 하얀 부분이 그림의 일부인 경우에 넣는다.
+KEEP_ENCLOSED_WHITE = ["tower_player", "tower_enemy"]
+
+# 그림마다 다른 여백. 카드처럼 그림 테두리가 곧 카드 가장자리인 것은 여백 없이 바짝 자른다
+# (여백이 있으면 게임이 카드 폭에 여백까지 넣어서 카드 몸통이 작아진다).
+MARGIN_BY_KEY = {"card_frame": 0.0, "card_locked": 0.0}
+
+# 오른쪽 아래 구석의 제미나이 워터마크가 그림 위에 겹쳐 그려진 경우, 좌우 대칭인 그림은
+# 왼쪽 아래 구석을 거울처럼 비춰서 워터마크 자리만 덮는다. 대칭인 그림만 넣는다.
+MIRROR_FIX_WATERMARK = ["card_frame", "card_locked"]
+
+# 사방이 막힌 흰 영역을 지우지 않고 "반투명한 색"으로 바꿀 그림과 그 색 (RGB).
+# 마법진의 띠와 가운데가 반투명한 팀 색 바닥이 된다. 띠 안의 룬 글자는 불투명하게 남는다.
+TINT_ENCLOSED_WHITE = {
+    "unit_base_player": (0x3B, 0x82, 0xF6),   # 파랑 #3b82f6 (config.js COLORS.player)
+    "unit_base_enemy": (0xEF, 0x44, 0x44),    # 빨강 #ef4444 (config.js COLORS.enemy)
+}
+TINT_ALPHA = 0.35   # 반투명 바닥의 불투명도 (0 = 투명, 1 = 꽉 찬 색)
+
+# 가장자리를 더 넓게 부드럽게 처리할 그림 (원본 픽셀 수). 흰 배경으로 옅어지는 빛 번짐이
+# 불투명한 연한 테두리로 남지 않고, 반투명한 빛으로 바뀐다.
+SOFT_EDGE_BY_KEY = {"proj_ball": 48}
+
+
+class Skip(Exception):
+    """이 그림은 저장하지 않고 건너뛴다 (이유를 메시지로)."""
+
+
+def outer_band(h, w, width):
+    m = np.zeros((h, w), bool)
+    m[:width] = m[-width:] = True
+    m[:, :width] = m[:, -width:] = True
+    return m
+
+
+def background_color(rgb):
+    """그림 맨 바깥 2px 테두리의 중간값 색 = 배경색으로 본다."""
+    h, w = rgb.shape[:2]
+    return np.median(rgb[outer_band(h, w, 2)], axis=0)
+
+
+def looks_like_checkerboard(rgb):
+    """바깥쪽 띠에 흰색과 연회색이 규칙적으로 번갈아 나오면 그려진 체크무늬로 본다."""
+    h, w = rgb.shape[:2]
+    band = rgb[outer_band(h, w, max(4, int(min(h, w) * 0.08)))].astype(int)
+    lo, hi = band.min(1), band.max(1)
+    neutral = (hi - lo <= 20) & (lo >= 150)
+    if neutral.mean() < 0.5:
+        return False
+    light = band.mean(1)
+    white = neutral & (light >= 244)
+    grey = neutral & (light >= 160) & (light <= 238)
+    if white.mean() < 0.15 or grey.mean() < 0.15:
+        return False
+    # 위아래 가장자리 몇 줄에서 흰↔회색이 여러 번 바뀌는지
+    hits = 0
+    for f in (0.01, 0.03, 0.05, 0.95, 0.97, 0.99):
+        line = rgb[min(h - 1, int(h * f))].astype(int)
+        l = line.mean(1)
+        n = line.max(1) - line.min(1) <= 20
+        cls = np.where(n & (l >= 244), 1, np.where(n & (l >= 160) & (l <= 238), 0, -1))
+        c = cls[cls >= 0]
+        if c.size >= w * 0.5 and np.count_nonzero(np.diff(c)) >= 6:
+            hits += 1
+    return hits >= 3
+
+
+def remove_white_background(rgba, notes, keep_enclosed=False, tint_color=None, edge=EDGE):
+    rgb = rgba[..., :3].astype(np.float32)
+    h, w = rgb.shape[:2]
+    bg = background_color(rgb)
+    if bg.min() < 200:
+        notes.append(f"! 배경이 흰색이 아닌 것 같습니다 (테두리 색 RGB {tuple(int(v) for v in bg)}). "
+                     "이 색을 배경으로 보고 지웠으니 결과를 꼭 확인하세요.")
+
+    # 배경색과 비슷한 픽셀 중, 그림 바깥 테두리와 이어진 덩어리만 배경이다.
+    # (4방향 연결: 외곽선의 대각선 틈으로 새어 들어가지 않게)
+    dist = np.abs(rgb - bg).max(axis=2)
+    cand = dist <= BG_TOL
+    labels, n = ndimage.label(cand)
+    edge_ids = np.unique(np.concatenate([labels[0], labels[-1], labels[:, 0], labels[:, -1]]))
+    edge_ids = edge_ids[edge_ids > 0]
+
+    # 바깥과 안 이어진(사방이 막힌) 흰 영역 중 크고 순수한 흰색인 것도 배경이다.
+    ids = np.arange(1, n + 1)
+    sizes = ndimage.sum(cand, labels, ids)
+    tint = ndimage.mean(dist, labels, ids)
+    big_enclosed = (sizes >= h * w * HOLE_MIN_AREA) & ~np.isin(ids, edge_ids)
+    pure = big_enclosed & (tint <= HOLE_MAX_TINT)
+    tint_ids = ids[:0]
+    if tint_color is not None:
+        # TINT_ENCLOSED_WHITE 목록의 그림: 막힌 큰 흰 영역은 지우는 대신 반투명한 색 바닥으로 바꾼다
+        tint_ids = ids[big_enclosed]
+        hole_ids = ids[:0]
+        notes.append(f"사방이 막힌 흰 영역 {tint_ids.size}개를 반투명한 색(불투명도 {TINT_ALPHA:.0%})으로 바꿨습니다.")
+    elif keep_enclosed:
+        # KEEP_ENCLOSED_WHITE 목록의 그림: 막힌 흰 영역은 하나도 지우지 않는다
+        hole_ids = ids[:0]
+        notes.append(f"KEEP_ENCLOSED_WHITE 목록이라 사방이 막힌 흰 영역은 지우지 않았습니다"
+                     f" (원래라면 지웠을 영역 {int(np.count_nonzero(pure))}개).")
+    else:
+        hole_ids = ids[pure]
+        kept = int(np.count_nonzero(big_enclosed & ~pure))
+        if hole_ids.size:
+            notes.append(f"사방이 막힌 흰 영역 {hole_ids.size}개를 배경으로 보고 지웠습니다 (예: 활과 활시위 사이).")
+        if kept:
+            notes.append(f"크지만 순수한 흰색이 아니라 그림으로 보고 남긴 흰 영역 {kept}개 (예: 칼날 하이라이트).")
+
+    outer = np.isin(labels, np.concatenate([edge_ids, hole_ids]))   # 지울 배경
+    tintmask = np.isin(labels, tint_ids)                             # 색 바닥으로 바꿀 흰 영역
+    bgmask = outer | tintmask
+
+    alpha = np.where(bgmask, 0.0, 1.0).astype(np.float32)
+    color = rgb.copy()
+
+    # 가장자리: 외곽선 색과 흰 배경이 섞인 픽셀. 근처의 가장 진한 색을 기준으로
+    # 섞인 비율만큼 투명하게 하고, 섞인 흰색을 빼서 원래 색으로 되돌린다 (흰 테두리 방지).
+    near = ndimage.binary_dilation(bgmask, iterations=EDGE) & ~bgmask
+    if edge > EDGE:
+        # 넓게 처리할 때는 외곽선 "바깥"의 옅은 빛 번짐만: 배경에서 밝은 픽셀로만 이어 갈 수 있는 곳
+        # (진한 외곽선이 막아서 그림 안쪽의 밝은 부분은 건드리지 않는다)
+        lab2, _ = ndimage.label((dist < 150) | outer)
+        out_ids = np.unique(lab2[outer])
+        reach = np.isin(lab2, out_ids[out_ids > 0])
+        near |= ndimage.binary_dilation(bgmask, iterations=edge) & reach & ~bgmask
+    ref = ndimage.maximum_filter(np.where(bgmask, 0, dist), size=2 * edge + 3)
+    a = np.clip(dist / np.maximum(ref, 1.0), 0.0, 1.0)
+    a[a < 0.04] = 0.0
+    alpha[near] = a[near]
+    an = np.maximum(a[near], 1e-3)[:, None]
+    color[near] = np.clip(bg + (rgb[near] - bg) / an, 0, 255)
+
+    if tint_color is not None and tintmask.any():
+        # 색 바닥 영역과 그 가장자리: 반투명한 색을 "아래에" 깔고 그림을 위에 겹친다.
+        # (룬 글자 둘레의 섞인 픽셀도 흰 테두리 없이 색 바닥 위에 자연스럽게 얹힌다)
+        zone = ndimage.binary_dilation(tintmask, iterations=edge + 1) & ~outer
+        a0 = alpha[zone][:, None]
+        ta = TINT_ALPHA
+        new_a = a0 + (1 - a0) * ta
+        tc = np.array(tint_color, np.float32)
+        color[zone] = (a0 * color[zone] + (1 - a0) * ta * tc) / np.maximum(new_a, 1e-3)
+        alpha[zone] = new_a[:, 0]
+
+    out = np.dstack([color, alpha * 255.0])
+    return clean_specks(out, notes)
+
+
+def clean_specks(rgba, notes):
+    """배경에 남은 작은 점과, 오른쪽 아래 구석의 작은 표시(워터마크)를 지운다."""
+    h, w = rgba.shape[:2]
+    visible = rgba[..., 3] > 5
+    labels, n = ndimage.label(visible, structure=np.ones((3, 3)))
+    if n <= 1:
+        return rgba
+    idx = np.arange(1, n + 1)
+    sizes = ndimage.sum(visible, labels, idx)
+    biggest = sizes.max()
+    total = sizes.sum()
+    boxes = ndimage.find_objects(labels)
+    drop = []
+    specks = 0
+    watermark = False
+    for i, (size, box) in enumerate(zip(sizes, boxes), start=1):
+        if size < biggest * 0.002:
+            drop.append(i)
+            specks += 1
+        elif (size < total * 0.03 and box[0].start >= h * 0.85 and box[1].start >= w * 0.85):
+            drop.append(i)
+            watermark = True
+    if drop:
+        rgba[np.isin(labels, drop), 3] = 0
+    if watermark:
+        notes.append("오른쪽 아래 구석의 작은 표시(제미나이 워터마크로 보임)를 지웠습니다.")
+    if specks:
+        notes.append(f"배경에 남은 작은 점 {specks}개를 지웠습니다.")
+    return rgba
+
+
+def glow_to_alpha(rgba):
+    """검은 배경의 흰 효과 그림: 밝은 곳은 불투명, 어두운 곳은 투명하게."""
+    rgb = rgba[..., :3].astype(np.float32)
+    bg = background_color(rgb)
+    if bg.max() > 60:
+        raise Skip("효과 그림(흰색)은 검은 배경으로 만들어야 합니다. "
+                   "흰 배경에서는 그림이 배경과 같이 지워집니다. 프롬프트를 'plain solid black background'로 다시 만드세요.")
+    level = float(bg.max())
+    a = np.clip((rgb.max(axis=2) - level) / (255.0 - level), 0.0, 1.0)
+    color = np.clip((rgb - level) / np.maximum(a, 1e-3)[..., None], 0, 255)
+    return np.dstack([color, a * 255.0])
+
+
+def mirror_fix_watermark(rgba, notes):
+    """오른쪽 아래 구석에서, 거울 위치(왼쪽 아래)보다 눈에 띄게 밝은 픽셀(워터마크)만 거울 쪽 색으로 덮는다."""
+    h, w = rgba.shape[:2]
+    bw, bh = int(w * 0.20), int(h * 0.15)
+    right = rgba[h - bh:, w - bw:]
+    mirror = rgba[h - bh:, :bw][:, ::-1]
+    lum = lambda a: a[..., :3].mean(axis=2)
+    mask = (lum(right) - lum(mirror)) > 20
+    mask = ndimage.binary_opening(mask, iterations=1)             # 1~2px 잡음은 무시
+    if mask.sum() < bw * bh * 0.002:
+        return rgba
+    mask = ndimage.binary_dilation(mask, iterations=3)            # 워터마크 가장자리 번짐까지
+    right[mask] = mirror[mask]
+    notes.append(f"오른쪽 아래 워터마크 자리({int(mask.sum())}px)를 왼쪽 아래 구석을 비춰 덮었습니다.")
+    return rgba
+
+
+def crop_with_margin(rgba, margin=MARGIN):
+    visible = rgba[..., 3] > 8
+    if not visible.any():
+        raise Skip("지우고 나니 남은 그림이 없습니다. 배경과 그림 색이 너무 비슷한지 확인하세요.")
+    ys, xs = np.nonzero(visible)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    bh, bw = y1 - y0, x1 - x0
+    pad = round(margin * max(bw, bh))
+    if margin > 0:
+        pad = max(2, pad)
+    out = np.zeros((bh + 2 * pad, bw + 2 * pad, 4), np.float32)
+    out[pad:pad + bh, pad:pad + bw] = rgba[y0:y1, x0:x1]
+    return out
+
+
+def to_image(rgba, max_side):
+    arr = np.clip(np.rint(rgba), 0, 255).astype(np.uint8)
+    arr[arr[..., 3] == 0, :3] = 0          # 완전히 투명한 곳의 색은 비워 파일을 작게
+    im = Image.fromarray(arr, "RGBA")
+    if max_side and max(im.size) > max_side:
+        s = max_side / max(im.size)
+        size = (max(1, round(im.width * s)), max(1, round(im.height * s)))
+        # 투명 가장자리가 어두워지지 않게 미리 곱한 알파(RGBa)로 줄인다
+        im = im.convert("RGBa").resize(size, Image.LANCZOS).convert("RGBA")
+    return im
+
+
+def save_image(im, dest, quality, notes):
+    """WebP 로 저장하고, 예전 형식(PNG)으로 저장해 둔 같은 이름의 게임용 그림이 있으면 지운다."""
+    im.save(dest, "WEBP", quality=quality, method=4)
+    old = dest.with_suffix(".png")
+    if dest.suffix != ".png" and old.exists():
+        old.unlink()
+        notes.append(f"예전 형식의 assets/images/{old.name} 는 지웠습니다 (원본은 assets/raw 에 그대로).")
+    kb = dest.stat().st_size / 1024
+    notes.append(f"{dest.name} {kb:.0f}KB (WebP 품질 {quality})")
+
+
+def arena_layout():
+    """config.js 에서 배경 칸 크기와 강 위치를 읽는다. 못 읽으면 지금 기본값."""
+    vals = {"WIDTH": 720, "ARENA_TOP": 70, "ARENA_BOTTOM": 985, "RIVER_Y": 528}
+    try:
+        text = (ROOT / "js" / "config.js").read_text(encoding="utf-8")
+        for name in vals:
+            m = re.search(rf"\b{name}\s*:\s*(\d+)", text)
+            if m:
+                vals[name] = int(m.group(1))
+    except OSError:
+        pass
+    h = vals["ARENA_BOTTOM"] - vals["ARENA_TOP"]
+    return vals["WIDTH"] / h, (vals["RIVER_Y"] - vals["ARENA_TOP"]) / h
+
+
+def find_river(rgb):
+    """그림 가운데 열에서 파란 물이 가장 길게 이어지는 줄 묶음의 가운데 y. 못 찾으면 None."""
+    h, w = rgb.shape[:2]
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    water = (b > 180) & (b > r + 60) & (b > g + 10)
+    frac = water[:, int(w * 0.3):int(w * 0.7)].mean(axis=1)
+    best, start = (0, 0), None
+    for y in range(int(h * 0.3), int(h * 0.7) + 1):       # 위아래 끝의 하늘은 빼고
+        if y < int(h * 0.7) and frac[y] > 0.3:
+            start = y if start is None else start
+        elif start is not None:
+            if y - start > best[1] - best[0]:
+                best = (start, y)
+            start = None
+    if best[1] - best[0] < h * 0.01:
+        return None
+    return (best[0] + best[1] - 1) / 2
+
+
+def prepare_arena(path, dest, notes):
+    src = Image.open(path)
+    src.load()
+    im = src.convert("RGB")
+    w, h = im.size
+    ratio, river_target = arena_layout()
+
+    if ARENA_RIVER_OVERRIDE is not None:
+        river = ARENA_RIVER_OVERRIDE * h
+        notes.append(f"물길 위치: 직접 지정한 값 {ARENA_RIVER_OVERRIDE * 100:.1f}% 사용")
+    else:
+        river = find_river(np.asarray(im).astype(int))
+        if river is None:
+            notes.append("! 물길(가운데 파란 띠)을 찾지 못해 가운데 기준으로 잘랐습니다. "
+                         "강과 어긋나면 ARENA_RIVER_OVERRIDE 에 물길 위치(예: 0.49)를 적으세요.")
+            river = river_target * h
+
+    # 물길이 river_target 위치에 오도록 하면서 그림 안에서 가장 크게 자를 수 있는 세로 길이
+    ch = min(h, river / river_target, (h - river) / (1 - river_target), w / ratio)
+    ch = int(ch / max(1.0, ARENA_ZOOM))        # 확대: 같은 비율로 더 작게 잘라 가운데만 남긴다
+    cw = int(round(ch * ratio))
+    top = int(round(river - river_target * ch))
+    top = max(0, min(h - ch, top))
+    left = (w - cw) // 2
+    save_image(im.crop((left, top, left + cw, top + ch)), dest, ARENA_WEBP_QUALITY, notes)
+
+    notes.append(f"물길 세로 {river / h * 100:.1f}% → 잘라서 {(river - top) / ch * 100:.1f}% "
+                 f"(게임의 강 {river_target * 100:.1f}%)")
+    notes.append(f"잘라낸 양: 위 {top}, 아래 {h - top - ch}, 왼쪽 {left}, 오른쪽 {w - left - cw} px")
+    zoom = f", {ARENA_ZOOM}배 확대" if ARENA_ZOOM > 1.0 else ""
+    return f"{w}x{h} → {cw}x{ch}  배경 칸 비율({ratio:.3f})에 맞게 자름{zoom}"
+
+
+def process(path):
+    key = path.stem.lower()
+    dest = OUT_DIR / f"{key}{OUT_EXT}"
+    notes = []
+
+    if key == ARENA_KEY:
+        return prepare_arena(path, dest, notes), notes
+
+    src = Image.open(path)
+    src.load()
+    rgba = np.asarray(src.convert("RGBA")).astype(np.float32)
+    h, w = rgba.shape[:2]
+
+    if looks_like_checkerboard(rgba[..., :3]):
+        raise Skip("체크무늬가 그림으로 그려져 있습니다 (진짜 투명이 아님). "
+                   "제미나이에서 'plain solid white background'로 다시 만드세요.")
+
+    band = outer_band(h, w, max(2, int(min(h, w) * 0.03)))
+    already_clear = (rgba[..., 3][band] < 16).mean() > 0.5
+
+    if already_clear:
+        done = "이미 투명해서 배경 지우기 생략"
+    elif key in GLOW:
+        rgba = glow_to_alpha(rgba)
+        done = "검은 배경을 투명하게"
+    else:
+        rgba = remove_white_background(rgba, notes, keep_enclosed=key in KEEP_ENCLOSED_WHITE,
+                                       tint_color=TINT_ENCLOSED_WHITE.get(key),
+                                       edge=SOFT_EDGE_BY_KEY.get(key, EDGE))
+        done = "흰 배경 지움"
+
+    if key in MIRROR_FIX_WATERMARK:
+        rgba = mirror_fix_watermark(rgba, notes)
+    margin = MARGIN_BY_KEY.get(key, MARGIN)
+    im = to_image(crop_with_margin(rgba, margin), MAX_SIDE[key])
+    save_image(im, dest, WEBP_QUALITY, notes)
+    how = f"여백 {margin * 100:.0f}%로 자름" if margin > 0 else "여백 없이 바짝 자름"
+    return f"{w}x{h} → {im.width}x{im.height}  {done}, {how}", notes
+
+
+def main(args):
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    for name in KEEP_ENCLOSED_WHITE:
+        if name not in MAX_SIDE:
+            print(f"! KEEP_ENCLOSED_WHITE 의 '{name}' 은(는) 게임이 쓰는 그림 이름이 아닙니다 (오타?).")
+
+    files = sorted(p for p in RAW_DIR.iterdir() if p.is_file() and p.suffix.lower() in EXTS)
+    if args:
+        wanted = {Path(a).stem.lower() for a in args}
+        files = [p for p in files if p.stem.lower() in wanted]
+        for name in sorted(wanted - {p.stem.lower() for p in files}):
+            print(f"[{name}] assets/raw 에 이 이름의 그림이 없습니다.")
+    if not files:
+        print("assets/raw 에 처리할 그림이 없습니다. 제미나이 그림을 정해진 이름(예: unit_swordsman.png)으로 넣어 주세요.")
+        return
+
+    # 같은 이름이 확장자만 다르게 두 개 있으면 하나만 쓴다
+    seen = {}
+    for p in files:
+        k = p.stem.lower()
+        if k in seen:
+            print(f"[{k}] 같은 이름의 파일이 여러 개라 {seen[k].name} 만 씁니다 ({p.name} 무시).")
+            continue
+        seen[k] = p
+
+    saved = skipped = 0
+    for key, path in seen.items():
+        if key not in MAX_SIDE:
+            guess = difflib.get_close_matches(key, MAX_SIDE, n=1)
+            hint = f" 혹시 '{guess[0]}'?" if guess else ""
+            print(f"[{key}] 건너뜀: 게임이 쓰는 그림 이름이 아닙니다.{hint}")
+            skipped += 1
+            continue
+        try:
+            summary, notes = process(path)
+        except Skip as e:
+            print(f"[{key}] ! 경고: {e}")
+            print(f"[{key}] 저장하지 않았습니다.")
+            skipped += 1
+            continue
+        except Exception as e:  # 깨진 파일 등
+            print(f"[{key}] 건너뜀: 그림을 처리하지 못했습니다 ({e})")
+            skipped += 1
+            continue
+        print(f"[{key}] {summary}")
+        for n in notes:
+            print(f"    {n}")
+        saved += 1
+
+    print(f"\n저장 {saved}개 → assets/images/   건너뜀 {skipped}개")
+    missing = [k for k in MAX_SIDE if not (OUT_DIR / f"{k}{OUT_EXT}").exists()]
+    if missing:
+        print(f"아직 그림이 없어 도형으로 나오는 것 {len(missing)}개: {', '.join(missing)}")
+        print("  (js/art.js 의 SHAPE_ONLY 에 있는 키는 일부러 도형을 쓰는 것)")
+    print("게임을 새로고침해서 확인하세요.")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

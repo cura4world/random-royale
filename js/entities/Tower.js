@@ -61,10 +61,16 @@ class Tower {
   takeDamage(amount) {
     if (!this.alive) return;
     this.hp = Math.max(0, this.hp - amount);
-    this.scene.showDamage(this.x, this.y + this.look.damageY, amount, this.team);
-    this.scene.flash(this.sprite);
+    this.scene.netEvent('h', this, amount);
+    this.hitFx(amount);
     this.refreshBar();
     if (this.hp <= 0) this.scene.onTowerDestroyed(this);
+  }
+
+  // 맞았을 때 모양 (피해 숫자, 하얗게 번쩍)
+  hitFx(amount) {
+    this.scene.showDamage(this.x, this.y + this.look.damageY, amount, this.team);
+    this.scene.flash(this.sprite);
   }
 
   refreshBar() {

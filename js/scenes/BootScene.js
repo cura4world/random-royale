@@ -16,6 +16,17 @@ class BootScene extends Phaser.Scene {
   create() {
     ART.createFallbacks(this);
     SOUND.applyMute(this.game); // 지난번에 소리를 껐으면 꺼진 채로
+    SOUND.installResume(this.game);
+    // 방 링크(…/?room=코드)로 열었으면 바로 친구 대결 입장. 주소에서 코드는 지운다 (새로고침해도 다시 들어가지 않게)
+    const params = new URLSearchParams(location.search);
+    const room = params.get('room');
+    if (room) {
+      params.delete('room');
+      const q = params.toString();
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+      this.scene.start('Lobby', { join: room });
+      return;
+    }
     this.scene.start('Title');
   }
 }

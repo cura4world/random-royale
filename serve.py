@@ -43,8 +43,14 @@ def lan_ip():
         return None
 
 
+class Server(http.server.ThreadingHTTPServer):
+    # 폰 두 대(친구 대결 시험)가 한꺼번에 파일을 받아도 연결이 밀려나지 않게 대기 줄을 넉넉히 (기본 5)
+    request_queue_size = 64
+    daemon_threads = True
+
+
 if __name__ == "__main__":
-    server = http.server.ThreadingHTTPServer(("0.0.0.0", PORT), NoCacheHandler)
+    server = Server(("0.0.0.0", PORT), NoCacheHandler)
     print(f"랜덤 로얄 서버 실행 중 (끄려면 Ctrl+C)")
     print(f"  PC에서:  http://localhost:{PORT}")
     ip = lan_ip()

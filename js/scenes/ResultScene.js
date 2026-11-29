@@ -7,14 +7,18 @@ class ResultScene extends Phaser.Scene {
   create(data) {
     const { WIDTH, HEIGHT } = CONFIG;
     this.data_ = data;
+    this.waitText = null;
     const look = {
       win: { title: '승리!', color: '#ffd23f', panel: 0x2d3a7a },
       lose: { title: '패배...', color: '#9fb4ff', panel: 0x3a2d4f },
       draw: { title: '무승부', color: '#ffffff', panel: 0x2f3550 },
+      void: { title: '무효', color: '#c9cfe8', panel: 0x2f3550 }, // 친구 대결 중 연결이 끊김
     }[data.result];
 
     let reason;
-    if (data.reason === 'tower') {
+    if (data.result === 'void') {
+      reason = data.reason === 'left' ? '친구가 나갔어요' : '연결이 끊겨 이번 판은 무효예요';
+    } else if (data.reason === 'tower') {
       reason = data.result === 'win' ? '상대 탑을 무너뜨렸어요!' : '내 탑이 무너졌어요';
     } else {
       reason = `시간 종료 — 탑 체력 ${data.playerHp} : ${data.enemyHp}`;
@@ -35,24 +39,89 @@ class ResultScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
     const s = data.stats.player;
-    const statText = this.add.text(0, 0, `소환한 유닛 ${s.spawned}   ·   합체 ${s.merges}회`, {
+    const statText = this.add.text(0, 0, data.result === 'void' ? '' : `소환한 유닛 ${s.spawned}   ·   합체 ${s.merges}회`, {
       fontFamily: CONFIG.FONT, fontSize: '26px', color: '#c9cfe8',
     }).setOrigin(0.5);
     panel.add([g, title, reasonText, statText]);
 
-    const again = createButton(this, 0, 120, 440, 100, '같은 카드로 다시', () => this.restart(true));
-    const fresh = createButton(this, 0, 240, 440, 100, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0);
-    const home = createButton(this, 0, 350, 300, 76, '처음 화면', () => this.goTitle(), 0x5a5f8a);
-    panel.add([again, fresh, home]);
+    const buttons = data.duel ? this.duelButtons(panel, data) : [
+      createButton(this, 0, 120, 440, 100, '같은 카드로 다시', () => this.restart(true)),
+      createButton(this, 0, 240, 440, 100, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0),
+      createButton(this, 0, 350, 300, 76, '처음 화면', () => this.goTitle(), 0x5a5f8a),
+    ];
+    panel.add(buttons);
     // 결과 화면이 뜬 뒤 0.8초는 버튼이 눌리지 않게 (전투 중 누르던 손가락에 잘못 눌림 막기)
-    [again, fresh, home].forEach((b) => b.lockFor(CONFIG.RESULT_LOCK_MS));
+    buttons.forEach((b) => b.lockFor(CONFIG.RESULT_LOCK_MS));
 
     panel.setScale(0.3);
     this.tweens.add({ targets: panel, scale: 1, duration: 450, ease: 'Back.easeOut' });
     this.tweens.add({ targets: title, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
     if (data.result === 'win') this.confetti();
-    SOUND.play(this, data.result); // win / lose / draw 짧은 음악
+    SOUND.play(this, data.result === 'void' ? 'draw' : data.result); // win / lose / draw 짧은 음악
+  }
+
+  // ---------------- 친구 대결 결과 ----------------
+  // 둘 다 같은 버튼(다시 대결 / 새 카드 뽑기)을 누르면 시작한다. 방장 폰이 시작을 정한다.
+  duelButtons(panel, data) {
+    const goneHome = () => DUEL.leave(this);
+    if (data.result === 'void' || !NET.active) {
+      return [createButton(this, 0, 240, 300, 90, '처음 화면', goneHome, 0x5a5f8a)];
+    }
+    this.waitText = this.add.text(0, 58, '', {
+      fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ffd23f',
+    }).setOrigin(0.5);
+    panel.add(this.waitText);
+    const again = createButton(this, 0, 140, 440, 100, '다시 대결', () => this.choose('same'));
+    const fresh = createButton(this, 0, 255, 440, 96, '새 카드 뽑기', () => this.choose('new'), 0x4c7cf0);
+    const home = createButton(this, 0, 355, 300, 72, '나가기', goneHome, 0x5a5f8a);
+    this.myChoice = null;
+    this.oppChoice = null;
+    this.going = false;
+    NET.handle(this, {
+      again: (m) => { this.oppChoice = m.m; this.refreshChoice(); },
+      start: (m) => DUEL.onStart(this, m),
+      redraft: () => this.goDuelDraft(),
+    });
+    DUEL.watchEnd(this, (st) => {
+      this.waitText.setText(DUEL.goneText(st)[0]);
+      again.setEnabled(false);
+      fresh.setEnabled(false);
+      home.label.setText('처음 화면');
+    });
+    return [again, fresh, home];
+  }
+
+  choose(m) {
+    if (this.going) return;
+    this.myChoice = m;
+    NET.send({ t: 'again', m });
+    this.refreshChoice();
+  }
+
+  refreshChoice() {
+    const name = { same: "'다시 대결'을", new: "'새 카드 뽑기'를" };
+    const my = this.myChoice;
+    const opp = this.oppChoice;
+    if (my && my === opp) {
+      this.waitText.setText('시작해요!');
+      if (NET.role === 'host' && !this.going) {
+        this.going = true;
+        this.time.delayedCall(300, () => {
+          if (my === 'same') DUEL.startBattle(this);
+          else { NET.send({ t: 'redraft' }); this.goDuelDraft(); }
+        });
+      }
+    } else if (my) {
+      this.waitText.setText(opp ? `친구는 ${name[opp]} 골랐어요` : '친구를 기다리는 중…');
+    } else if (opp) {
+      this.waitText.setText(`친구가 ${name[opp]} 골랐어요`);
+    }
+  }
+
+  goDuelDraft() {
+    this.scene.stop('Battle');
+    this.scene.start('DuelDraft');
   }
 
   confetti() {

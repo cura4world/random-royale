@@ -2,6 +2,7 @@
 class Unit {
   constructor(scene, key, team, x, y, tier = 1) {
     this.scene = scene;
+    this.id = Unit.nextId = (Unit.nextId || 0) + 1; // 친구 대결에서 두 폰이 같은 유닛을 가리킬 때 쓰는 번호
     this.key = key;
     this.def = UNITS[key];
     this.team = team;
@@ -113,13 +114,7 @@ class Unit {
 
   update(dt) {
     if (!this.alive) return;
-    // 하늘 유닛은 땅 유닛보다 항상 위에 그린다
-    this.container.setDepth(this.flying ? 1000 + this.y : this.y);
-    if (this.flying) {
-      // 날갯짓하듯 살짝 위아래로
-      this.flapT = (this.flapT || 0) + dt * 6;
-      this.sprite.y = this.spriteBaseY + Math.sin(this.flapT) * this.radius * 0.12;
-    }
+    this.animateIdle(dt);
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.deployTimer > 0) {
       this.deployTimer -= dt;
@@ -136,9 +131,7 @@ class Unit {
       const ang = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y);
       this.x += Math.cos(ang) * step;
       this.y += Math.sin(ang) * step;
-      // 걷는 느낌으로 살짝 흔들기
-      this.walkT = (this.walkT || 0) + dt * 10;
-      this.sprite.setAngle(Math.sin(this.walkT) * 6);
+      this.animateWalk(dt);
     } else {
       this.sprite.setAngle(0);
       if (this.attackTimer <= 0) {
@@ -148,37 +141,68 @@ class Unit {
     }
   }
 
+  // ---- 움직임 연출 (판정과 상관없는 모양만). 친구 대결의 상대 폰은 계산 없이 이것만 쓴다 ----
+  animateIdle(dt) {
+    // 하늘 유닛은 땅 유닛보다 항상 위에 그린다
+    this.container.setDepth(this.flying ? 1000 + this.y : this.y);
+    if (this.flying) {
+      // 날갯짓하듯 살짝 위아래로
+      this.flapT = (this.flapT || 0) + dt * 6;
+      this.sprite.y = this.spriteBaseY + Math.sin(this.flapT) * this.radius * 0.12;
+    }
+  }
+
+  animateWalk(dt) {
+    // 걷는 느낌으로 살짝 흔들기
+    this.walkT = (this.walkT || 0) + dt * 10;
+    this.sprite.setAngle(Math.sin(this.walkT) * 6);
+  }
+
   attack(target) {
     if (this.isRanged) {
       this.scene.fireProjectile(this, target, this.def.projectile, this.damage, this.def.projectileSpeed || 600,
         this.x, this.y + this.look.shootY * this.radius - this.lift, this.def.splash || 0);
-      // 활 쏘는 반동
-      this.scene.tweens.add({ targets: this.sprite, scaleY: this.sprite.scaleY * 0.85, duration: 70, yoyo: true });
+      this.attackFx(target);
     } else {
-      // 근접: 상대 쪽으로 살짝 찌르기
-      const ang = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y);
-      const baseY = this.spriteBaseY; // 찌른 뒤 돌아올 원래 그림 위치
-      this.scene.tweens.add({
-        targets: this.sprite,
-        x: Math.cos(ang) * this.radius * 0.5,
-        y: baseY + Math.sin(ang) * this.radius * 0.5,
-        duration: 80,
-        yoyo: true,
-        onComplete: () => { if (this.sprite.active) this.sprite.setPosition(0, baseY); },
-      });
+      this.attackFx(target);
       target.takeDamage(this.damage, this);
-      // 거인은 쿵, 나머지 근접 유닛은 칼 소리
-      SOUND.play(this.scene, this.def.targets === 'tower' ? 'deploy_giant' : 'sword_hit', this.team === 'enemy' ? 0.8 : 1);
+      this.scene.netEvent('a', this, target);
     }
+  }
+
+  // 공격 모양과 소리 (원거리: 활 쏘는 반동 / 근접: 상대 쪽으로 살짝 찌르기 + 칼 소리)
+  attackFx(target) {
+    if (this.isRanged) {
+      this.scene.tweens.add({ targets: this.sprite, scaleY: this.sprite.scaleY * 0.85, duration: 70, yoyo: true });
+      return;
+    }
+    const ang = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y);
+    const baseY = this.spriteBaseY; // 찌른 뒤 돌아올 원래 그림 위치
+    this.scene.tweens.add({
+      targets: this.sprite,
+      x: Math.cos(ang) * this.radius * 0.5,
+      y: baseY + Math.sin(ang) * this.radius * 0.5,
+      duration: 80,
+      yoyo: true,
+      onComplete: () => { if (this.sprite.active) this.sprite.setPosition(0, baseY); },
+    });
+    // 거인은 쿵, 나머지 근접 유닛은 칼 소리
+    SOUND.play(this.scene, this.def.targets === 'tower' ? 'deploy_giant' : 'sword_hit', this.team === 'enemy' ? 0.8 : 1);
   }
 
   takeDamage(amount) {
     if (!this.alive) return;
     this.hp -= amount;
-    this.scene.showDamage(this.x, this.y - this.radius - this.lift, amount, this.team);
-    this.scene.flash(this.sprite);
+    this.scene.netEvent('h', this, amount);
+    this.hitFx(amount);
     this.refreshBar();
     if (this.hp <= 0) this.die();
+  }
+
+  // 맞았을 때 모양 (피해 숫자, 하얗게 번쩍)
+  hitFx(amount) {
+    this.scene.showDamage(this.x, this.y - this.radius - this.lift, amount, this.team);
+    this.scene.flash(this.sprite);
   }
 
   canMergeWith(other) {
@@ -206,6 +230,7 @@ class Unit {
 
   die() {
     this.alive = false;
+    this.scene.netEvent('d', this);
     SOUND.play(this.scene, 'unit_die');
     this.scene.puff(this.x, this.y, this.def.color || 0xffffff);
     this.scene.tweens.add({

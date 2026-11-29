@@ -135,5 +135,18 @@ const SOUND = (() => {
     return t;
   }
 
-  return { preload, ensureMusic, play, music, stopMusic, applyMute, toggleMute, addMuteButton, muted };
+  // 아이폰: 다른 앱에 갔다 오거나 전화가 오면 소리가 '중단됨' 상태로 멈춰서 저절로 돌아오지 않는다.
+  // 화면으로 돌아오거나 터치할 때 다시 켠다. (안드로이드에서도 해가 없다)
+  function installResume(game) {
+    const ctx = game.sound && game.sound.context;
+    if (!ctx || !ctx.resume) return;
+    const kick = () => {
+      if (game.sound.locked || document.hidden) return;
+      if (ctx.state !== 'running') ctx.resume().catch(() => {});
+    };
+    ['pointerdown', 'touchend', 'keydown'].forEach((e) => document.addEventListener(e, kick, true));
+    document.addEventListener('visibilitychange', kick);
+  }
+
+  return { preload, ensureMusic, play, music, stopMusic, applyMute, toggleMute, addMuteButton, muted, installResume };
 })();

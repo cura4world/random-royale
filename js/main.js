@@ -15,7 +15,7 @@ const game = new Phaser.Game({
   disableContextMenu: true,
   // 테스트 모드에서는 창이 가려져 있어도 게임이 멈추지 않게 타이머로 돌린다
   fps: CONFIG.DEBUG ? { target: 60, forceSetTimeOut: true } : {},
-  scene: [BootScene, TitleScene, HowToScene, DraftScene, BattleScene, ResultScene],
+  scene: [BootScene, TitleScene, HowToScene, LobbyScene, DraftScene, DuelDraftScene, BattleScene, ResultScene],
 });
 
 // iOS 사파리: 두 손가락 확대, 더블탭 확대 막기

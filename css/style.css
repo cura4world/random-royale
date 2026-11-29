@@ -67,6 +67,29 @@ html, body {
 #inapp-guide .go { margin: 16px 0 8px; padding: 14px; font-size: 19px; color: #fff; background: #2fbf71; box-shadow: 0 4px 0 #1d1f33; }
 #inapp-guide .stay { margin-top: 10px; padding: 10px; font-size: 14px; color: #aab2d8; background: transparent; text-decoration: underline; }
 
+/* 친구 대결 코드 입력 칸 (js/scenes/LobbyScene.js 가 게임 화면 위에 띄움) */
+.rr-code-input {
+  position: fixed;
+  z-index: 5;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 4px solid #3b4270;
+  background: #0f1328;
+  color: #ffd23f;
+  font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-weight: bold;
+  text-align: center;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  outline: none;
+  touch-action: manipulation;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.rr-code-input:focus { border-color: #ffd23f; }
+.rr-code-input::placeholder { color: #3b4270; letter-spacing: 0.1em; }
+
 #game canvas {
   touch-action: none;
   display: block;

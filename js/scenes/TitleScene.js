@@ -47,7 +47,8 @@ class TitleScene extends Phaser.Scene {
 
     // 버튼
     createButton(this, WIDTH / 2, 830, 460, 116, '게임 시작', () => this.startGame());
-    createButton(this, WIDTH / 2, 965, 300, 84, '사용법', () => this.openHowTo(), 0x4c7cf0);
+    createButton(this, WIDTH / 2 - 115, 965, 270, 84, '친구와 대결', () => this.startDuel(), 0xe8773a);
+    createButton(this, WIDTH / 2 + 150, 965, 180, 84, '사용법', () => this.openHowTo(), 0x4c7cf0);
 
     // 난이도 (config.js 의 LEVELS 에 있는 만큼 버튼이 생긴다)
     this.add.text(WIDTH / 2, 1050, '컴퓨터 난이도', {
@@ -120,5 +121,10 @@ class TitleScene extends Phaser.Scene {
   startGame() {
     this.scene.stop('HowTo');
     this.scene.start('Draft');
+  }
+
+  startDuel() {
+    this.scene.stop('HowTo');
+    this.scene.start('Lobby');
   }
 }

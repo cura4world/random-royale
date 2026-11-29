@@ -2,8 +2,8 @@
 // 라운드마다 무작위 카드 3장 중 1장을 골라 덱 4장을 만든다. 같은 카드는 최대 2장.
 // 컴퓨터도 같은 규칙으로 덱을 만들고, 다 고르면 서로의 덱을 보여 준 뒤 전투를 시작한다.
 class DraftScene extends Phaser.Scene {
-  constructor() {
-    super('Draft');
+  constructor(key = 'Draft') {
+    super(key); // 친구 대결 카드 고르기(DuelDraftScene)가 이 화면을 이어받아 쓴다
   }
 
   // 한 라운드에 보여 줄 카드: 서로 다른 종류 DRAFT_CHOICES 장. 덱에 이미 최대 장수만큼 있는 카드는 빼고.
@@ -29,7 +29,7 @@ class DraftScene extends Phaser.Scene {
     const back = this.add.text(36, 92, '‹', {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#9fb4ff',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    back.on('pointerup', () => this.scene.start('Title'));
+    back.on('pointerup', () => this.goBack());
     SOUND.ensureMusic(this);
     SOUND.music(this, 'music_menu');
     SOUND.addMuteButton(this, WIDTH - 46, 92);
@@ -64,6 +64,10 @@ class DraftScene extends Phaser.Scene {
     this.offerCards = [];
     this.busy = false;
     this.nextRound();
+  }
+
+  goBack() {
+    this.scene.start('Title');
   }
 
   nextRound() {

@@ -1,10 +1,15 @@
 // 전투 화면: 탑 2개, 에너지 바, 카드 4장(+잠긴 칸 2개), 유닛 전투, 합체, 타이머.
+//   mode 'solo'  혼자 하기 (상대는 컴퓨터 EnemyAI)
+//   mode 'host'  친구 대결의 방장 폰: 전투를 계산하고, 상대(위쪽 편)는 친구 폰의 입력으로 움직인다 (js/duel.js)
+//   mode 'guest' 친구 대결의 상대 폰: 계산하지 않고 방장 폰이 보내 주는 상태를 그린다 (자기 진영이 아래로 보이게 뒤집어서)
 class BattleScene extends Phaser.Scene {
-  constructor() {
-    super('Battle');
+  constructor(key = 'Battle') {
+    super(key);
   }
 
   init(data) {
+    this.mode = data.mode || 'solo';
+    this.duel = null;
     this.levelKey = SETTINGS.level();
     this.deck = data.deck || EnemyAI.buildDeck('easy');
     // 컴퓨터 덱: 카드 고르기 화면에서 만든 것(상대 덱 공개)을 받고, 없으면 같은 규칙으로 만든다
@@ -48,7 +53,8 @@ class BattleScene extends Phaser.Scene {
     this.createBottomPanel();
     this.setupDragInput();
 
-    this.ai = new EnemyAI(this, this.enemyDeck, this.levelKey);
+    if (this.mode === 'solo') this.ai = new EnemyAI(this, this.enemyDeck, this.levelKey);
+    else DUEL.attach(this); // 친구 대결: this.duel (방장이면 this.ai 자리에 친구 쪽 에너지)
     this.setSpeed(1); // 다시 시작할 때 이전 배속이 남지 않게
 
     if (CONFIG.DEBUG) this.setupDebug();
@@ -64,7 +70,7 @@ class BattleScene extends Phaser.Scene {
   createTopBar() {
     const { WIDTH } = CONFIG;
     this.add.rectangle(0, 0, WIDTH, CONFIG.LAYOUT.TOP_BAR, 0x1d2140).setOrigin(0).setDepth(3000);
-    this.add.text(20, 35, '● 컴퓨터', {
+    this.add.text(20, 35, this.mode === 'solo' ? '● 컴퓨터' : '● 친구', {
       fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ff8a8a',
     }).setOrigin(0, 0.5).setDepth(3001);
     // 컴퓨터 덱 4장 (작은 그림) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
@@ -74,8 +80,9 @@ class BattleScene extends Phaser.Scene {
       const img = this.add.image(x, 35, UNITS[key].art).setDepth(3002);
       img.setScale(Math.min(30 / img.width, 30 / img.height));
     });
-    this.add.text(WIDTH - 20, 35, CONFIG.AI.LEVELS[this.levelKey].label, {
-      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
+    // 오른쪽 끝: 혼자 하기는 난이도, 친구 대결은 연결 상태(응답 시간, 직접/중계)
+    this.topRightText = this.add.text(WIDTH - 20, 35, this.mode === 'solo' ? CONFIG.AI.LEVELS[this.levelKey].label : '', {
+      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8', align: 'right',
     }).setOrigin(1, 0.5).setDepth(3001);
     SOUND.addMuteButton(this, WIDTH - 110, 35, 3002).setFontSize(30);
     this.timerText = this.add.text(WIDTH / 2, 35, '2:00', {
@@ -228,9 +235,20 @@ class BattleScene extends Phaser.Scene {
       SOUND.play(this, 'invalid');
       return;
     }
-    if (this.spawnUnit(d.key, 'player', d.x, d.y)) {
-      this.energy -= def.cost;
+    this.deploy(d.key, d.x, d.y);
+  }
+
+  // 내 카드 내기. 혼자 하기는 바로 소환, 친구 대결은 js/duel.js 가 처리 (방장: 양쪽 같은 지연 뒤 소환 / 상대 폰: 방장에게 요청)
+  deploy(key, x, y) {
+    if (this.duel) return this.duel.localDeploy(key, x, y);
+    if (this.spawnUnit(key, 'player', x, y)) {
+      this.energy -= UNITS[key].cost;
     }
+  }
+
+  // 끄는 중인 카드의 놓을 수 있는지 표시를 매 프레임 갱신 (에너지가 차면 빨강 → 원래 색)
+  refreshDrag() {
+    if (this.drag) this.moveDrag(this.input.activePointer.id === this.drag.pointerId ? this.input.activePointer : { id: -1 });
   }
 
   // 끌던 카드를 소환 없이 제자리로 (판이 끝나는 순간 등)
@@ -277,9 +295,11 @@ class BattleScene extends Phaser.Scene {
   }
 
   // splash > 0 이면 맞은 자리 둘레의 적 모두에게 피해 (화염 마법사)
-  fireProjectile(source, target, key, damage, speed, sx, sy, splash = 0) {
+  // cosmetic = 모양만 (친구 대결 상대 폰: 피해는 방장 폰이 계산해서 알려 준다)
+  fireProjectile(source, target, key, damage, speed, sx, sy, splash = 0, cosmetic = false) {
     const img = ART.place(this.add.image(sx, sy, key), key, 1, sy).setDepth(1500);
-    this.projectiles.push({ img, key, target, damage, speed, splash, team: source.team });
+    this.projectiles.push({ img, key, target, damage, speed, splash, team: source.team, cosmetic });
+    if (!cosmetic) this.netEvent('a', source, target);
     SOUND.play(this, { proj_arrow: 'arrow_shoot', proj_fireball: 'fire_cast', proj_ball: 'cannon_fire' }[key]);
   }
 
@@ -301,7 +321,9 @@ class BattleScene extends Phaser.Scene {
       const dist = Math.hypot(dx, dy);
       const step = pr.speed * dt;
       if (dist <= step + 6) {
-        if (pr.splash) this.splashDamage(pr, pr.last.gx, pr.last.gy);
+        if (pr.cosmetic) {
+          if (!pr.splash) SOUND.play(this, pr.key === 'proj_ball' ? 'cannon_hit' : 'arrow_hit');
+        } else if (pr.splash) this.splashDamage(pr, pr.last.gx, pr.last.gy);
         else {
           pr.target.takeDamage(pr.damage);
           SOUND.play(this, pr.key === 'proj_ball' ? 'cannon_hit' : 'arrow_hit');
@@ -327,9 +349,19 @@ class BattleScene extends Phaser.Scene {
       if (!u.alive || u.team !== enemyTeam) continue;
       if (Phaser.Math.Distance.Between(gx, gy, u.x, u.y) - u.radius <= pr.splash) u.takeDamage(pr.damage);
     }
+    this.netEvent('x', gx, gy, pr.splash);
+    this.splashFx(gx, gy, pr.splash);
+  }
+
+  splashFx(gx, gy, splash) {
     SOUND.play(this, 'fire_boom');
-    this.ring(gx, gy, 0xff7b29, 20, pr.splash * 2.4, 380, 1600);
-    this.sparks(gx, gy, 10, [0xffd23f, 0xff7b29, 0xff4a2e], pr.splash, 360, 1600);
+    this.ring(gx, gy, 0xff7b29, 20, splash * 2.4, 380, 1600);
+    this.sparks(gx, gy, 10, [0xffd23f, 0xff7b29, 0xff4a2e], splash, 360, 1600);
+  }
+
+  // 친구 대결 방장 폰: 상대 폰에 보여 줄 일(공격, 피해, 쓰러짐, 합체, 범위 폭발)을 모은다. 혼자 하기에서는 아무것도 안 함
+  netEvent(type, a, b, c) {
+    if (this.duel && this.duel.event) this.duel.event(type, a, b, c);
   }
 
   // 겹친 유닛 밀어내기 + 같은 유닛끼리 닿으면 합체
@@ -393,6 +425,7 @@ class BattleScene extends Phaser.Scene {
     const gone = keep === a ? b : a;
     keep.absorb(gone);
     this.stats[keep.team].merges += 1;
+    this.netEvent('m', keep, gone);
     this.mergeFx(keep.x, keep.y, keep.tier);
     SOUND.play(this, keep.tier >= CONFIG.MERGE.MAX_TIER ? 'merge_max' : 'merge');
   }
@@ -500,7 +533,10 @@ class BattleScene extends Phaser.Scene {
       enemyDeck: this.enemyDeck,
     };
     this.lastResult = data;
+    if (this.duel) data.duel = true;
+    if (this.duel && this.duel.onEnd) this.duel.onEnd(data); // 방장: 상대 폰에 결과 알리기
     if (reason === 'time') this.toast('시간 종료!', '#ffffff', 56);
+    if (result === 'void') this.toast(reason === 'left' ? '친구가 나갔어요' : '연결이 끊겼어요', '#ffb0b0', 50);
     this.time.delayedCall(1500, () => {
       this.scene.pause();
       this.scene.launch('Result', data);
@@ -509,6 +545,11 @@ class BattleScene extends Phaser.Scene {
 
   // ---------------- 매 프레임 ----------------
   update(time, delta) {
+    // 친구 대결: 상대 폰은 여기서 그리기만 하고 끝, 방장 폰은 연결이 끊겼거나 한쪽이 화면을 나갔으면 멈춤
+    if (this.duel && !this.duel.beforeUpdate(delta)) {
+      this.updateHud();
+      return;
+    }
     let dt = Math.min(delta, 50) / 1000 * this.speed;
     if (this.phase === 'ending') dt *= 0.25; // 끝날 때 슬로 모션
 
@@ -522,7 +563,7 @@ class BattleScene extends Phaser.Scene {
       }
       this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * dt);
       this.ai.update(dt);
-      if (this.drag) this.moveDrag(this.input.activePointer.id === this.drag.pointerId ? this.input.activePointer : { id: -1 });
+      this.refreshDrag();
     }
 
     for (const u of this.units) u.update(dt);
@@ -537,6 +578,7 @@ class BattleScene extends Phaser.Scene {
       const e = this.towers.enemy.hp;
       this.endMatch(p > e ? 'win' : p < e ? 'lose' : 'draw', 'time');
     }
+    if (this.duel) this.duel.afterUpdate(delta);
     this.updateHud();
   }
 

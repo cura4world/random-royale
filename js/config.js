@@ -71,6 +71,24 @@ const CONFIG = {
   DECK_MAX_COPIES: 2,        // 같은 카드는 덱에 최대 몇 장
   RESULT_LOCK_MS: 800,       // 결과 화면이 뜬 뒤 버튼이 눌리지 않는 시간 (잘못 눌림 막기)
 
+  // 친구 대결 (js/net.js 연결, js/duel.js 전투 맞추기)
+  NET: {
+    // 직접 연결용 STUN (내 공개 주소 알아내기, 무료)
+    STUN_SERVERS: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.relay.metered.ca:80' }],
+    // 중계(TURN): 직접 연결이 안 될 때만 Metered 에서 접속 정보를 받아 쓴다 (무료 월 500MB, 넘으면 그달 중계만 멈춤)
+    TURN_API: {
+      url: 'https://random-royale.metered.live/api/v1/turn/credentials',
+      apiKey: '869cd9b0a08cc56c705b7063c49a54d7c675',
+    },
+    SNAPSHOT_HZ: 15,         // 방장 폰이 전투 상태를 보내는 횟수 (1초에)
+    INTERP_MS: 120,          // 상대 폰이 부드럽게 그리려고 일부러 늦게 보여 주는 시간
+    SNAPSHOT_HZ_RELAY: 10,   // 중계로 연결됐을 때는 덜 자주 보내서 중계 사용량을 줄인다 (한 판 약 0.2MB 덜 씀)
+    INTERP_MS_RELAY: 170,    // 그만큼 조금 더 늦게 보여 주며 부드럽게
+    DEPLOY_DELAY_MAX: 150,   // 방장 폰 카드 소환 지연의 최대값(ms). 상대 폰 카드가 늦게 도착하는 만큼 똑같이 늦춘다
+    DRAFT_SECONDS: 15,       // 카드 고르기 한 라운드 제한 시간 (지나면 자동으로 고름)
+    READY_SECONDS: 20,       // 덱 공개 뒤 자동으로 "준비 완료"가 되는 시간
+  },
+
   COLORS: {
     player: 0x3b82f6,
     enemy: 0xef4444,

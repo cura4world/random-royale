@@ -25,7 +25,7 @@ const NET = (() => {
   const PREFIX = 'randomroyale-v1-';
   const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 헷갈리는 0·O·1·I·L 은 뺐다
   const CODE_LEN = 5;
-  const PROTO = 1; // 주고받는 데이터 모양이 바뀌면 올린다
+  const PROTO = 2; // 주고받는 데이터 모양이 바뀌면 올린다 (2: 이름·전적, 시작 연출)
   const PING_MS = 500;
   const WAIT_MS = 3000;
   const LOST_MS = 20000;
@@ -49,6 +49,8 @@ const NET = (() => {
   let rtt = 0;
   let route = '';            // '직접' | '중계'
   let oppHidden = false;     // 친구가 화면을 나갔나 (앱 전환, 화면 꺼짐)
+  let oppName = '';          // 친구 이름 (닉네임)
+  let oppId = '';            // 친구 폰 번호 (친구별 전적)
   let oppHiddenAt = 0;
   let timer = null;
   let lastRetry = 0;
@@ -236,7 +238,7 @@ const NET = (() => {
       if (conn && conn !== c) { try { conn.close(); } catch (e) { /* 이미 닫힘 */ } }
       conn = c;
       if (!started) lastRecv = performance.now(); // 대결 중 다시 붙은 것은 실제 데이터가 와야 '받음'으로 친다
-      if (role === 'guest') rawSend({ t: 'hello', proto: PROTO, ver: versionKey(), token });
+      if (role === 'guest') rawSend({ t: 'hello', proto: PROTO, ver: versionKey(), token, name: PROFILE.name(), pid: PROFILE.id() });
     });
     c.on('data', (m) => { if (c === conn) onData(m); });
     c.on('close', () => { if (c === conn) { conn = null; tick(); } });
@@ -263,8 +265,10 @@ const NET = (() => {
           if (pendingJoin) { const pj = pendingJoin; pendingJoin = null; clearTimeout(pj.timer); pj.rej(Object.assign(new Error('version'), { type: 'version' })); }
           return;
         }
+        oppName = String(m.name || '').slice(0, 8);
+        oppId = String(m.pid || '').slice(0, 24);
         if (role === 'host') {
-          rawSend({ t: 'hello', proto: PROTO, ver: versionKey(), token });
+          rawSend({ t: 'hello', proto: PROTO, ver: versionKey(), token, name: PROFILE.name(), pid: PROFILE.id() });
           started = true;
         } else {
           token = m.token;
@@ -435,6 +439,8 @@ const NET = (() => {
     rtt = 0;
     route = '';
     relay = false;
+    oppName = '';
+    oppId = '';
     waitingSince = 0;
     bytes.sent = 0;
     bytes.recv = 0;
@@ -464,6 +470,8 @@ const NET = (() => {
     get route() { return route; },
     get lag() { return LAG; },
     get relay() { return relay; },
+    get oppName() { return oppName; },
+    get oppId() { return oppId; },
     get bytes() { return { sent: bytes.sent, recv: bytes.recv }; },
     // 방 링크 (카톡으로 보내면 눌러서 바로 입장)
     roomLink(c = code) { return location.origin + location.pathname + '?room=' + c; },

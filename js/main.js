@@ -53,8 +53,11 @@ if (CONFIG.DEBUG) {
       d.busy = false;
       picks.forEach((i) => d.pick(i, true));
       d.startBattle();
-      await wait(300);
+      for (let i = 0; i < 60 && !(game.scene.isActive('Battle') && battle().phase === 'intro'); i++) await wait(50);
+      battle().skipIntro(); // 시작 연출(VS·3·2·1)도 건너뜀
+      await wait(100);
     },
+    skipIntro() { battle().skipIntro(); },
     state() {
       const b = battle();
       return {

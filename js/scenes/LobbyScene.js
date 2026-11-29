@@ -7,6 +7,7 @@ class LobbyScene extends Phaser.Scene {
 
   create(data = {}) {
     const { WIDTH, HEIGHT } = CONFIG;
+    fadeInScene(this);
     // Phaser 는 화면 객체를 다시 쓰므로 지난번 값이 남지 않게 처음으로
     this.done = false;
     this.inputEl = null;
@@ -34,8 +35,17 @@ class LobbyScene extends Phaser.Scene {
     this.panel = this.add.container(0, 0);
     this.events.once('shutdown', () => this.removeInput());
 
-    if (data.join) this.showJoin(data.join, true);
-    else this.showMenu();
+    const begin = () => (data.join ? this.showJoin(data.join, true) : this.showMenu());
+    // 처음 친구 대결을 누르면 이름을 한 번 묻는다 (시작 화면에서 바꿀 수 있음)
+    if (!PROFILE.name()) {
+      PROFILE.ask(this, {
+        title: '이름을 정해 주세요',
+        sub: '친구 대결 때 친구에게 보이는 이름이에요.\n나중에 시작 화면에서 바꿀 수 있어요.',
+        cancel: true,
+        done: begin,
+        onCancel: () => this.leave(),
+      });
+    } else begin();
   }
 
   clear() {
@@ -76,10 +86,21 @@ class LobbyScene extends Phaser.Scene {
   // ---------------- 처음: 고르기 ----------------
   showMenu() {
     this.clear();
-    this.text(300, '한 명이 방을 만들고,\n다른 한 명이 코드를 넣으면 연결돼요.\n같은 와이파이가 아니어도 돼요.', 30, '#e8ebff');
+    const me = this.text(215, `내 이름: ${PROFILE.name()}  ✎`, 28, '#ffd23f', true);
+    me.setInteractive({ useHandCursor: true });
+    me.on('pointerup', () => PROFILE.ask(this, { title: '이름 바꾸기', done: () => this.showMenu() }));
+    this.text(330, '한 명이 방을 만들고,\n다른 한 명이 코드를 넣으면 연결돼요.\n같은 와이파이가 아니어도 돼요.', 30, '#e8ebff');
     this.button(540, 460, 116, '방 만들기', () => this.showHost());
     this.button(690, 460, 104, '코드로 입장', () => this.showJoin(), 0x4c7cf0);
-    this.text(860, '두 사람 모두 인터넷이 연결되어 있어야 해요.\n대결 중에는 화면이 꺼지지 않아요.', 24, '#8a93b8');
+    // 최근에 대결한 친구 전적
+    const recent = PROFILE.recent(3);
+    if (recent.length) {
+      this.text(820, '최근 친구 전적', 24, '#c9cfe8', true);
+      recent.forEach((r, i) => this.text(865 + i * 40, `${r.name}   ${r.w}승 ${r.l}패${r.d ? ` ${r.d}무` : ''}`, 26, '#e8ebff'));
+      this.text(1010, '두 사람 모두 인터넷이 연결되어 있어야 해요.', 22, '#8a93b8');
+    } else {
+      this.text(860, '두 사람 모두 인터넷이 연결되어 있어야 해요.\n대결 중에는 화면이 꺼지지 않아요.', 24, '#8a93b8');
+    }
   }
 
   // ---------------- 방 만들기 ----------------
@@ -246,15 +267,19 @@ class LobbyScene extends Phaser.Scene {
     this.done = true;
     KEEPAWAKE.on();
     this.removeInput();
-    this.stopWaiting(statusText, '연결됐어요!', '#7ee08a');
+    this.stopWaiting(statusText, `연결됐어요! 상대: ${DUEL.oppLabel()}\n전적 ${PROFILE.recordText(NET.oppId)}`, '#7ee08a');
     SOUND.play(this, 'deck_reveal');
-    this.time.delayedCall(700, () => this.scene.start('DuelDraft'));
+    this.time.delayedCall(700, () => goScene(this, 'DuelDraft'));
+  }
+
+  onBack() {
+    this.leave();
   }
 
   leave() {
     NET.close();
     KEEPAWAKE.off();
-    this.scene.start('Title');
+    goScene(this, 'Title');
   }
 
   static errorText(e) {

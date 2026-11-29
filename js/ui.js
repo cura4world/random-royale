@@ -1,4 +1,75 @@
-// 여러 화면에서 같이 쓰는 UI 조각: 카드 모양, 버튼.
+// 여러 화면에서 같이 쓰는 UI 조각: 카드 모양, 버튼, 화면 전환.
+
+// 화면 전환: 지금 화면을 어둡게 닫고(0.17초) 다음 화면으로. stop = 같이 끝낼 화면들 (예: 결과 화면 뒤의 전투)
+function goScene(scene, key, data, stop = []) {
+  if (scene._leaving) return; // 두 번 눌러도 한 번만
+  scene._leaving = true;
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    stop.forEach((k) => { if (k !== scene.scene.key) scene.scene.stop(k); });
+    scene.scene.start(key, data);
+  };
+  const cam = scene.cameras && scene.cameras.main;
+  if (!cam) { go(); return; }
+  cam.fadeOut(170, 11, 14, 26);
+  cam.once('camerafadeoutcomplete', go);
+  setTimeout(go, 500); // 혹시 화면 효과가 안 끝나도 넘어가게
+}
+
+// 묻는 창 (예: "정말 나갈까요?"). cancelLabel 이 없으면 확인 버튼 하나만.
+function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = '취소', okColor = 0xe0524d, onOk, onCancel }) {
+  const { WIDTH, HEIGHT } = CONFIG;
+  const depth = 6500;
+  const y = HEIGHT / 2;
+  const c = scene.add.container(0, 0).setDepth(depth);
+  const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
+  const g = scene.add.graphics();
+  g.fillStyle(0x1d2140, 1);
+  g.fillRoundedRect(70, y - 190, WIDTH - 140, 360, 30);
+  g.lineStyle(5, 0x3b4270, 1);
+  g.strokeRoundedRect(70, y - 190, WIDTH - 140, 360, 30);
+  const t1 = scene.add.text(WIDTH / 2, y - 120, title, {
+    fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8, align: 'center',
+  }).setOrigin(0.5);
+  const t2 = scene.add.text(WIDTH / 2, y - 40, sub, {
+    fontFamily: CONFIG.FONT, fontSize: '26px', color: '#c9cfe8', align: 'center', wordWrap: { width: WIDTH - 200 }, lineSpacing: 6,
+  }).setOrigin(0.5);
+  c.add([dim, g, t1, t2]);
+  let closed = false;
+  const box = {
+    close() { if (!closed) { closed = true; c.destroy(); } },
+    get open() { return !closed; },
+  };
+  const ok = createButton(scene, cancelLabel ? WIDTH / 2 + 115 : WIDTH / 2, y + 95, cancelLabel ? 210 : 280, 88, okLabel, () => { box.close(); if (onOk) onOk(); }, okColor);
+  c.add(ok);
+  if (cancelLabel) {
+    c.add(createButton(scene, WIDTH / 2 - 115, y + 95, 210, 88, cancelLabel, () => { box.close(); if (onCancel) onCancel(); }, 0x2fbf71));
+  }
+  c.setScale(0.9);
+  c.setAlpha(0);
+  scene.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 160, ease: 'Back.easeOut' });
+  return box;
+}
+
+// 화면 아래쪽에 잠깐 뜨는 안내 글
+function quickToast(scene, msg, y = CONFIG.HEIGHT - 150) {
+  if (scene._quickToast) scene._quickToast.destroy();
+  const t = scene.add.text(CONFIG.WIDTH / 2, y, msg, {
+    fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#1d2140ee',
+    padding: { x: 22, y: 12 }, align: 'center',
+  }).setOrigin(0.5).setDepth(7000);
+  scene._quickToast = t;
+  scene.tweens.add({ targets: t, alpha: 0, delay: 1700, duration: 300, onComplete: () => t.destroy() });
+  return t;
+}
+
+// 새 화면이 열릴 때: 어둠에서 밝아지기
+function fadeInScene(scene, ms = 230) {
+  scene._leaving = false;
+  scene.cameras.main.fadeIn(ms, 11, 14, 26);
+}
 
 // 카드 하나를 그린다. w = 카드 가로 크기. showStats = 체력·공격·설명까지 보여줄지.
 function createCardView(scene, x, y, key, w, showStats = false) {
@@ -60,18 +131,29 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   c.add([g, text, hit]);
 
   let enabled = true;
+  let down = false; // 눌려 있는 동안: 버튼 면이 그림자 쪽으로 내려간다
   const draw = () => {
     g.clear();
     const col = enabled ? color : 0x5a5f72;
+    const dy = down ? 4 : 0;
     g.fillStyle(0x1d1f33, 1);
     g.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, 20);
     g.fillStyle(col, 1);
-    g.fillRoundedRect(-w / 2, -h / 2, w, h - 4, 20);
+    g.fillRoundedRect(-w / 2, -h / 2 + dy, w, h - 4, 20);
+    // 위쪽 빛 (입체감)
+    g.fillStyle(0xffffff, enabled ? 0.18 : 0.06);
+    g.fillRoundedRect(-w / 2 + 8, -h / 2 + dy + 5, w - 16, Math.min(16, h * 0.18), 8);
     g.lineStyle(5, 0x1d1f33, 1);
-    g.strokeRoundedRect(-w / 2, -h / 2, w, h, 20);
+    g.strokeRoundedRect(-w / 2, -h / 2 + dy, w, h - (down ? 4 : 0), 20);
+    text.setY(-3 + dy);
     text.setAlpha(enabled ? 1 : 0.6);
   };
   draw();
+  // 눌림 / 튕김 (scale 만 바꾸므로 버튼 위치·판정은 그대로)
+  const squash = (to, ms, ease) => {
+    scene.tweens.killTweensOf(c);
+    scene.tweens.add({ targets: c, scaleX: to, scaleY: to, duration: ms, ease });
+  };
 
   // 버튼 위에서 눌렀다가 버튼 위에서 뗄 때만 눌린 것으로 친다.
   // (다른 곳에서 끌던 손가락을 버튼 위에서 떼면 무시 — 예: 전투 중 카드를 끌다 결과 화면이 뜬 경우)
@@ -81,16 +163,28 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   hit.on('pointerdown', () => {
     if (!enabled || locked()) return;
     pressed = true;
-    c.setScale(0.95);
+    down = true;
+    draw();
+    squash(0.94, 70, 'Quad.easeOut');
   });
   hit.on('pointerout', () => {
+    if (!pressed && !down) return;
     pressed = false;
-    c.setScale(1);
+    down = false;
+    draw();
+    squash(1, 120, 'Quad.easeOut');
   });
   hit.on('pointerup', () => {
-    c.setScale(1);
     const wasPressed = pressed;
     pressed = false;
+    if (down) {
+      down = false;
+      draw();
+      // 놓으면 살짝 커졌다 돌아오는 튕김
+      scene.tweens.killTweensOf(c);
+      c.setScale(1.06);
+      scene.tweens.add({ targets: c, scaleX: 1, scaleY: 1, duration: 240, ease: 'Back.easeOut' });
+    }
     if (!enabled || !wasPressed || locked()) return;
     SOUND.play(scene, 'ui_click');
     onClick();

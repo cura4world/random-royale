@@ -95,7 +95,9 @@ const CONFIG = {
     energy: 0xc04cf5,
   },
 
-  FONT: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
+  // 게임 글꼴: 주아체(Jua, OFL, assets/fonts/jua-game.woff2 = 쓰는 글자만 담음, tools/make_font.py 로 만듦).
+  // 주아체에 없는 글자(닉네임 등)는 뒤의 폰 기본 글꼴로 나온다.
+  FONT: '"Jua", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif',
 };
 
 // 주소 끝에 ?debug=1 을 붙이면 테스트 도우미가 켜진다.

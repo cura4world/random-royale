@@ -162,7 +162,7 @@ const DUEL = (() => {
       if (s.phase === 'playing') {
         const st = NET.status;
         if (st === 'waiting') { this.pause('연결을 기다리는 중', '잠깐만 기다려 주세요. 20초 안에 다시 연결되면 이어서 해요.'); return false; }
-        if (st === 'away') { this.pause('친구가 잠깐 화면을 나갔어요', '친구가 돌아오면 이어서 해요.'); return false; }
+        if (st === 'away') { this.pause(`${PROFILE.josa(oppLabel(), '이', '가')} 잠깐 화면을 나갔어요`, '돌아오면 이어서 해요.'); return false; }
         if (this.ov.visible) this.ov.hide();
       }
       const now = performance.now();
@@ -203,6 +203,7 @@ const DUEL = (() => {
         tl: Math.round(s.timeLeft * 100) / 100,
         e: Math.round(s.ai.energy * 100) / 100,
         tw: [Math.ceil(s.towers.player.hp), Math.ceil(s.towers.enemy.hp)],
+      ph: s.phase === 'intro' ? 0 : s.phase === 'playing' ? 1 : 2, // 친구 폰은 방장이 '시작'할 때 함께 시작
         u,
         ev: this.events,
         aq: this.lastAck,
@@ -310,8 +311,8 @@ const DUEL = (() => {
       if (s.phase === 'playing') {
         const st = NET.status;
         if (st === 'waiting') this.pause('연결을 기다리는 중', '잠깐만 기다려 주세요. 20초 안에 다시 연결되면 이어서 해요.');
-        else if (st === 'away') this.pause('친구가 잠깐 화면을 나갔어요', '친구가 돌아오면 이어서 해요.');
-        else if (now - this.lastSnapAt > 1500) this.pause('친구 화면을 기다리는 중', '');
+        else if (st === 'away') this.pause(`${PROFILE.josa(oppLabel(), '이', '가')} 잠깐 화면을 나갔어요`, '돌아오면 이어서 해요.');
+        else if (now - this.lastSnapAt > 1500) this.pause(`${oppLabel()} 화면을 기다리는 중`, '');
         else if (this.ov.visible) this.ov.hide();
       }
 
@@ -388,6 +389,12 @@ const DUEL = (() => {
           u.id = id;
           this.byId.set(id, u);
           if (!quiet) {
+            // 땅에 내려앉는 먼지 (정찰대처럼 한 장에 여러 마리면 한 번만)
+            if (this.dustSnap !== m.n || this.dustKey !== key + tb) {
+              this.dustSnap = m.n;
+              this.dustKey = key + tb;
+              s.landFx(x, y, u.def.radius * ((u.def.count || 1) > 1 ? 2.2 : 1));
+            }
             const snd = { scout: 'deploy_scout', griffon: 'deploy_griffon', giant: 'deploy_giant' }[key] || 'deploy';
             SOUND.play(s, snd, u.team === 'enemy' ? 0.6 : 1);
           }
@@ -426,6 +433,7 @@ const DUEL = (() => {
       this.towerHp(s.towers.enemy, m.tw[0], quiet);
       this.towerHp(s.towers.player, m.tw[1], quiet);
       s.timeLeft = m.tl;
+      if (m.ph >= 1 && s.phase === 'intro') s.finishIntro();
     }
 
     towerHp(tower, hp, quiet) {
@@ -437,6 +445,7 @@ const DUEL = (() => {
         if (!quiet) {
           this.s.explode(tower.x, tower.y + tower.look.boomY);
           SOUND.play(this.s, 'tower_down');
+          HAPTIC.buzz('tower');
         }
       }
     }
@@ -468,6 +477,7 @@ const DUEL = (() => {
       s.tweens.add({ targets: keep.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
       s.mergeFx(keep.x, keep.y, keep.tier);
       SOUND.play(s, keep.tier >= CONFIG.MERGE.MAX_TIER ? 'merge_max' : 'merge');
+      if (keep.team === 'player') HAPTIC.buzz('merge');
     }
 
     // 방장이 알려 준 결과. 화면이 따라잡을 때쯤(0.12초 뒤) 끝낸다
@@ -504,23 +514,20 @@ const DUEL = (() => {
   function startBattle(scene) {
     NET.clearQueue(['s', 'end', 'nak']);
     NET.send({ t: 'start', hd: state.hostDeck, gd: state.guestDeck });
-    scene.scene.stop('Battle');
-    scene.scene.start('Battle', { mode: 'host', deck: state.hostDeck.slice(), enemyDeck: state.guestDeck.slice() });
+    goScene(scene, 'Battle', { mode: 'host', deck: state.hostDeck.slice(), enemyDeck: state.guestDeck.slice() }, ['Battle']);
   }
 
   // 친구 폰: 방장이 시작을 알림
   function onStart(scene, m) {
     state.hostDeck = m.hd;
     state.guestDeck = m.gd;
-    scene.scene.stop('Battle');
-    scene.scene.start('Battle', { mode: 'guest', deck: m.gd.slice(), enemyDeck: m.hd.slice() });
+    goScene(scene, 'Battle', { mode: 'guest', deck: m.gd.slice(), enemyDeck: m.hd.slice() }, ['Battle']);
   }
 
   function leave(scene) {
     NET.close();
     KEEPAWAKE.off();
-    ['Battle', 'Result', 'DuelDraft', 'Lobby'].forEach((k) => { if (k !== scene.scene.key) scene.scene.stop(k); });
-    scene.scene.start('Title');
+    goScene(scene, 'Title', undefined, ['Battle', 'Result', 'DuelDraft', 'Lobby']);
   }
 
   // 대결 화면(카드 고르기, 결과)에서 연결이 끝났을 때 안내
@@ -531,10 +538,14 @@ const DUEL = (() => {
   }
 
   function goneText(st) {
-    if (st === 'bye') return ['친구가 나갔어요', ''];
+    if (st === 'bye') return [`${PROFILE.josa(oppLabel(), '이', '가')} 나갔어요`, ''];
     if (st === 'version') return ['게임 버전이 달라요', '두 폰 모두 앱을 완전히 닫았다가 다시 열어 주세요.'];
     return ['연결이 끊겼어요', '20초 넘게 연결되지 않았어요.'];
   }
 
-  return { state, attach, startBattle, onStart, leave, overlay, marker, watchEnd, goneText, flip };
+  // 화면에 쓰는 이름 (닉네임이 없으면 '친구' / '나')
+  function oppLabel() { return NET.oppName || '친구'; }
+  function myLabel() { return SETTINGS.get('nickname', '') || '나'; }
+
+  return { state, attach, startBattle, onStart, leave, overlay, marker, watchEnd, goneText, flip, oppLabel, myLabel };
 })();

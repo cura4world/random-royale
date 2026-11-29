@@ -11,9 +11,21 @@ class BootScene extends Phaser.Scene {
     }).setOrigin(0.5);
     ART.preload(this);
     SOUND.preload(this); // 효과음 (배경음은 시작 화면에서 따로 받는다)
+    // 게임 글꼴. 굵기를 100~900 으로 알려 줘서 '굵게' 글자도 가짜로 두껍게 만들지 않고 그대로 쓴다
+    this.fontReady = Promise.resolve();
+    if (window.FontFace && document.fonts) {
+      const ff = new FontFace('Jua', 'url(assets/fonts/jua-game.woff2)', { weight: '100 900' });
+      document.fonts.add(ff);
+      this.fontReady = ff.load().catch(() => {}); // 못 받으면 폰 기본 글꼴로
+    }
   }
 
   create() {
+    // 글꼴을 다 받은 뒤 시작 화면으로 (3초가 넘으면 그냥 시작)
+    Promise.race([this.fontReady, new Promise((r) => setTimeout(r, 3000))]).then(() => this.startGame());
+  }
+
+  startGame() {
     ART.createFallbacks(this);
     SOUND.applyMute(this.game); // 지난번에 소리를 껐으면 꺼진 채로
     SOUND.installResume(this.game);

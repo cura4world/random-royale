@@ -10,6 +10,8 @@ class BattleScene extends Phaser.Scene {
   init(data) {
     this.mode = data.mode || 'solo';
     this.duel = null;
+    this.held = false;    // 혼자 하기에서 "정말 나갈까요?" 창이 떠 있는 동안 멈춤
+    this.leaveBox = null;
     this.levelKey = SETTINGS.level();
     this.deck = data.deck || EnemyAI.buildDeck('easy');
     // 컴퓨터 덱: 카드 고르기 화면에서 만든 것(상대 덱 공개)을 받고, 없으면 같은 규칙으로 만든다
@@ -18,7 +20,8 @@ class BattleScene extends Phaser.Scene {
     this.projectiles = [];
     this.energy = CONFIG.ENERGY_START;
     this.timeLeft = CONFIG.MATCH_SECONDS;
-    this.phase = 'playing'; // playing → ending → (결과 화면)
+    this.phase = 'intro'; // intro(VS·3·2·1) → playing → ending → (결과 화면)
+    this.introObjs = [];
     this.drag = null;
     this.speed = 1;
     this.lastResult = null;
@@ -59,18 +62,106 @@ class BattleScene extends Phaser.Scene {
 
     if (CONFIG.DEBUG) this.setupDebug();
 
-    this.toast('시작!', '#ffd23f', 56);
     this.lastTick = null;
     SOUND.ensureMusic(this);
     SOUND.music(this, 'music_battle');
+    fadeInScene(this, 200);
+    this.startIntro();
+  }
+
+  // ---------------- 전투 시작 연출: 두 덱 VS → 3·2·1 → 시작! (약 3초) ----------------
+  // 이 동안은 시간·에너지·컴퓨터가 멈춰 있다. 친구 폰은 '1' 뒤에 방장이 시작할 때 함께 시작한다.
+  startIntro() {
+    const { WIDTH, HEIGHT } = CONFIG;
+    const L = CONFIG.LAYOUT;
+    const add = (o) => { this.introObjs.push(o); return o; };
+    const dim = add(this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.62).setOrigin(0).setDepth(4600));
+    const oppName = this.mode === 'solo' ? `컴퓨터 · ${CONFIG.AI.LEVELS[this.levelKey].label}` : DUEL.oppLabel();
+    const myName = this.mode === 'solo' ? '나' : DUEL.myLabel();
+    const band = (y, name, deck, color, fromX) => {
+      const c = add(this.add.container(fromX, y).setDepth(4610));
+      const g = this.add.graphics();
+      g.fillStyle(0x1d2140, 0.95);
+      g.fillRoundedRect(-330, -105, 660, 210, 26);
+      g.lineStyle(5, color, 1);
+      g.strokeRoundedRect(-330, -105, 660, 210, 26);
+      c.add(g);
+      c.add(this.add.text(0, -72, name, {
+        fontFamily: CONFIG.FONT, fontSize: '34px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 6,
+      }).setOrigin(0.5));
+      deck.forEach((key, i) => c.add(createCardView(this, -225 + i * 150, 22, key, 104)));
+      this.tweens.add({ targets: c, x: WIDTH / 2, duration: 380, ease: 'Back.easeOut' });
+      return c;
+    };
+    const top = band(L.ENEMY_TOWER.y + 70, oppName, this.enemyDeck, CONFIG.COLORS.enemy, -WIDTH);
+    const bottom = band(L.PLAYER_TOWER.y - 90, myName, this.deck, CONFIG.COLORS.player, WIDTH * 2);
+    const vs = add(this.add.text(WIDTH / 2, L.RIVER_Y, 'VS', {
+      fontFamily: CONFIG.FONT, fontSize: '130px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 14,
+    }).setOrigin(0.5).setDepth(4620).setScale(3).setAlpha(0));
+    this.tweens.add({ targets: vs, scale: 1, alpha: 1, delay: 250, duration: 300, ease: 'Back.easeOut', onStart: () => SOUND.play(this, 'deck_reveal') });
+    // VS 를 치우고 3·2·1
+    this.time.delayedCall(1250, () => {
+      this.tweens.add({ targets: [top, bottom, vs], alpha: 0, duration: 220 });
+      this.tweens.add({ targets: dim, alpha: 0.25, duration: 220 });
+    });
+    [3, 2, 1].forEach((n, i) => this.time.delayedCall(1450 + i * 550, () => this.countdown(String(n))));
+    // 혼자 하기·방장은 스스로 시작, 친구 폰은 방장이 시작했다고 알려 줄 때 (DuelGuest)
+    if (this.mode !== 'guest') this.time.delayedCall(1450 + 3 * 550, () => this.finishIntro());
+  }
+
+  countdown(label) {
+    if (this.phase !== 'intro') return;
+    const t = this.add.text(CONFIG.WIDTH / 2, CONFIG.LAYOUT.RIVER_Y, label, {
+      fontFamily: CONFIG.FONT, fontSize: '170px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 16,
+    }).setOrigin(0.5).setDepth(4630).setScale(1.9).setAlpha(0);
+    this.introObjs.push(t);
+    this.tweens.add({ targets: t, scale: 1, alpha: 1, duration: 200, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, alpha: 0, scale: 0.7, delay: 360, duration: 160 });
+    SOUND.play(this, 'tick');
+  }
+
+  // 연출을 끝내고 전투 시작 (테스트 도우미·자동 대전은 바로 부른다)
+  finishIntro() {
+    if (this.phase !== 'intro') return;
+    this.phase = 'playing';
+    this.introObjs.forEach((o) => { this.tweens.killTweensOf(o); o.destroy(); });
+    this.introObjs = [];
+    this.toast('시작!', '#ffd23f', 64);
     SOUND.play(this, 'start');
+    const cam = this.cameras.main;
+    cam.setZoom(1.04);
+    this.tweens.add({ targets: cam, zoom: 1, duration: 260, ease: 'Quad.easeOut' });
+  }
+
+  skipIntro() {
+    this.finishIntro();
+  }
+
+  // 안드로이드 뒤로 가기: 정말 나갈까요? (친구 대결이면 상대 폰에 "나갔어요")
+  onBack() {
+    if (this.leaveBox && this.leaveBox.open) { this.leaveBox.close(); this.held = false; return; }
+    if (this.phase === 'ending') return; // 곧 결과 화면
+    this.cancelDrag();
+    const duel = this.mode !== 'solo';
+    if (!duel) this.held = true; // 혼자 하기는 묻는 동안 멈춤 (친구 대결은 상대가 있어 멈출 수 없음)
+    this.leaveBox = confirmBox(this, {
+      title: '정말 나갈까요?',
+      sub: duel ? `대결이 끝나고 ${DUEL.oppLabel()}에게는\n'나갔어요'로 알려져요.` : '이번 판은 결과 없이 끝나요.',
+      okLabel: '나가기',
+      cancelLabel: '계속하기',
+      onOk: () => {
+        if (duel) DUEL.leave(this);
+        else goScene(this, 'Title');
+      },
+      onCancel: () => { this.held = false; },
+    });
   }
 
   // ---------------- 화면 위·아래 ----------------
   createTopBar() {
     const { WIDTH } = CONFIG;
     this.add.rectangle(0, 0, WIDTH, CONFIG.LAYOUT.TOP_BAR, 0x1d2140).setOrigin(0).setDepth(3000);
-    this.add.text(20, 35, this.mode === 'solo' ? '● 컴퓨터' : '● 친구', {
+    this.add.text(20, 35, this.mode === 'solo' ? '● 컴퓨터' : '● ' + DUEL.oppLabel(), {
       fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ff8a8a',
     }).setOrigin(0, 0.5).setDepth(3001);
     // 컴퓨터 덱 4장 (작은 그림) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
@@ -129,6 +220,7 @@ class BattleScene extends Phaser.Scene {
         const card = createCardView(this, x, cardY, key, cardW).setDepth(3010);
         card.key = key;
         card.homeY = cardY;
+        card.homeX = x;
         card.frame.setInteractive({ useHandCursor: true });
         card.frame.on('pointerdown', (p) => this.startDrag(i, p));
         this.cardViews.push(card);
@@ -228,13 +320,17 @@ class BattleScene extends Phaser.Scene {
     if (!this.inZone('player', d.x, d.y)) {
       this.toast('내 진영(아래쪽)에만 놓을 수 있어요', '#ffb0b0', 30);
       SOUND.play(this, 'invalid');
+      HAPTIC.buzz('invalid');
       return;
     }
     if (this.energy < def.cost) {
       this.toast('에너지가 부족해요', '#e9b0ff', 34);
       SOUND.play(this, 'invalid');
+      HAPTIC.buzz('invalid');
+      this.shakeCard(d.slot);
       return;
     }
+    HAPTIC.buzz('deploy');
     this.deploy(d.key, d.x, d.y);
   }
 
@@ -249,6 +345,15 @@ class BattleScene extends Phaser.Scene {
   // 끄는 중인 카드의 놓을 수 있는지 표시를 매 프레임 갱신 (에너지가 차면 빨강 → 원래 색)
   refreshDrag() {
     if (this.drag) this.moveDrag(this.input.activePointer.id === this.drag.pointerId ? this.input.activePointer : { id: -1 });
+  }
+
+  // 에너지가 모자라 못 낸 카드를 좌우로 흔든다
+  shakeCard(slot) {
+    const card = this.cardViews[slot];
+    if (!card) return;
+    this.tweens.killTweensOf(card);
+    card.x = card.homeX;
+    this.tweens.add({ targets: card, x: card.homeX + 8, duration: 45, yoyo: true, repeat: 2, onComplete: () => { card.x = card.homeX; } });
   }
 
   // 끌던 카드를 소환 없이 제자리로 (판이 끝나는 순간 등)
@@ -289,6 +394,7 @@ class BattleScene extends Phaser.Scene {
       first = first || u;
     }
     this.stats[team].spawned += 1; // 카드 한 장 = 1번 소환
+    this.landFx(x, y, def.radius * ((def.count || 1) > 1 ? 2.2 : 1));
     const deploySound = { scout: 'deploy_scout', griffon: 'deploy_griffon', giant: 'deploy_giant' }[key] || 'deploy';
     SOUND.play(this, deploySound, team === 'enemy' ? 0.6 : 1);
     return first;
@@ -355,6 +461,7 @@ class BattleScene extends Phaser.Scene {
 
   splashFx(gx, gy, splash) {
     SOUND.play(this, 'fire_boom');
+    this.impact(0.003, 90);
     this.ring(gx, gy, 0xff7b29, 20, splash * 2.4, 380, 1600);
     this.sparks(gx, gy, 10, [0xffd23f, 0xff7b29, 0xff4a2e], splash, 360, 1600);
   }
@@ -428,6 +535,7 @@ class BattleScene extends Phaser.Scene {
     this.netEvent('m', keep, gone);
     this.mergeFx(keep.x, keep.y, keep.tier);
     SOUND.play(this, keep.tier >= CONFIG.MERGE.MAX_TIER ? 'merge_max' : 'merge');
+    if (keep.team === 'player') HAPTIC.buzz('merge');
   }
 
   // ---------------- 연출 ----------------
@@ -440,12 +548,17 @@ class BattleScene extends Phaser.Scene {
   }
 
   showDamage(x, y, amount, team) {
+    const big = amount >= 90; // 거인·합체 유닛의 큰 한 방은 크고 노랗게
     const t = this.add.text(x + Phaser.Math.Between(-10, 10), y, String(Math.round(amount)), {
-      fontFamily: CONFIG.FONT, fontSize: '26px', fontStyle: 'bold',
-      color: team === 'player' ? '#ffb4b4' : '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
+      fontFamily: CONFIG.FONT, fontSize: big ? '34px' : '26px', fontStyle: 'bold',
+      color: big ? '#ffd23f' : team === 'player' ? '#ffb4b4' : '#ffffff', stroke: '#1d1f33', strokeThickness: big ? 6 : 5,
     }).setOrigin(0.5).setDepth(2600);
+    // 톡 튀어 올랐다가 올라가며 사라진다
+    t.setScale(0.4);
+    this.tweens.add({ targets: t, scale: big ? 1.25 : 1.05, duration: 120, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: t, scale: 1, delay: 120, duration: 140 });
     this.tweens.add({
-      targets: t, y: y - 46, alpha: 0, duration: 650, ease: 'Cubic.easeOut',
+      targets: t, y: y - (big ? 60 : 46), alpha: 0, delay: 120, duration: 600, ease: 'Cubic.easeOut',
       onComplete: () => t.destroy(),
     });
   }
@@ -474,6 +587,32 @@ class BattleScene extends Phaser.Scene {
     r.setDisplaySize(fromSize, fromSize);
     const s = toSize / 128;
     this.tweens.add({ targets: r, scale: s, alpha: 0, duration, ease: 'Cubic.easeOut', onComplete: () => r.destroy() });
+  }
+
+  // 유닛이 땅에 내려앉을 때: 고리 + 흙먼지 (무작위를 쓰지 않는다 → 고정 씨앗 대전 결과에 영향 없음)
+  landFx(x, y, r) {
+    this.ring(x, y, 0xfff1c9, r * 1.2, r * 4.2, 320, 900);
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + 0.3;
+      const p = this.add.image(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.35, 'fx_spark')
+        .setDepth(y - 1).setTint(i % 2 ? 0xc9b48a : 0xe8dcc0).setAlpha(0.85).setScale(0.9);
+      this.tweens.add({
+        targets: p,
+        x: x + Math.cos(a) * r * 1.9,
+        y: y + Math.sin(a) * r * 0.9 - 6,
+        alpha: 0,
+        scale: 0.25,
+        duration: 380,
+        ease: 'Cubic.easeOut',
+        onComplete: () => p.destroy(),
+      });
+    }
+  }
+
+  // 큰 한 방: 화면이 짧게 흔들린다 (화면 효과라 전투 계산에는 영향 없음)
+  impact(intensity = 0.004, ms = 110) {
+    this.cameras.main.shake(ms, intensity);
   }
 
   puff(x, y, color) {
@@ -514,6 +653,7 @@ class BattleScene extends Phaser.Scene {
     tower.crumble();
     this.explode(tower.x, tower.y + tower.look.boomY);
     SOUND.play(this, 'tower_down');
+    HAPTIC.buzz('tower');
     if (this.phase === 'playing') {
       this.endMatch(tower.team === 'enemy' ? 'win' : 'lose', 'tower');
     }
@@ -533,10 +673,14 @@ class BattleScene extends Phaser.Scene {
       enemyDeck: this.enemyDeck,
     };
     this.lastResult = data;
-    if (this.duel) data.duel = true;
+    if (this.duel) {
+      data.duel = true;
+      // 친구별 전적 (각자 자기 폰에 자기 기준으로 적는다. 무효는 안 적음)
+      if (result !== 'void') PROFILE.addResult(NET.oppId, NET.oppName, result);
+    }
     if (this.duel && this.duel.onEnd) this.duel.onEnd(data); // 방장: 상대 폰에 결과 알리기
     if (reason === 'time') this.toast('시간 종료!', '#ffffff', 56);
-    if (result === 'void') this.toast(reason === 'left' ? '친구가 나갔어요' : '연결이 끊겼어요', '#ffb0b0', 50);
+    if (result === 'void') this.toast(reason === 'left' ? `${PROFILE.josa(DUEL.oppLabel(), '이', '가')} 나갔어요` : '연결이 끊겼어요', '#ffb0b0', 50);
     this.time.delayedCall(1500, () => {
       this.scene.pause();
       this.scene.launch('Result', data);
@@ -547,6 +691,10 @@ class BattleScene extends Phaser.Scene {
   update(time, delta) {
     // 친구 대결: 상대 폰은 여기서 그리기만 하고 끝, 방장 폰은 연결이 끊겼거나 한쪽이 화면을 나갔으면 멈춤
     if (this.duel && !this.duel.beforeUpdate(delta)) {
+      this.updateHud();
+      return;
+    }
+    if (this.held) {
       this.updateHud();
       return;
     }
@@ -566,11 +714,13 @@ class BattleScene extends Phaser.Scene {
       this.refreshDrag();
     }
 
-    for (const u of this.units) u.update(dt);
-    this.resolveContacts();
-    for (const t of Object.values(this.towers)) t.update(dt);
-    this.updateProjectiles(dt);
-    this.units = this.units.filter((u) => u.alive);
+    if (this.phase !== 'intro') {
+      for (const u of this.units) u.update(dt);
+      this.resolveContacts();
+      for (const t of Object.values(this.towers)) t.update(dt);
+      this.updateProjectiles(dt);
+      this.units = this.units.filter((u) => u.alive);
+    }
 
     if (this.phase === 'playing' && this.timeLeft <= 0) {
       this.timeLeft = 0;

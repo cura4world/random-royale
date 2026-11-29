@@ -14,6 +14,8 @@ class DraftScene extends Phaser.Scene {
 
   create() {
     const { WIDTH, HEIGHT } = CONFIG;
+    fadeInScene(this);
+    this.leaveBox = null;
     this.levelKey = SETTINGS.level();
     this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x14182b).setOrigin(0);
     const g = this.add.graphics();
@@ -29,7 +31,7 @@ class DraftScene extends Phaser.Scene {
     const back = this.add.text(36, 92, '‹', {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#9fb4ff',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
-    back.on('pointerup', () => this.goBack());
+    back.on('pointerup', () => this.askLeave());
     SOUND.ensureMusic(this);
     SOUND.music(this, 'music_menu');
     SOUND.addMuteButton(this, WIDTH - 46, 92);
@@ -67,7 +69,24 @@ class DraftScene extends Phaser.Scene {
   }
 
   goBack() {
-    this.scene.start('Title');
+    goScene(this, 'Title');
+  }
+
+  onBack() {
+    this.askLeave();
+  }
+
+  // 정말 나갈까요? (다시 누르면 창 닫기)
+  askLeave() {
+    if (this.leaveBox && this.leaveBox.open) { this.leaveBox.close(); return; }
+    const duel = this.scene.key === 'DuelDraft';
+    this.leaveBox = confirmBox(this, {
+      title: '정말 나갈까요?',
+      sub: duel ? `${PROFILE.josa(DUEL.oppLabel(), '과', '와')}의 대결이 끝나요.` : '고른 카드는 사라져요.',
+      okLabel: '나가기',
+      cancelLabel: '계속하기',
+      onOk: () => this.goBack(),
+    });
   }
 
   nextRound() {
@@ -97,7 +116,7 @@ class DraftScene extends Phaser.Scene {
     if (this.busy || !this.offer || i < 0 || i >= this.offer.length) return;
     const key = this.offer[i];
     const slot = this.deck.length;
-    if (!instant) SOUND.play(this, 'card_pick');
+    if (!instant) { SOUND.play(this, 'card_pick'); HAPTIC.buzz('pick'); }
     this.deck.push(key);
     const chosen = this.offerCards[i];
     const others = this.offerCards.filter((_, j) => j !== i);
@@ -157,6 +176,6 @@ class DraftScene extends Phaser.Scene {
   }
 
   startBattle() {
-    this.scene.start('Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice() });
+    goScene(this, 'Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice() });
   }
 }

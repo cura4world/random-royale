@@ -11,6 +11,7 @@ class DuelDraftScene extends DraftScene {
   create() {
     // Phaser 는 화면 객체를 다시 쓰므로 지난 판의 값이 남지 않게 모두 처음으로
     this.startBtn = null;
+    this.leaveBox = null;
     this.oppText = null;
     this.timerText = null;
     this.starting = false;
@@ -63,7 +64,7 @@ class DuelDraftScene extends DraftScene {
       this.sent += 1;
       this.deadline = 0;
       this.timerText.setText('');
-      this.helpText.setText('친구가 고르는 중…');
+      this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '이', '가')} 고르는 중…`);
       this.tryAdvance();
       return;
     }
@@ -97,7 +98,7 @@ class DuelDraftScene extends DraftScene {
     if (!offer || this.offerCards.length || this.busy) return;
     this.offer = offer;
     this.roundText.setText(`${r + 1} / ${CONFIG.DRAFT_ROUNDS} 라운드`);
-    this.helpText.setText('친구와 같은 카드예요. 1장을 누르세요 (같은 카드는 2장까지)');
+    this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '과', '와')} 같은 카드예요. 1장을 누르세요 (같은 카드는 2장까지)`);
     this.refreshOpp();
     const xs = [125, 360, 595];
     this.offerCards = offer.map((key, i) => {
@@ -141,7 +142,7 @@ class DuelDraftScene extends DraftScene {
     if (!this.oppText) return; // 화면을 만드는 중
     if (this.round >= CONFIG.DRAFT_ROUNDS) { this.oppText.setText(''); return; }
     const done = this.oppPicks[this.round] !== undefined;
-    this.oppText.setText(done ? '친구: ✓ 골랐어요' : '친구: 고르는 중…');
+    this.oppText.setText(done ? `${DUEL.oppLabel()}: ✓ 골랐어요` : `${DUEL.oppLabel()}: 고르는 중…`);
     this.oppText.setColor(done ? '#7ee08a' : '#ff9b9b');
   }
 
@@ -169,8 +170,8 @@ class DuelDraftScene extends DraftScene {
     const { WIDTH } = CONFIG;
     this.roundText.setText('덱 완성!');
     SOUND.play(this, 'deck_reveal');
-    this.helpText.setText('친구의 덱이에요. 작전을 세워 보세요');
-    this.add.text(WIDTH / 2, 300, '친구 덱', {
+    this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '과', '와')}의 전적: ${PROFILE.recordText(NET.oppId)}. 작전을 세워 보세요`);
+    this.add.text(WIDTH / 2, 300, `${DUEL.oppLabel()}의 덱`, {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ff9b9b',
     }).setOrigin(0.5);
     this.enemyDeck.forEach((key, i) => {
@@ -190,12 +191,12 @@ class DuelDraftScene extends DraftScene {
     this.readySent = true;
     NET.send({ t: 'ready' });
     this.startBtn.setEnabled(false);
-    this.startBtn.label.setText(this.oppReady ? '시작해요!' : '친구를 기다리는 중…');
+    this.startBtn.label.setText(this.oppReady ? '시작해요!' : '기다리는 중…');
     this.checkReady();
   }
 
   checkReady() {
-    if (this.readySent && this.startBtn) this.startBtn.label.setText(this.oppReady ? '시작해요!' : '친구를 기다리는 중…');
+    if (this.readySent && this.startBtn) this.startBtn.label.setText(this.oppReady ? '시작해요!' : '기다리는 중…');
     if (!this.readySent || !this.oppReady || NET.role !== 'host' || this.starting) return;
     this.starting = true;
     DUEL.state.hostDeck = this.deck.slice();

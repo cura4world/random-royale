@@ -188,6 +188,7 @@ class Unit {
     });
     // 거인은 쿵, 나머지 근접 유닛은 칼 소리
     SOUND.play(this.scene, this.def.targets === 'tower' ? 'deploy_giant' : 'sword_hit', this.team === 'enemy' ? 0.8 : 1);
+    if (this.def.targets === 'tower') this.scene.impact(0.006, 120); // 거인이 탑을 치면 화면이 쿵
   }
 
   takeDamage(amount) {

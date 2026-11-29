@@ -39,6 +39,10 @@ class HowToScene extends Phaser.Scene {
     else this.show(this.page + 1);
   }
 
+  onBack() {
+    this.close();
+  }
+
   close() {
     SETTINGS.set('seenHowTo', true);
     this.scene.stop();

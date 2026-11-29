@@ -8,6 +8,7 @@ class ResultScene extends Phaser.Scene {
     const { WIDTH, HEIGHT } = CONFIG;
     this.data_ = data;
     this.waitText = null;
+    this._leaving = false;
     const look = {
       win: { title: '승리!', color: '#ffd23f', panel: 0x2d3a7a },
       lose: { title: '패배...', color: '#9fb4ff', panel: 0x3a2d4f },
@@ -17,7 +18,7 @@ class ResultScene extends Phaser.Scene {
 
     let reason;
     if (data.result === 'void') {
-      reason = data.reason === 'left' ? '친구가 나갔어요' : '연결이 끊겨 이번 판은 무효예요';
+      reason = data.reason === 'left' ? `${PROFILE.josa(DUEL.oppLabel(), '이', '가')} 나갔어요` : '연결이 끊겨 이번 판은 무효예요';
     } else if (data.reason === 'tower') {
       reason = data.result === 'win' ? '상대 탑을 무너뜨렸어요!' : '내 탑이 무너졌어요';
     } else {
@@ -39,7 +40,9 @@ class ResultScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
     const s = data.stats.player;
-    const statText = this.add.text(0, 0, data.result === 'void' ? '' : `소환한 유닛 ${s.spawned}   ·   합체 ${s.merges}회`, {
+    let statLine = data.result === 'void' ? '' : `소환한 유닛 ${s.spawned}   ·   합체 ${s.merges}회`;
+    if (data.duel && data.result !== 'void' && NET.oppId) statLine = `${PROFILE.josa(DUEL.oppLabel(), '과', '와')}의 전적 ${PROFILE.recordText(NET.oppId)}`;
+    const statText = this.add.text(0, 0, statLine, {
       fontFamily: CONFIG.FONT, fontSize: '26px', color: '#c9cfe8',
     }).setOrigin(0.5);
     panel.add([g, title, reasonText, statText]);
@@ -57,8 +60,14 @@ class ResultScene extends Phaser.Scene {
     this.tweens.add({ targets: panel, scale: 1, duration: 450, ease: 'Back.easeOut' });
     this.tweens.add({ targets: title, angle: { from: -4, to: 4 }, duration: 900, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    if (data.result === 'win') this.confetti();
+    if (data.result === 'win') { this.confetti(); HAPTIC.buzz('win'); }
     SOUND.play(this, data.result === 'void' ? 'draw' : data.result); // win / lose / draw 짧은 음악
+  }
+
+  // 안드로이드 뒤로 가기: 처음 화면으로 (친구 대결이면 나가기)
+  onBack() {
+    if (this.data_ && this.data_.duel) DUEL.leave(this);
+    else this.goTitle();
   }
 
   // ---------------- 친구 대결 결과 ----------------
@@ -103,6 +112,7 @@ class ResultScene extends Phaser.Scene {
     const name = { same: "'다시 대결'을", new: "'새 카드 뽑기'를" };
     const my = this.myChoice;
     const opp = this.oppChoice;
+    const who = DUEL.oppLabel();
     if (my && my === opp) {
       this.waitText.setText('시작해요!');
       if (NET.role === 'host' && !this.going) {
@@ -113,15 +123,14 @@ class ResultScene extends Phaser.Scene {
         });
       }
     } else if (my) {
-      this.waitText.setText(opp ? `친구는 ${name[opp]} 골랐어요` : '친구를 기다리는 중…');
+      this.waitText.setText(opp ? `${PROFILE.josa(who, '은', '는')} ${name[opp]} 골랐어요` : `${PROFILE.josa(who, '을', '를')} 기다리는 중…`);
     } else if (opp) {
-      this.waitText.setText(`친구가 ${name[opp]} 골랐어요`);
+      this.waitText.setText(`${PROFILE.josa(who, '이', '가')} ${name[opp]} 골랐어요`);
     }
   }
 
   goDuelDraft() {
-    this.scene.stop('Battle');
-    this.scene.start('DuelDraft');
+    goScene(this, 'DuelDraft', undefined, ['Battle']);
   }
 
   confetti() {
@@ -142,13 +151,11 @@ class ResultScene extends Phaser.Scene {
   }
 
   goTitle() {
-    this.scene.stop('Battle');
-    this.scene.start('Title');
+    goScene(this, 'Title', undefined, ['Battle']);
   }
 
   restart(sameDeck) {
-    this.scene.stop('Battle');
-    if (sameDeck) this.scene.start('Battle', { deck: this.data_.deck, enemyDeck: this.data_.enemyDeck });
-    else this.scene.start('Draft');
+    if (sameDeck) goScene(this, 'Battle', { deck: this.data_.deck, enemyDeck: this.data_.enemyDeck }, ['Battle']);
+    else goScene(this, 'Draft', undefined, ['Battle']);
   }
 }

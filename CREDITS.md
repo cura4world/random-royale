@@ -5,6 +5,16 @@
 - 캐릭터·탑·배경·카드 그림: Google Gemini로 만든 그림을 `tools/prepare_images.py`로 다듬음
 - 게임 엔진: [Phaser 3](https://phaser.io) (MIT 라이선스)
 
+## 글꼴 — SIL Open Font License 1.1 (무료, 상업적 사용 가능)
+
+| 쓰는 곳 | 글꼴 | 만든 곳 | 라이선스 |
+|---|---|---|---|
+| 게임 화면 모든 글자 | [주아체 (Jua)](https://fonts.google.com/specimen/Jua) | 우아한형제들 (Copyright 2018 The Jua Project Authors) | [OFL 1.1](assets/fonts/OFL.txt) |
+
+- `assets/fonts/jua-game.woff2`는 원본에서 게임에 쓰는 글자(약 400자)만 골라 담은 파일이다 (`tools/make_font.py`, 2MB → 약 75KB).
+  예약된 글꼴 이름(Reserved Font Name)이 없는 글꼴이라 글자를 줄인 파일도 같은 이름으로 쓸 수 있다.
+- 라이선스 전문은 글꼴 파일 옆 `assets/fonts/OFL.txt`에 함께 둔다.
+
 ## 소리 — 모두 CC0 (퍼블릭 도메인: 출처 표기 의무 없음, 감사의 뜻으로 적어 둠)
 
 소리 파일은 `assets/sounds/`에 있고, 원본을 잘라 내고 음량을 맞춰 mp3로 바꿨다.

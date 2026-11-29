@@ -6,6 +6,7 @@ class TitleScene extends Phaser.Scene {
 
   create() {
     const { WIDTH, HEIGHT } = CONFIG;
+    fadeInScene(this);
 
     // 배경: 경기장 그림을 화면 높이에 맞춰 깔고 어둡게
     const bg = this.add.image(WIDTH / 2, HEIGHT / 2, 'arena_bg');
@@ -64,6 +65,11 @@ class TitleScene extends Phaser.Scene {
     });
     this.refreshLevel();
 
+    // 나가기 (오른쪽 아래)
+    createButton(this, WIDTH - 82, 1205, 132, 66, '나가기', () => this.exitApp(), 0x5a5f8a);
+    this.exitUntil = 0;
+    this.events.once('shutdown', () => BACKNAV.resume());
+
     // 설치 안내
     this.installArea = this.add.container(WIDTH / 2, 1205);
     this.refreshInstall();
@@ -75,6 +81,15 @@ class TitleScene extends Phaser.Scene {
     SOUND.ensureMusic(this);
     SOUND.music(this, 'music_menu');
     SOUND.addMuteButton(this, WIDTH - 50, 50);
+    HAPTIC.addButton(this, WIDTH - 118, 50); // 진동 켜기/끄기 (안드로이드에서만 보임)
+    // 왼쪽 위: 내 이름 (친구 대결용). 누르면 바꾸기
+    this.nameText = this.add.text(24, 50, '', {
+      fontFamily: CONFIG.FONT, fontSize: '26px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 6,
+      backgroundColor: '#1d214099', padding: { x: 12, y: 6 },
+    }).setOrigin(0, 0.5).setInteractive({ useHandCursor: true });
+    const showName = () => this.nameText.setText(PROFILE.name() ? `👤 ${PROFILE.name()} ✎` : '👤 이름 정하기');
+    showName();
+    this.nameText.on('pointerup', () => PROFILE.ask(this, { title: PROFILE.name() ? '이름 바꾸기' : '이름 정하기', done: showName }));
 
     // 처음 한 번은 사용법을 자동으로 보여 준다
     if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG) this.time.delayedCall(500, () => this.openHowTo());
@@ -118,13 +133,32 @@ class TitleScene extends Phaser.Scene {
     this.scene.launch('HowTo');
   }
 
+  // 안드로이드 뒤로 가기: 한 번 → 안내, 2초 안에 한 번 더 → 나감 (기록을 다시 쌓지 않았으니 브라우저가 나간다)
+  onBack() {
+    if (this.backBox && this.backBox.open) { this.backBox.close(); return; }
+    quickToast(this, '한 번 더 누르면 종료됩니다', 745); // 게임 시작 버튼 바로 위
+    this.time.delayedCall(2000, () => BACKNAV.arm()); // 2초가 지나면 다시 받기
+  }
+
+  // 나가기 버튼: 앱 닫기를 시도하고, 안 되면 나가는 방법 안내
+  exitApp() {
+    BACKNAV.tryClose(() => {
+      const sub = BACKNAV.isIOS
+        ? '화면 아래에서 위로 밀어\n홈 화면으로 나가세요.'
+        : BACKNAV.isAndroid
+          ? '뒤로 가기를 한 번 누르거나\n홈 버튼으로 나가세요.'
+          : '브라우저 탭이나 창을 닫아 주세요.';
+      this.backBox = confirmBox(this, { title: '앱을 직접 닫을 수 없어요', sub, okLabel: '알겠어요', cancelLabel: null, okColor: 0x4c7cf0 });
+    });
+  }
+
   startGame() {
     this.scene.stop('HowTo');
-    this.scene.start('Draft');
+    goScene(this, 'Draft');
   }
 
   startDuel() {
     this.scene.stop('HowTo');
-    this.scene.start('Lobby');
+    goScene(this, 'Lobby');
   }
 }

@@ -14,7 +14,7 @@ const ART = (() => {
   // 일부러 그림을 만들지 않고 도형을 쓰는 키. 파일을 불러오지 않아서 콘솔에 404 가 생기지 않는다.
   // 나중에 그림을 만들어 넣으면 여기서 그 키를 지우면 된다.
   const SHAPE_ONLY = [
-    'fx_spark', 'fx_ring',
+    'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow',
     'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
   ];
 
@@ -359,6 +359,23 @@ const ART = (() => {
   register('fx_ring', 128, 128, (g) => {
     g.lineStyle(8, 0xffffff, 1);
     g.strokeCircle(64, 64, 58);
+  });
+
+  // 유닛이 소환될 때 내려오는 빛기둥 (위로 갈수록 옅어짐)
+  register('fx_beam', 32, 128, (g, w, h) => {
+    for (let i = 0; i < 16; i++) {
+      g.fillStyle(0xffffff, 0.06 + (i / 15) * 0.5);
+      g.fillRect(4, (i * h) / 16, w - 8, h / 16 + 1);
+    }
+    g.fillStyle(0xffffff, 0.35);
+    g.fillRect(12, 0, 8, h);
+  });
+  // 부드러운 빛 덩어리 (쓰러진 유닛의 빛, 합체 번쩍)
+  register('fx_glow', 64, 64, (g) => {
+    for (let i = 8; i >= 1; i--) {
+      g.fillStyle(0xffffff, 0.1 + (8 - i) * 0.03);
+      g.fillCircle(32, 32, i * 4);
+    }
   });
 
   // ---------- 불러오기 ----------

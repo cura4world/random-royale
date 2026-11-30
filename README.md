@@ -109,6 +109,24 @@ adb reverse tcp:8765 tcp:8765
 - `await RR.pickDraft([0, 0, 1, 2])`: 카드 고르기를 건너뛰고 전투 시작 (라운드마다 몇 번째 카드를 고를지)
 - 테스트 모드에서는 사용법이 자동으로 뜨지 않습니다.
 
+## 자동 대전 도구 (밸런스·회귀 확인)
+
+헤드리스 크롬으로 컴퓨터끼리 빠르게 여러 판을 돌린다. Node 22 이상과 Google Chrome, 인터넷(Phaser CDN)이 필요하다. 서버는 도구가 빈 포트에 직접 띄운다.
+
+```
+node tools/sim/run.mjs seeded                 # 고정 씨앗 90판 → tools/sim/results/seeded-<커밋>-<시각>.json
+node tools/sim/run.mjs seeded --twice         # 같은 창에서 한 번 더 돌려 완전히 같은지도 확인
+node tools/sim/run.mjs compare tools/sim/results/baseline-217eec9.json tools/sim/results/<새 결과>.json
+node tools/sim/run.mjs rates --pairs 250      # 유닛별 승률표 (덱 250쌍 × 자리 바꿔 2번 = 500판)
+node tools/sim/run.mjs rates --pairs 250 --sides naive:easy   # 초보 흉내 봇 대 쉬움
+```
+
+- **고정 씨앗 90판** = 보통 대 보통 60판(씨앗 1~60) + 초보 흉내 대 쉬움 30판(씨앗 101~130). 판마다 승패, 남은 탑 체력, 낸 카드 수, 합체 수, 남은 유닛 수, 걸음 수, 끝 상태 지문(`sig`: 남은 유닛의 종류·위치·체력)을 적는다.
+- **compare** 가 "완전히 같음"이면 전투 계산이 하나도 안 바뀐 것이다. 연출·화면만 고친 뒤에 돌려 본다. 기준 결과 `tools/sim/results/baseline-217eec9.json` 은 저장소에 함께 둔다(다른 결과 파일은 git 에 안 올라감).
+- 숫자(밸런스)나 규칙을 일부러 바꾸면 결과가 달라지는 게 맞다. 그때는 새 기준을 만들어 `baseline-<커밋>.json` 으로 저장한다.
+- **주의**: 고정 씨앗은 한 판 동안 `Math.random` 을 바꿔 끼워 만든다. 그래서 **연출 코드(유닛 동작·효과)에 새로 `Math.random` 을 쓰면 안 된다**(난수 순서가 밀려 결과가 달라짐). 유닛마다 다른 박자는 유닛 id 로 만든다(`Unit.beat`). 지금 있는 피해 숫자 흔들림·불꽃 튀김의 `Math.random` 은 기준에 들어 있으니 지우지도 않는다.
+- 브라우저 안에서 도는 부분은 `tools/sim/sim-lib.js` (초보 흉내 봇, 덱 뽑기, 한 판 진행, 승률 집계).
+
 ## 파일 구조
 
 ```
@@ -120,12 +138,13 @@ assets/raw/           제미나이에서 받은 흰 배경 원본 (게임은 안
 tools/prepare_images.py  raw → images: 흰 배경 지우기, 여백 자르기, 가벼운 WebP로 저장
 tools/make_icons.py   assets/icon/app_icon.png → icons/ (홈 화면·탭 아이콘)
 tools/make_font.py    게임 글꼴(주아체)에서 쓰는 글자만 골라 assets/fonts/jua-game.woff2 로 (화면 글자를 새로 넣으면 다시 실행)
+tools/sim/            자동 대전 도구 (run.mjs 명령, sim-lib.js 브라우저 쪽, results/ 결과)
 manifest.json         홈 화면에 추가(PWA): 이름, 아이콘, 전체 화면, 세로 고정
 js/config.js          판 시간, 에너지, 합체 배율, 탑 체력, 난이도(AI.LEVELS), 카드 고르기 규칙 등 숫자 설정
 js/units.js           유닛 데이터 (새 유닛은 여기에 추가. 비행·범위·여러 마리 같은 특수 규칙도 여기)
 js/art.js             이미지 키 관리. 그림이 없으면 도형으로 대체 (SHAPE_ONLY 는 일부러 도형)
 js/ui.js              카드·버튼 모양
-js/entities/          Unit.js(유닛), Tower.js(탑)
+js/entities/          Unit.js(유닛: 판정 + 동작 연출. 연출은 pose 층만 바꾸고 UNIT_MOTION 표에 종류별 움직임), Tower.js(탑)
 js/ai.js              컴퓨터 AI (카드 고르기, 맞대응, 거인 밀기, 일부러 합체)
 js/backnav.js         안드로이드 뒤로 가기, 시작 화면 나가기
 js/haptic.js          진동 (카드 놓기, 합체, 탑 무너짐 등. 안드로이드만)

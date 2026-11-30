@@ -1,4 +1,39 @@
 // 유닛: 가장 가까운 적에게 걸어가서 공격한다. 같은 편·같은 종류·같은 단계끼리 닿으면 합체한다.
+//
+// 판정(전투 계산)과 모양(연출)은 나뉘어 있다.
+//   판정: container 의 x/y, radius, hp, 타이머 — step() 에서만 바뀐다.
+//   모양: 안쪽 그림(sprite)의 "자세(pose)" — animate()·트윈이 pose 값만 바꾸고, renderPose() 한 곳에서 그림에 적용한다.
+// 연출 코드는 판정 값을 읽기만 하고, Math.random 을 쓰지 않는다(유닛마다 다른 박자는 id 로 만든다).
+// 그래서 친구 대결의 상대 폰(계산 없이 그리기만 함)에서도 똑같이 보이고, 고정 씨앗 자동 대전 결과도 그대로다.
+
+// 유닛 종류별 움직임 (UNITS 표를 고치면 친구 대결 버전이 바뀌므로 연출 값은 여기에 둔다)
+//   gait   hop 통통 걷기 · stomp 쿵쿵 걷기(걸음마다 먼지) · float 둥실 떠서 미끄러지기 · fly 날갯짓
+//   rate   걸음(날갯짓) 빠르기   bob 튀는 높이(radius 배수)   squash 발이 닿을 때 납작함   tilt 기울기(도)
+//   attack melee 찌르기 · slam 내려찍기 · shoot 활 반동 · cast 주문(주황빛)
+const UNIT_MOTION = {
+  swordsman: { gait: 'hop', rate: 11, bob: 0.18, squash: 0.94, tilt: 4, attack: 'melee' },
+  archer: { gait: 'hop', rate: 11, bob: 0.16, squash: 0.94, tilt: 4, attack: 'shoot' },
+  giant: { gait: 'stomp', rate: 6.2, bob: 0.12, squash: 0.88, tilt: 3, attack: 'slam' },
+  mage: { gait: 'float', rate: 3.2, bob: 0.06, squash: 1, tilt: 5, attack: 'cast' },
+  scout: { gait: 'hop', rate: 17, bob: 0.12, squash: 0.95, tilt: 6, attack: 'melee' },
+  griffon: { gait: 'fly', rate: 7, bob: 0.12, squash: 1, tilt: 9, attack: 'melee' },
+};
+
+function unitMotion(key, def) {
+  if (UNIT_MOTION[key]) return UNIT_MOTION[key];
+  // 표에 없는 새 유닛: 특징으로 고른다
+  if (def.flying) return UNIT_MOTION.griffon;
+  if (def.splash) return UNIT_MOTION.mage;
+  if (def.projectile) return UNIT_MOTION.archer;
+  if (def.targets === 'tower') return UNIT_MOTION.giant;
+  return UNIT_MOTION.swordsman;
+}
+
+// 숫자를 목표 쪽으로 rate 만큼 다가가게
+function approach(v, to, rate) {
+  return v < to ? Math.min(to, v + rate) : Math.max(to, v - rate);
+}
+
 class Unit {
   constructor(scene, key, team, x, y, tier = 1) {
     this.scene = scene;
@@ -13,6 +48,25 @@ class Unit {
     this.attackTimer = 0.3;          // 첫 공격까지 준비 시간
     this.target = null;
 
+    // ---- 모양 (판정과 상관없음) ----
+    this.motion = unitMotion(key, this.def);
+    // 계속 바뀌는 층(animate 가 매 프레임 계산): bob 튀기, sx·sy 숨쉬기·납작, tilt 걸음 기울기
+    // 한 번씩 움직이는 층(트윈): lunge 찌르기, recoil 밀림, ax·ay 동작 늘이기, spin 회전, drop 떨어지기, fall 쓰러짐
+    this.pose = {
+      bob: 0, sx: 1, sy: 1, tilt: 0,
+      lungeX: 0, lungeY: 0, recoilX: 0, recoilY: 0, ax: 1, ay: 1, spin: 0, drop: 0, fall: 0,
+      hitY: 0, barX: 0, // 맞았을 때 밀림·체력 바 흔들림 (트윈 대신 animate 가 계산: 맞는 일이 아주 잦아서)
+    };
+    this.hitT = -1;  // 맞은 뒤 지난 시간 (-1 = 없음)
+    this.hitAmp = 0;
+    this.clock = 0;
+    this.walkT = 0;
+    this.walkMix = 0;
+    this.flapT = 0;
+    this.lean = 0;
+    this.lastX = x;
+    this.lastStep = null;
+
     this.container = scene.add.container(x, y);
     this.base = scene.add.image(0, 0, 'unit_base_' + team);
     this.sprite = scene.add.image(0, 0, this.def.art);
@@ -24,10 +78,7 @@ class Unit {
     this.container.add([this.base, this.sprite, this.hpBg, this.hpFill, this.tierText]);
 
     this.applyTier(1);
-
-    // 등장 연출
-    this.container.setScale(0.2);
-    scene.tweens.add({ targets: this.container, scale: 1, duration: 260, ease: 'Back.easeOut' });
+    this.spawnFx();
   }
 
   get x() { return this.container.x; }
@@ -38,6 +89,11 @@ class Unit {
   // 그림 배치값 (art.js 의 PLACEMENT 표). 숫자는 radius 의 배수.
   get look() {
     return ART.placement(this.def.art);
+  }
+
+  // 유닛마다 다른 박자 (0~1). 친구 폰에서는 생성 뒤에 id 가 방장 번호로 바뀌므로 그때그때 계산한다.
+  get beat() {
+    return ((this.id * 0.6180339887) % 1 + 1) % 1;
   }
 
   // 단계(tier)에 맞게 크기·체력·공격력을 다시 계산한다.
@@ -58,6 +114,9 @@ class Unit {
     this.sprite.y -= this.lift;
     this.base.setAlpha(this.flying ? 0.65 : 1); // 하늘 유닛의 발밑 고리는 그림자처럼 옅게
     this.spriteBaseY = this.sprite.y;
+    this.baseScale = this.sprite.scaleX;
+    this.baseRingScale = this.base.scaleX;
+    this.halfH = this.sprite.displayHeight / 2; // 납작해질 때 발이 땅에서 뜨지 않게 쓰는 값
 
     this.barW = Math.max(36, r * 2);
     const barY = this.look.hpBarY * r - this.lift;
@@ -65,6 +124,7 @@ class Unit {
     this.hpFill.setPosition(-this.barW / 2 + 1.5, barY).setSize(this.barW - 3, 5);
     this.tierText.setPosition(0, barY - 16).setText(this.tier > 1 ? '★'.repeat(this.tier) : '');
     this.refreshBar();
+    this.renderPose();
   }
 
   refreshBar() {
@@ -114,15 +174,20 @@ class Unit {
 
   update(dt) {
     if (!this.alive) return;
-    this.animateIdle(dt);
+    const moved = this.step(dt);
+    this.animate(dt, moved);
+  }
+
+  // 전투 계산 한 걸음. 움직였으면 true.
+  step(dt) {
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.deployTimer > 0) {
       this.deployTimer -= dt;
-      return;
+      return false;
     }
 
     this.target = this.findTarget();
-    if (!this.target) return;
+    if (!this.target) return false;
 
     const d = this.edgeDist(this.target);
     if (d > this.def.range) {
@@ -131,31 +196,130 @@ class Unit {
       const ang = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y);
       this.x += Math.cos(ang) * step;
       this.y += Math.sin(ang) * step;
-      this.animateWalk(dt);
-    } else {
-      this.sprite.setAngle(0);
-      if (this.attackTimer <= 0) {
-        this.attackTimer = this.def.attackInterval;
-        this.attack(this.target);
-      }
+      return true;
     }
+    if (this.attackTimer <= 0) {
+      this.attackTimer = this.def.attackInterval;
+      this.attack(this.target);
+    }
+    return false;
   }
 
-  // ---- 움직임 연출 (판정과 상관없는 모양만). 친구 대결의 상대 폰은 계산 없이 이것만 쓴다 ----
-  animateIdle(dt) {
+  // ================= 모양 (판정과 상관없음). 친구 대결의 상대 폰은 계산 없이 이것만 쓴다 =================
+
+  // 매 프레임: 서 있기(숨쉬기)·걷기·날갯짓. moving = 이번 프레임에 자리가 바뀌었나
+  animate(dt, moving) {
+    if (!this.alive) return;
     // 하늘 유닛은 땅 유닛보다 항상 위에 그린다
     this.container.setDepth(this.flying ? 1000 + this.y : this.y);
-    if (this.flying) {
-      // 날갯짓하듯 살짝 위아래로
-      this.flapT = (this.flapT || 0) + dt * 6;
-      this.sprite.y = this.spriteBaseY + Math.sin(this.flapT) * this.radius * 0.12;
+    const p = this.pose;
+    const m = this.motion;
+    const r = this.radius;
+    const off = this.beat * Math.PI * 2;
+    this.clock += dt;
+    this.walkMix = approach(this.walkMix, moving ? 1 : 0, dt * 8); // 걷기 ↔ 서 있기를 부드럽게
+    const w = this.walkMix;
+    if (moving) this.walkT += dt * m.rate;
+    // 가는 방향(화면 기준 왼쪽·오른쪽)으로 기울기: 둥실·날갯짓 유닛
+    const vx = dt > 0 ? (this.x - this.lastX) / dt : 0;
+    this.lastX = this.x;
+    this.lean = approach(this.lean, moving ? Phaser.Math.Clamp(vx / (this.def.speed || 1), -1, 1) * m.tilt : 0, dt * 40);
+
+    // 서 있을 때 숨쉬기 (1.5초 주기, 유닛마다 박자가 다름)
+    const breath = Math.sin(this.clock * (Math.PI * 2 / 1.5) + off) * (1 - w);
+    let bob = 0;
+    let sx = 1 - breath * 0.01;
+    let sy = 1 + breath * 0.02;
+    let tilt = 0;
+
+    if (m.gait === 'hop' || m.gait === 'stomp') {
+      const c = Math.sin(this.walkT + off);
+      const a = Math.abs(c);
+      bob -= a * r * m.bob * w;
+      const contact = Math.max(0, 1 - a / 0.35) * w; // 발이 땅에 닿는 순간 납작
+      sy -= (1 - m.squash) * contact;
+      sx += (1 - m.squash) * 0.6 * contact;
+      tilt += c * m.tilt * w; // 걸음마다 좌우로
+      if (m.gait === 'stomp' && moving) {
+        const n = Math.floor((this.walkT + off) / Math.PI);
+        if (this.lastStep !== null && n !== this.lastStep) this.scene.stepDust(this.x, this.y + r * 0.55, r);
+        this.lastStep = n;
+      }
+    } else if (m.gait === 'float') {
+      // 늘 살짝 떠 있고, 천천히 오르내린다. 걸을 때도 튀지 않고 미끄러진다
+      bob -= r * (0.1 + Math.sin(this.clock * m.rate + off) * m.bob);
+      tilt += this.lean;
+    } else if (m.gait === 'fly') {
+      this.flapT += dt * (moving ? m.rate * 1.15 : m.rate);
+      const f = Math.sin(this.flapT + off);
+      bob += f * r * m.bob;
+      sy += Math.sin((this.flapT + off) * 2) * 0.03; // 날개를 칠 때마다 몸이 살짝 늘었다 줄었다
+      sx -= Math.sin((this.flapT + off) * 2) * 0.015;
+      tilt += this.lean;
     }
+    p.bob = bob;
+    p.sx = sx;
+    p.sy = sy;
+    p.tilt = tilt;
+
+    // 맞았을 때: 0.06초 동안 자기 탑 쪽으로 밀렸다가 0.12초에 돌아옴, 체력 바는 좌우로 두 번 흔들림
+    if (this.hitT >= 0) {
+      this.hitT += dt;
+      const t = this.hitT;
+      p.hitY = t < 0.06 ? this.hitAmp * Math.sin((t / 0.06) * Math.PI / 2) : t < 0.18 ? this.hitAmp * (1 - (t - 0.06) / 0.12) : 0;
+      p.barX = t < 0.14 ? Math.sin((t / 0.07) * Math.PI * 2) * (Math.abs(this.hitAmp) > this.radius * 0.15 ? 3 : 2) : 0;
+      if (t >= 0.18) this.hitT = -1;
+    }
+    this.renderPose();
   }
 
-  animateWalk(dt) {
-    // 걷는 느낌으로 살짝 흔들기
-    this.walkT = (this.walkT || 0) + dt * 10;
-    this.sprite.setAngle(Math.sin(this.walkT) * 6);
+  // 자세 층을 모두 더해 그림에 적용한다 (그림을 움직이는 곳은 여기 한 곳)
+  renderPose() {
+    const s = this.sprite;
+    if (!s || !s.active) return;
+    const p = this.pose;
+    const sy = p.sy * p.ay;
+    s.x = p.lungeX + p.recoilX;
+    s.y = this.spriteBaseY + p.bob + p.lungeY + p.recoilY + p.hitY + p.drop + (1 - sy) * this.halfH; // 납작해져도 발은 땅에
+    s.setScale(this.baseScale * p.sx * p.ax, this.baseScale * sy);
+    s.setAngle(p.tilt + p.spin + p.fall);
+    this.hpBg.x = -this.barW / 2 + p.barX;
+    this.hpFill.x = -this.barW / 2 + 1.5 + p.barX;
+  }
+
+  // pose 값을 바꾸는 트윈 (그림이 화면에 남아 있는 동안 매 단계 다시 그린다)
+  poseTween(cfg) {
+    return this.scene.tweens.add({ targets: this.pose, ...cfg, onUpdate: () => this.renderPose() });
+  }
+
+  // 소환: 위에서 떨어져 → 땅에 닿으며 납작 → 통 튀어 제자리. 발밑 마법진이 펴지고, 착지 직전 팀 색 빛기둥.
+  // 0.5초 대기(deployTimer) 안에 끝나서 판정에는 영향이 없다.
+  spawnFx() {
+    const s = this.scene;
+    const p = this.pose;
+    const fall = 220;
+    p.drop = -80 - this.lift * 0.3;
+    this.poseTween({ drop: 0, duration: fall, ease: 'Quad.easeIn' });
+    this.poseTween({
+      ay: 0.7, ax: 1.22, delay: fall, duration: 60, ease: 'Quad.easeOut',
+      onComplete: () => this.poseTween({ ay: 1, ax: 1, duration: 200, ease: 'Back.easeOut' }),
+    });
+    // 발밑 마법진이 0 에서 펴짐
+    this.base.setScale(0);
+    s.tweens.add({ targets: this.base, scale: this.baseRingScale, duration: 260, ease: 'Back.easeOut' });
+    // 체력 바·별은 착지할 때 나타남
+    [this.hpBg, this.hpFill, this.tierText].forEach((o) => o.setAlpha(0));
+    s.tweens.add({ targets: [this.hpBg, this.hpFill, this.tierText], alpha: 1, delay: fall, duration: 140 });
+    // 팀 색 빛기둥 (착지 직전 0.15초)
+    const beam = s.add.image(0, -this.lift, 'fx_beam').setOrigin(0.5, 1).setTint(CONFIG.COLORS[this.team]).setAlpha(0);
+    beam.setDisplaySize(this.radius * 1.6, 150 + this.lift);
+    beam.setBlendMode(Phaser.BlendModes.ADD);
+    this.container.addAt(beam, 1);
+    s.tweens.add({
+      targets: beam, alpha: 0.85, delay: fall - 150, duration: 90,
+      onComplete: () => s.tweens.add({ targets: beam, alpha: 0, scaleX: beam.scaleX * 0.3, duration: 160, onComplete: () => beam.destroy() }),
+    });
+    this.renderPose();
   }
 
   attack(target) {
@@ -170,22 +334,48 @@ class Unit {
     }
   }
 
-  // 공격 모양과 소리 (원거리: 활 쏘는 반동 / 근접: 상대 쪽으로 살짝 찌르기 + 칼 소리)
+  // 공격 모양과 소리. 준비 동작(뒤로 빼기)은 넣지 않는다: 친구 폰은 공격하는 순간에야 알게 되므로 두 폰이 같게 보이려면.
   attackFx(target) {
-    if (this.isRanged) {
-      this.scene.tweens.add({ targets: this.sprite, scaleY: this.sprite.scaleY * 0.85, duration: 70, yoyo: true });
+    const r = this.radius;
+    const ang = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y);
+    const cx = Math.cos(ang);
+    const cy = Math.sin(ang);
+    const kind = this.motion.attack;
+    this.scene.tweens.killTweensOf(this.pose); // 앞 동작이 남아 있으면 끊고 새로
+    const p = this.pose;
+    Object.assign(p, { lungeX: 0, lungeY: 0, recoilX: 0, recoilY: 0, ax: 1, ay: 1, spin: 0, drop: 0 });
+
+    if (kind === 'shoot') {
+      // 활: 뒤로 살짝 반동 + 납작
+      this.poseTween({ recoilX: -cx * r * 0.15, recoilY: -cy * r * 0.15, ay: 0.88, ax: 1.06, duration: 70, yoyo: true, ease: 'Quad.easeOut' });
       return;
     }
-    const ang = Phaser.Math.Angle.Between(this.x, this.y, target.x, target.y);
-    const baseY = this.spriteBaseY; // 찌른 뒤 돌아올 원래 그림 위치
-    this.scene.tweens.add({
-      targets: this.sprite,
-      x: Math.cos(ang) * this.radius * 0.5,
-      y: baseY + Math.sin(ang) * this.radius * 0.5,
-      duration: 80,
-      yoyo: true,
-      onComplete: () => { if (this.sprite.active) this.sprite.setPosition(0, baseY); },
-    });
+    if (kind === 'cast') {
+      // 마법사: 몸이 주황빛으로 번쩍 + 크기 맥박
+      this.poseTween({ ax: 1.14, ay: 1.14, duration: 90, yoyo: true, ease: 'Sine.easeOut' });
+      const s = this.sprite;
+      s.setTint(0xffb35c);
+      this.scene.time.delayedCall(160, () => { if (s.active && this.alive) s.clearTint(); });
+      return;
+    }
+    if (kind === 'slam') {
+      // 거인: 위로 늘어났다가 쾅 내려찍기 + 먼지
+      this.scene.tweens.chain({
+        targets: p,
+        tweens: [
+          { ay: 1.15, ax: 0.92, lungeY: -r * 0.1, duration: 90, ease: 'Quad.easeOut', onUpdate: () => this.renderPose() },
+          {
+            ay: 0.85, ax: 1.14, lungeX: cx * r * 0.25, lungeY: cy * r * 0.25, duration: 70, ease: 'Quad.easeIn', onUpdate: () => this.renderPose(),
+            onComplete: () => { if (this.alive) this.scene.stepDust(this.x + cx * r * 0.6, this.y + r * 0.4, r * 1.3); },
+          },
+          { ay: 1, ax: 1, lungeX: 0, lungeY: 0, duration: 160, ease: 'Back.easeOut', onUpdate: () => this.renderPose() },
+        ],
+      });
+    } else {
+      // 근접: 상대 쪽으로 돌진 + 앞으로 기울기 + 늘어남, 80ms 뒤 되돌아옴
+      const lean = Math.abs(cx) > 0.2 ? Math.sign(cx) * 10 : 0;
+      this.poseTween({ lungeX: cx * r * 0.5, lungeY: cy * r * 0.5, spin: lean, ax: 0.93, ay: 1.08, duration: 80, yoyo: true, ease: 'Quad.easeOut' });
+    }
     // 거인은 쿵, 나머지 근접 유닛은 칼 소리
     SOUND.play(this.scene, this.def.targets === 'tower' ? 'deploy_giant' : 'sword_hit', this.team === 'enemy' ? 0.8 : 1);
     if (this.def.targets === 'tower') this.scene.impact(0.006, 120); // 거인이 탑을 치면 화면이 쿵
@@ -200,10 +390,15 @@ class Unit {
     if (this.hp <= 0) this.die();
   }
 
-  // 맞았을 때 모양 (피해 숫자, 하얗게 번쩍)
+  // 맞았을 때 모양: 피해 숫자, 하얗게 번쩍, 자기 탑 쪽으로 살짝 밀림, 체력 바 흔들림
+  // (친구 폰의 피해 소식에는 때린 쪽 정보가 없어서, 밀리는 방향은 "자기 탑 쪽"으로 정한다 → 두 폰이 같게 보임)
   hitFx(amount) {
     this.scene.showDamage(this.x, this.y - this.radius - this.lift, amount, this.team);
     this.scene.flash(this.sprite);
+    if (!this.alive) return;
+    const big = amount >= 90;
+    this.hitAmp = (this.team === 'player' ? 1 : -1) * this.radius * (big ? 0.2 : 0.12);
+    this.hitT = 0; // 움직임은 animate 가 매 프레임 계산
   }
 
   canMergeWith(other) {
@@ -225,27 +420,73 @@ class Unit {
     this.tier += 1;
     this.applyTier(frac);
     this.deployTimer = Math.max(this.deployTimer, 0.25);
-    this.container.setScale(0.6);
-    this.scene.tweens.add({ targets: this.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
+    this.mergePose();
   }
 
+  // 합체 모양: 크기 튕김 + 하얀 번쩍 + 한 바퀴 회전 (친구 폰도 같은 함수)
+  mergePose() {
+    const s = this.scene;
+    this.container.setScale(0.6);
+    s.tweens.add({ targets: this.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
+    s.tweens.killTweensOf(this.pose);
+    Object.assign(this.pose, { lungeX: 0, lungeY: 0, recoilX: 0, recoilY: 0, ax: 1, ay: 1, drop: 0, spin: 0 });
+    this.poseTween({ spin: 360, duration: 380, ease: 'Cubic.easeOut', onComplete: () => { this.pose.spin = 0; this.renderPose(); } });
+    s.flash(this.sprite);
+    const glow = s.add.image(0, this.spriteBaseY, 'fx_glow').setBlendMode(Phaser.BlendModes.ADD).setTint(0xfff3b0);
+    glow.setDisplaySize(this.radius * 4, this.radius * 4);
+    this.container.addAt(glow, 1);
+    s.tweens.add({ targets: glow, alpha: 0, scale: glow.scale * 1.6, duration: 380, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() });
+  }
+
+  // 쓰러짐: alive 는 바로 false (판정에서 빠짐). 그림만 0.6초 남아 쓰러지는 모양을 보여 준 뒤 지운다.
   die() {
     this.alive = false;
     this.scene.netEvent('d', this);
     SOUND.play(this.scene, 'unit_die');
     this.scene.puff(this.x, this.y, this.def.color || 0xffffff);
-    this.scene.tweens.add({
-      targets: this.container,
-      scale: 0.1,
-      alpha: 0,
-      duration: 220,
-      onComplete: () => this.container.destroy(),
-    });
+    this.deathFx();
+  }
+
+  deathFx() {
+    const s = this.scene;
+    const r = this.radius;
+    s.tweens.killTweensOf(this.pose);
+    const p = this.pose;
+    Object.assign(p, { lungeX: 0, lungeY: 0, recoilX: 0, recoilY: 0, ax: 1, ay: 1, drop: 0, spin: 0, hitY: 0, barX: 0 });
+    this.hitT = -1;
+    this.sprite.clearTint();
+    [this.hpBg, this.hpFill, this.tierText].forEach((o) => o.setVisible(false));
+    // 쓰러진 그림은 바닥에: 그 자리에 새 유닛이 와도 새 유닛이 위에 보이게
+    this.container.setDepth(this.y - 60);
+    const side = this.team === 'player' ? 1 : -1; // 편마다 쓰러지는 쪽 (친구 폰은 화면이 뒤집혀 있어 거울처럼 같게 보인다)
+    if (this.flying) {
+      // 하늘 유닛: 빙글 돌며 땅으로 떨어진 뒤 흐려짐
+      this.poseTween({ spin: side * 300, drop: this.lift, bob: 0, ay: 0.8, duration: 380, ease: 'Quad.easeIn' });
+      s.tweens.add({ targets: this.base, alpha: 0, duration: 380 });
+    } else {
+      // 땅 유닛: 옆으로 80° 쓰러지며 자기 탑 쪽으로 살짝 밀리고 땅에 내려앉음
+      this.poseTween({ fall: side * 80, recoilY: side * r * 0.3, drop: r * 0.3, bob: 0, duration: 260, ease: 'Quad.easeIn' });
+      s.tweens.add({ targets: this.base, alpha: 0, duration: 400 });
+    }
+    s.tweens.add({ targets: this.sprite, alpha: 0, delay: 200, duration: 400 });
+    // 팀 색 작은 빛이 위로 올라가며 사라짐
+    const soul = s.add.image(0, this.spriteBaseY, 'fx_glow').setTint(CONFIG.COLORS[this.team]).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+    soul.setDisplaySize(r * 1.2, r * 1.2);
+    this.container.add(soul);
+    s.tweens.add({ targets: soul, alpha: 0.9, duration: 120, delay: 120 });
+    s.tweens.add({ targets: soul, y: this.spriteBaseY - r * 2.6, scale: soul.scale * 0.5, delay: 120, duration: 480, ease: 'Sine.easeOut' });
+    s.tweens.add({ targets: soul, alpha: 0, delay: 360, duration: 240 });
+    s.time.delayedCall(620, () => this.destroyView());
+  }
+
+  destroyView() {
+    if (this.scene && this.scene.tweens) this.scene.tweens.killTweensOf(this.pose);
+    if (this.container.scene) this.container.destroy();
   }
 
   // 연출 없이 바로 없앤다 (합체 때)
   remove() {
     this.alive = false;
-    this.container.destroy();
+    this.destroyView();
   }
 }

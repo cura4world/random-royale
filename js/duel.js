@@ -340,9 +340,7 @@ const DUEL = (() => {
           const moving = Math.abs(x - u.x) + Math.abs(y - u.y) > 0.05;
           u.x = x;
           u.y = y;
-          u.animateIdle(dt);
-          if (moving) u.animateWalk(dt);
-          else u.sprite.setAngle(0);
+          u.animate(dt, moving);
         }
       }
       s.updateProjectiles(dt);
@@ -473,8 +471,7 @@ const DUEL = (() => {
       const s = this.s;
       keep.tier = Math.min(CONFIG.MERGE.MAX_TIER, keep.tier + 1);
       keep.applyTier(1);
-      keep.container.setScale(0.6);
-      s.tweens.add({ targets: keep.container, scale: 1, duration: 320, ease: 'Back.easeOut' });
+      keep.mergePose();
       s.mergeFx(keep.x, keep.y, keep.tier);
       SOUND.play(s, keep.tier >= CONFIG.MERGE.MAX_TIER ? 'merge_max' : 'merge');
       if (keep.team === 'player') HAPTIC.buzz('merge');

@@ -590,7 +590,12 @@ class BattleScene extends Phaser.Scene {
   }
 
   // 유닛이 땅에 내려앉을 때: 고리 + 흙먼지 (무작위를 쓰지 않는다 → 고정 씨앗 대전 결과에 영향 없음)
+  // 유닛 그림이 위에서 떨어져 땅에 닿는 순간(약 0.21초 뒤)에 맞춘다 (Unit.spawnFx)
   landFx(x, y, r) {
+    this.time.delayedCall(210, () => this.landFxNow(x, y, r));
+  }
+
+  landFxNow(x, y, r) {
     this.ring(x, y, 0xfff1c9, r * 1.2, r * 4.2, 320, 900);
     const n = 7;
     for (let i = 0; i < n; i++) {
@@ -604,6 +609,26 @@ class BattleScene extends Phaser.Scene {
         alpha: 0,
         scale: 0.25,
         duration: 380,
+        ease: 'Cubic.easeOut',
+        onComplete: () => p.destroy(),
+      });
+    }
+  }
+
+  // 거인의 걸음·내려찍기: 발밑 작은 먼지 (무작위 없음)
+  stepDust(x, y, r) {
+    const n = 4;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + 0.4;
+      const p = this.add.image(x + Math.cos(a) * r * 0.3, y, 'fx_spark')
+        .setDepth(y - 2).setTint(i % 2 ? 0xc9b48a : 0xe8dcc0).setAlpha(0.7).setScale(0.7);
+      this.tweens.add({
+        targets: p,
+        x: x + Math.cos(a) * r * 1.1,
+        y: y + Math.sin(a) * r * 0.35 - 4,
+        alpha: 0,
+        scale: 0.2,
+        duration: 300,
         ease: 'Cubic.easeOut',
         onComplete: () => p.destroy(),
       });

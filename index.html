@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-title" content="랜덤 로얄">
   <meta name="theme-color" content="#1d2140">
   <title>랜덤 로얄</title>
-  <!-- 홈 화면에 추가(PWA): 앱 이름·아이콘·세로 고정·전체 화면은 manifest.json 에 -->
+  <!-- 앱으로 설치(PWA): 앱 이름·아이콘·세로 고정·전체 화면은 manifest.json, 오프라인·업데이트는 sw.js -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32">
@@ -18,8 +18,10 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- 카카오톡 등 앱 안의 브라우저면 "크롬(사파리)으로 열기" 안내 -->
   <script src="js/inapp.js"></script>
-  <!-- 시작 화면의 "홈 화면에 설치" 버튼용 -->
+  <!-- 로비의 "앱 설치" 버튼과 설치 안내 -->
   <script src="js/install.js"></script>
+  <!-- 서비스 워커: 인터넷 없이 열기 + 새 버전 자동 업데이트 (sw.js) -->
+  <script src="js/pwa.js"></script>
 </head>
 <body>
   <div id="game"></div>

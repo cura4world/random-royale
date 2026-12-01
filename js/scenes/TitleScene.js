@@ -1,10 +1,10 @@
 // 로비 (씬 이름은 예전처럼 'Title': 다른 화면들이 이 이름으로 돌아온다).
 //   위 띠      이름 · 🏆 트로피 · 🪙 골드 · ⚙ 설정
 //   아래 탭    [카드] [전투(홈)] [트로피 길] — 씬을 나누지 않고 이 씬 안의 페이지 3개를 옆으로 민다
-//   홈         아레나 판(아레나 이름, 다음 열림까지 진행 바) · 전투 · 친구와 대결 · 연습 · 알림 줄 · 나가기
+//   홈         아레나 판(아레나 이름, 다음 열림까지 진행 바) · 전투 · 친구와 대결 · 연습 · 알림 줄 · 앱 설치 · 나가기
 //   카드       카드 12장 (연 카드는 레벨 테두리, 안 연 카드는 자물쇠와 "🏆 N에서 열림"). 누르면 자세히
 //   트로피 길  칸 목록과 받을 것. 넘은 골드·칭호 칸은 "받기" (받을 것이 있으면 탭에 빨간 점)
-//   설정 창    소리 · 진동 · 사용법 · 홈 화면에 설치 · 진행 백업 코드 · 나가기
+//   설정 창    소리 · 진동 · 사용법 · 앱으로 설치 · 진행 백업 코드 · 나가기 · 버전
 // 안드로이드 뒤로 가기: 창이 열려 있으면 닫기 → 카드·트로피 길이면 홈 → 홈이면 "한 번 더 누르면 종료됩니다"
 // 로비에 들어올 때 차례로 보여 주는 것 (arrival): 판에서 바로 받은 골드의 동전 → 승리 상자(눌러서 열기)
 //   → 새 아레나! → 새 카드! (저장은 판이 끝날 때 이미 됐다. 여기서는 보여 주기만, 상자 골드만 열 때 들어감)
@@ -47,7 +47,10 @@ class TitleScene extends Phaser.Scene {
     this.setTab(this.startTab, true);
 
     this.events.once('shutdown', () => BACKNAV.resume());
-    this.onInstallable = () => { if (this.settingsBox && this.settingsBox.open) { this.settingsBox.close(); this.openSettings(); } };
+    this.onInstallable = () => {
+      this.refreshInstall();
+      if (this.settingsBox && this.settingsBox.open) { this.settingsBox.close(); this.openSettings(); }
+    };
     window.addEventListener('rr-installable', this.onInstallable);
     this.events.once('shutdown', () => window.removeEventListener('rr-installable', this.onInstallable));
 
@@ -64,8 +67,27 @@ class TitleScene extends Phaser.Scene {
     else if (notes.includes('veteran')) this.time.delayedCall(700, () => this.toastBig(`그동안 함께해 줘서 고마워요!\n🪙 ${PROGRESS.VETERAN_GOLD} 선물`));
     else if (notes.includes('restored')) this.time.delayedCall(700, () => this.toastBig('저장이 깨져서 바로 앞 진행으로 되살렸어요'));
 
+    // 카카오톡 등에서 크롬으로 막 넘어왔으면: 사용법보다 먼저 "앱 설치" 버튼을 알려 준다 (사용법은 다음에 열 때)
+    const I = window.RR_INSTALL;
+    const installHint = !!(I && I.fromInApp && I.canShow());
+    if (installHint) {
+      I.fromInApp = false;
+      // 처음 받는 골드 동전 같은 도착 연출이 있으면 그 뒤에
+      this.time.delayedCall(arrival ? 2600 : 600, () => {
+        if (this.popups.some((b) => b.open) || this.tab !== 'home') return;
+        const t = this.add.text(262, 1000, '👇 여기를 누르면 폰에 앱으로 설치돼요', {
+          fontFamily: CONFIG.FONT, fontSize: '26px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#6b3fa0ee',
+          padding: { x: 18, y: 10 }, align: 'center',
+        }).setOrigin(0.5);
+        this.pages.home.add(t); // 홈 탭과 함께 움직인다
+        if (t.width > 640) t.setScale(640 / t.width);
+        t.setX(Math.max(t.displayWidth / 2 + 16, 262));
+        this.tweens.add({ targets: t, y: 992, duration: 500, yoyo: true, repeat: 7, ease: 'Sine.easeInOut', onComplete: () => this.tweens.add({ targets: t, alpha: 0, duration: 300, onComplete: () => t.destroy() }) });
+        this.installBtn.once('destroy', () => t.destroy());
+      });
+    }
     // 처음 한 번은 사용법을 자동으로 보여 준다
-    if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG && !arrival) this.time.delayedCall(500, () => this.openHowTo());
+    if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG && !arrival && !installHint) this.time.delayedCall(500, () => this.openHowTo());
   }
 
   // ================= 위 띠 =================
@@ -304,8 +326,44 @@ class TitleScene extends Phaser.Scene {
     page.add(note);
     this.homeNote = note;
 
-    // 나가기 (오른쪽 아래)
+    // 앱 설치 (크고 눈에 띄게, 설치한 앱 안에서는 숨김) · 나가기 (오른쪽 아래)
+    this.installGlow = this.add.graphics();
+    this.installGlow.lineStyle(8, 0xd8a8ff, 1);
+    this.installGlow.strokeRoundedRect(262 - 222, 1095 - 46, 444, 96, 26);
+    this.tweens.add({ targets: this.installGlow, alpha: 0.15, duration: 850, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    this.installBtn = createButton(this, 262, 1095, 420, 80, '앱 설치', () => this.installApp(), 0x9b59d0);
+    this.installBtn.label.setX(24);
+    // 폰 + 아래 화살표 그림 (이모지는 폰마다 모양이 달라서 직접 그린다)
+    const ic = this.add.graphics();
+    const ix = 24 - this.installBtn.label.width / 2 - 34;
+    ic.fillStyle(0x1d1f33, 1);
+    ic.fillRoundedRect(ix - 17, -27, 34, 50, 7);
+    ic.fillStyle(0xffffff, 1);
+    ic.fillRoundedRect(ix - 13, -23, 26, 42, 5);
+    ic.fillStyle(0xffd23f, 1);
+    ic.fillRect(ix - 3.5, -16, 7, 14);
+    ic.fillTriangle(ix - 10, -4, ix + 10, -4, ix, 8);
+    ic.fillStyle(0x1d1f33, 1);
+    ic.fillRect(ix - 8, 12, 16, 3);
+    this.installBtn.addAt(ic, 2);
+    page.add([this.installGlow, this.installBtn]);
+    this.refreshInstall();
     page.add(createButton(this, WIDTH - 82, 1095, 132, 62, '나가기', () => this.exitApp(), 0x5a5f8a));
+  }
+
+  refreshInstall() {
+    const show = !!(window.RR_INSTALL && RR_INSTALL.canShow());
+    if (this.installBtn) this.installBtn.setVisible(show);
+    if (this.installGlow) this.installGlow.setVisible(show);
+  }
+
+  // 앱 설치: 설치 창을 띄울 수 있으면 띄우고, 아니면 브라우저에 맞는 그림 안내 (js/install.js)
+  async installApp() {
+    SOUND.play(this, 'ui_click');
+    const ok = await RR_INSTALL.install();
+    if (!this.sys.isActive()) return;
+    if (ok) this.toastBig('설치하고 있어요!\n홈 화면의 랜덤 로얄 아이콘으로 여세요');
+    this.refreshInstall();
   }
 
   roadLabel(r) {
@@ -627,18 +685,9 @@ class TitleScene extends Phaser.Scene {
       }, HAPTIC.enabled() ? 0x2fbf71 : 0x5a5f72);
     }
     row('사용법', '보기', () => { box.close(); this.openHowTo(); }, 0x4c7cf0);
-    // 홈 화면에 설치
+    // 앱으로 설치 (로비의 큰 버튼과 같다)
     const I = window.RR_INSTALL;
-    if (I && !I.standalone && !I.installed) {
-      if (I.prompt) {
-        row('앱으로 설치', '설치', async () => { await I.install(); box.close(); }, 0x9b59d0);
-      } else if (I.isIOS) {
-        box.c.add(this.add.text(WIDTH / 2, y, 'Safari 공유 버튼 → "홈 화면에 추가"로\n앱처럼 설치할 수 있어요', {
-          fontFamily: CONFIG.FONT, fontSize: '23px', color: '#c9cfe8', align: 'center',
-        }).setOrigin(0.5));
-        y += 96;
-      }
-    }
+    if (I && I.canShow()) row('앱으로 설치', '설치', () => { box.close(); this.installApp(); }, 0x9b59d0);
     // 진행 백업 코드
     const sep = this.add.graphics();
     sep.lineStyle(3, 0x3b4270, 1);
@@ -655,6 +704,13 @@ class TitleScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '22px', color: '#9aa3cc', align: 'center', lineSpacing: 6,
     }).setOrigin(0.5, 0));
     box.c.add(createButton(this, WIDTH / 2, box.bottom - 70, 260, 80, '나가기', () => { box.close(); this.exitApp(); }, 0x5a5f8a));
+    // 지금 버전 (배포할 때마다 바뀐다: 새 버전으로 바뀌었는지 볼 때)
+    const ver = this.add.text(WIDTH / 2, box.bottom - 136, '', {
+      fontFamily: CONFIG.FONT, fontSize: '19px', color: '#6f789f',
+    }).setOrigin(0.5);
+    box.c.add(ver);
+    const where = window.RR_INSTALL && RR_INSTALL.standalone ? '앱' : '브라우저';
+    PWA.getVersion().then((v) => { if (ver.active) ver.setText(`버전 ${v || '-'} · ${where}`); });
   }
 
   // 코드 복사: 코드를 보여 주고 클립보드에 넣는다
@@ -1061,6 +1117,8 @@ class TitleScene extends Phaser.Scene {
 
   // 안드로이드 뒤로 가기: 창 닫기 → 홈 탭으로 → 한 번 더 누르면 종료
   onBack() {
+    const guide = document.getElementById('rr-guide'); // 설치 그림 안내
+    if (guide) { guide.remove(); BACKNAV.arm(); return; }
     this.popups = this.popups.filter((b) => b.open);
     if (this.backBox && this.backBox.open) { this.backBox.close(); BACKNAV.arm(); return; }
     const top = this.popups.pop();
@@ -1070,15 +1128,23 @@ class TitleScene extends Phaser.Scene {
     this.time.delayedCall(2000, () => BACKNAV.arm()); // 2초가 지나면 다시 받기
   }
 
-  // 나가기 버튼: 앱 닫기를 시도하고, 안 되면 나가는 방법 안내
+  // 나가기 버튼: 앱 닫기를 한 번 시도하고, 안 되면 나가는 방법 안내.
+  // 안내가 뜰 때 쌓아 둔 뒤로 가기 기록을 빼 두므로, 그다음 뒤로 가기 한 번이면 바로 나가진다.
   exitApp() {
     BACKNAV.tryClose(() => {
-      const sub = BACKNAV.isIOS
-        ? '화면 아래에서 위로 밀어\n홈 화면으로 나가세요.'
-        : BACKNAV.isAndroid
-          ? '뒤로 가기를 한 번 누르거나\n홈 버튼으로 나가세요.'
-          : '브라우저 탭이나 창을 닫아 주세요.';
-      this.backBox = confirmBox(this, { title: '앱을 직접 닫을 수 없어요', sub, okLabel: '알겠어요', cancelLabel: null, okColor: 0x4c7cf0 });
+      const app = !!(window.RR_INSTALL && RR_INSTALL.standalone); // 설치한 앱 안
+      let title = '앱을 직접 닫을 수 없어요';
+      let sub = '브라우저 탭이나 창을 닫아 주세요.';
+      if (BACKNAV.isIOS) {
+        title = app ? '이렇게 나가요' : title;
+        sub = '화면 아래에서 위로 밀어\n홈 화면으로 나가세요.';
+      } else if (BACKNAV.isAndroid) {
+        title = app ? '이렇게 나가요' : title;
+        sub = app
+          ? '뒤로 가기를 한 번 더 누르면 닫혀요.\n홈 버튼을 눌러도 돼요.'
+          : '뒤로 가기를 한 번 누르거나\n홈 버튼으로 나가세요.';
+      }
+      this.backBox = confirmBox(this, { title, sub, okLabel: '알겠어요', cancelLabel: null, okColor: 0x4c7cf0 });
     });
   }
 

@@ -14,7 +14,9 @@
   if (!test && !isKakao && !isOtherInApp) return;
 
   const isIOS = test ? test === 'ios' : /iPhone|iPad|iPod/i.test(ua);
-  const here = location.href.replace(/[?&]inapp=[^&]*/, '').replace(/\?$/, '');
+  const here0 = location.href.replace(/[?&]inapp=[^&]*/, '').replace(/\?$/, '');
+  // 넘어간 브라우저에서 "앱 설치" 버튼을 바로 보여 주려고 표시를 붙인다 (js/install.js 가 읽고 주소에서 지움)
+  const here = here0 + (here0.includes('?') ? '&' : '?') + 'from=inapp';
 
   // 안드로이드: intent 주소로 크롬 앱을 지정해서 연다. 크롬이 없으면 같은 주소를 기본 브라우저로.
   const chromeIntent = 'intent://' + here.replace(/^https?:\/\//, '') +

@@ -5,8 +5,8 @@
     python tools/make_icons.py
 
 만드는 파일 (icons/ 폴더, favicon.ico 는 맨 위 폴더)
-    icon-192.png, icon-512.png           안드로이드 홈 화면 (그대로의 네모 아이콘)
-    icon-maskable-192.png, -512.png      안드로이드가 동그라미·둥근 네모로 잘라 쓰는 아이콘
+    icon-192.png, icon-512.png           일반 아이콘 (둥근 모서리, 바깥은 투명: PC 앱 목록·바로가기)
+    icon-maskable-192.png, -512.png      안드로이드가 동그라미·둥근 네모로 잘라 쓰는 아이콘 (꽉 찬 네모)
     apple-touch-icon.png (180)           아이폰 "홈 화면에 추가"
     favicon-32.png, ../favicon.ico       브라우저 탭 아이콘 (16·32·48)
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 try:
     import numpy as np
-    from PIL import Image
+    from PIL import Image, ImageDraw
     import cv2
 except ImportError as e:
     print(f"필요한 파이썬 패키지가 없습니다: {e.name}")
@@ -84,8 +84,18 @@ def main():
         src.resize((size, size), Image.LANCZOS).save(OUT / name, optimize=True)
         print(f"  icons/{name} ({size}x{size})")
 
-    save("icon-192.png", 192)
-    save("icon-512.png", 512)
+    def save_round(name, size):
+        # 둥근 모서리 (반지름 22%): 4배로 그려 줄여서 가장자리를 부드럽게
+        big = size * 4
+        mask = Image.new("L", (big, big), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, big - 1, big - 1), radius=int(big * 0.22), fill=255)
+        im = src.resize((size, size), Image.LANCZOS).convert("RGBA")
+        im.putalpha(mask.resize((size, size), Image.LANCZOS))
+        im.save(OUT / name, optimize=True)
+        print(f"  icons/{name} ({size}x{size}, 둥근 모서리)")
+
+    save_round("icon-192.png", 192)
+    save_round("icon-512.png", 512)
     save("icon-maskable-192.png", 192)
     save("icon-maskable-512.png", 512)
     save("apple-touch-icon.png", 180)

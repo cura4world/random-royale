@@ -31,6 +31,50 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store, must-revalidate")
         super().end_headers()
 
+    def do_GET(self):
+        # sw.js 는 GitHub Pages(Jekyll)가 배포 때 버전과 파일 목록을 채운다. 로컬에서는 여기서 같은 자리를 채운다.
+        if self.path.split("?")[0] == "/sw.js":
+            body = render_sw().encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        super().do_GET()
+
+
+SKIP_DIRS = {".git", ".claude", "tools", "__pycache__", "raw", "icon"}
+
+
+def site_files():
+    """배포될 파일 목록 (Jekyll 의 site.static_files 처럼 '/js/main.js' 모양)."""
+    out = []
+    for root, dirs, files in os.walk("."):
+        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS and not d.startswith("."))
+        for f in sorted(files):
+            out.append("/" + os.path.relpath(os.path.join(root, f), ".").replace(os.sep, "/"))
+    return out
+
+
+def render_sw():
+    """sw.js 의 Jekyll 자리 채우기. 버전 = 파일들의 크기·고친 시각으로 만든 값 → 파일을 고치면 버전이 바뀐다."""
+    import hashlib
+    import json
+    import re
+    files = site_files()
+    h = hashlib.sha1()
+    for p in files:
+        st = os.stat("." + p)
+        h.update(f"{p}:{st.st_size}:{st.st_mtime_ns};".encode())
+    version = "local-" + h.hexdigest()[:10]
+    src = open("sw.js", encoding="utf-8").read()
+    src = re.sub(r"\A---\r?\n.*?\r?\n---\r?\n", "", src, flags=re.S)  # 머리말(front matter) 빼기
+    src = re.sub(r"'\{\{ site\.github\.build_revision.*?\}\}'", "'" + version + "'", src)
+    listing = "".join(f"  {json.dumps(p)},\n" for p in files)
+    src = re.sub(r"\{% for f in site\.static_files %\}.*?\{% endfor %\}", lambda m: listing, src, flags=re.S)
+    return src
+
 
 def lan_ip():
     try:

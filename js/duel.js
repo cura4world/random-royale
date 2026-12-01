@@ -536,7 +536,7 @@ const DUEL = (() => {
 
   function goneText(st) {
     if (st === 'bye') return [`${PROFILE.josa(oppLabel(), '이', '가')} 나갔어요`, ''];
-    if (st === 'version') return ['게임 버전이 달라요', '두 폰 모두 앱을 완전히 닫았다가 다시 열어 주세요.'];
+    if (st === 'version') { PWA.check(); return ['게임 버전이 달라요', '두 폰 모두 앱을 닫았다 다시 열면 업데이트돼요.']; }
     return ['연결이 끊겼어요', '20초 넘게 연결되지 않았어요.'];
   }
 

@@ -8,6 +8,7 @@ class LobbyScene extends Phaser.Scene {
   create(data = {}) {
     const { WIDTH, HEIGHT } = CONFIG;
     fadeInScene(this);
+    PWA.check(); // 대결 전에 새 버전이 있는지 한 번 더 (있으면 받아 두었다가 로비로 돌아갈 때 바뀐다)
     // Phaser 는 화면 객체를 다시 쓰므로 지난번 값이 남지 않게 처음으로
     this.done = false;
     this.inputEl = null;
@@ -137,7 +138,7 @@ class LobbyScene extends Phaser.Scene {
     this.button(1010, 260, 76, '취소', () => { NET.close(); this.showMenu(); }, 0x5a5f8a);
     NET.onStatus(this, (s) => {
       if (s === 'ok') this.connected(st);
-      else if (s === 'version') this.stopWaiting(st, '친구 게임 버전이 달라요. 둘 다 앱을 닫았다 다시 열어 주세요.', '#ff9b9b');
+      else if (s === 'version') this.stopWaiting(st, '친구 게임 버전이 달라요. 앱을 닫았다 다시 열면 업데이트돼요.', '#ff9b9b');
     });
   }
 
@@ -287,7 +288,7 @@ class LobbyScene extends Phaser.Scene {
     return {
       'peer-unavailable': '그 코드의 방이 없어요.\n코드를 다시 확인해 주세요.',
       timeout: '연결이 안 돼요.\n두 폰 모두 인터넷을 확인하고 다시 해 주세요.',
-      version: '친구와 게임 버전이 달라요.\n둘 다 앱을 완전히 닫았다가 다시 열어 주세요.',
+      version: '친구와 게임 버전이 달라요.\n둘 다 앱을 닫았다 다시 열면 업데이트돼요.',
       full: '이미 다른 친구가 들어간 방이에요.',
       lib: '연결 도구를 받지 못했어요.\n인터넷을 확인해 주세요.',
       network: '연결 서버에 닿지 않아요.\n잠시 뒤 다시 해 주세요.',

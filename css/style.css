@@ -121,3 +121,112 @@ html, body {
 
 /* 백업 코드처럼 긴 글자를 넣는 칸 */
 .rr-text-input { letter-spacing: 0.02em; text-transform: uppercase; z-index: 7; }
+
+/* 앱 설치 그림 안내 (js/install.js) */
+#rr-guide {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(11, 14, 26, 0.88);
+  font-family: "Jua", "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  color: #e8ebff;
+  touch-action: manipulation;
+  animation: rr-fade 0.18s ease-out;
+}
+#rr-guide .card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px 20px 18px;
+  border-radius: 22px;
+  background: #1d2140;
+  border: 3px solid #3b4270;
+  box-shadow: 0 10px 0 #0b0e1a;
+  text-align: center;
+  line-height: 1.45;
+}
+#rr-guide .title { font-size: 25px; color: #ffd23f; margin-bottom: 12px; }
+#rr-guide ol { list-style: none; margin: 0; padding: 0; text-align: left; }
+#rr-guide li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #262b52;
+  font-size: 16px;
+}
+#rr-guide li .n {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffd23f;
+  color: #1d1f33;
+  font-size: 16px;
+  line-height: 26px;
+  text-align: center;
+}
+#rr-guide li .i { flex: none; width: 34px; display: flex; justify-content: center; }
+#rr-guide li .i img { border-radius: 8px; }
+#rr-guide li b { color: #ffd23f; font-weight: normal; }
+#rr-guide li small { color: #aab2d8; font-size: 13px; }
+#rr-guide .small { margin: 10px 0 0; font-size: 14px; color: #aab2d8; }
+#rr-guide button {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  cursor: pointer;
+  color: #fff;
+  box-shadow: 0 4px 0 #0b0e1a;
+}
+#rr-guide .go { margin: 14px 0 0; padding: 12px; font-size: 18px; background: #2fbf71; }
+#rr-guide .ok { margin: 14px 0 0; padding: 13px; font-size: 19px; background: #4c7cf0; }
+
+/* 새 버전 받는 중 (js/pwa.js): 화면 아래 작은 띠, 게임을 막지 않는다 */
+#rr-update-banner {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 15;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(29, 33, 64, 0.92);
+  border: 2px solid #3b4270;
+  color: #c9cfe8;
+  font: 14px "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  pointer-events: none;
+  white-space: nowrap;
+}
+/* 업데이트 중 (새로 불러오기 바로 전) */
+#rr-update-cover {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: #0b0e1a;
+  color: #ffd23f;
+  font: 26px "Jua", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  animation: rr-fade 0.2s ease-out;
+}
+#rr-update-cover .spin {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 6px solid #2a2f55;
+  border-top-color: #ffd23f;
+  animation: rr-spin 0.8s linear infinite;
+}
+@keyframes rr-spin { to { transform: rotate(360deg); } }
+@keyframes rr-fade { from { opacity: 0; } to { opacity: 1; } }

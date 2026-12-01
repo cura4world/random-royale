@@ -13,7 +13,9 @@ class BattleScene extends Phaser.Scene {
     this.held = false;    // 혼자 하기에서 "정말 나갈까요?" 창이 떠 있는 동안 멈춤
     this.leaveBox = null;
     this.levelKey = data.levelKey && CONFIG.AI.LEVELS[data.levelKey] ? data.levelKey : SETTINGS.level();
-    this.practice = !!data.practice; // 연습: 트로피가 바뀌지 않는 판 (3단계에서 트로피 증감을 넣을 때 쓴다)
+    this.practice = !!data.practice; // 연습: 트로피가 바뀌지 않는 판
+    // 로비 "전투"로 시작한 혼자 하기 판만 트로피·골드가 바뀐다 (연습·친구 대결·자동 대전 도구는 그대로)
+    this.ranked = this.mode === 'solo' && !this.practice && !!data.ranked;
     this.deck = data.deck || EnemyAI.buildDeck('easy');
     // 컴퓨터 덱: 카드 고르기 화면에서 만든 것(상대 덱 공개)을 받고, 없으면 같은 규칙으로 만든다
     this.enemyDeck = data.enemyDeck || EnemyAI.buildDeck(this.levelKey);
@@ -36,8 +38,9 @@ class BattleScene extends Phaser.Scene {
     const L = CONFIG.LAYOUT;
     const { WIDTH, HEIGHT } = CONFIG;
 
-    // 경기장
-    this.add.image(0, L.ARENA_TOP, 'arena_bg').setOrigin(0).setDisplaySize(WIDTH, L.ARENA_BOTTOM - L.ARENA_TOP).setDepth(-10);
+    // 경기장 (혼자 하기는 지금 아레나의 배경, 친구 대결은 아레나 1 배경)
+    const bgKey = this.mode === 'solo' ? ART.arenaBg(this, PROGRESS.arena().n) : 'arena_bg';
+    this.add.image(0, L.ARENA_TOP, bgKey).setOrigin(0).setDisplaySize(WIDTH, L.ARENA_BOTTOM - L.ARENA_TOP).setDepth(-10);
 
     // 카드를 끄는 동안 보이는 "놓을 수 있는 곳" 표시
     const z = L.PLAYER_ZONE;
@@ -688,7 +691,10 @@ class BattleScene extends Phaser.Scene {
       enemyDeck: this.enemyDeck,
       levelKey: this.levelKey,
       practice: this.practice,
+      ranked: this.ranked,
     };
+    // 혼자 하기 "전투": 트로피·골드·카드 열림을 저장하고, 결과 화면이 연출에 쓸 값을 받는다
+    if (this.ranked && result !== 'void') data.reward = PROGRESS.addMatch(result);
     this.lastResult = data;
     if (this.duel) {
       data.duel = true;

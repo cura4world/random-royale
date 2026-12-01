@@ -110,7 +110,7 @@ const UNITS = {
     speed: 130,
     radius: 14,
     count: 3,                      // 카드 한 장에 3마리
-    noMerge: true,                 // 붙어서 나오므로 서로 합체하지 않음 (합체 규칙은 아들 몫으로 남김)
+    noMerge: true,                 // 붙어서 나오므로 서로 합체하지 않음 (3마리가 함께 나와 바로 합쳐지는 것을 막으려는 것)
     targets: 'any',
     projectile: null,
     art: 'unit_scout',

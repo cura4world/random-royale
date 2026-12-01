@@ -7,14 +7,22 @@ class DraftScene extends Phaser.Scene {
   }
 
   // 한 라운드에 보여 줄 카드: 서로 다른 종류 DRAFT_CHOICES 장. 덱에 이미 최대 장수만큼 있는 카드는 빼고.
-  static offer(deck = []) {
-    const keys = Object.keys(UNITS).filter((k) => deck.filter((x) => x === k).length < CONFIG.DECK_MAX_COPIES);
+  //   pool = 나올 수 있는 카드 (혼자 하기 = 연 카드 PROGRESS.pool()). 없으면 UNITS 전부 (친구 대결·자동 대전 도구)
+  //   ※ pool 이 없을 때의 계산(키 순서·섞기)은 예전과 똑같아야 한다: 자동 대전 도구 고정 씨앗 비교
+  static offer(deck = [], pool = null) {
+    const keys = (pool || Object.keys(UNITS)).filter((k) => deck.filter((x) => x === k).length < CONFIG.DECK_MAX_COPIES);
     return Phaser.Utils.Array.Shuffle(keys.slice()).slice(0, CONFIG.DRAFT_CHOICES);
   }
 
-  // 혼자 하기: 로비가 { levelKey, practice } 를 넘긴다 ("전투" = 아레나 기준 난이도, "연습" = 고른 난이도, 트로피 변화 없음)
+  // 혼자 하기: 로비가 { levelKey, practice, ranked } 를 넘긴다
+  //   "전투" = ranked (아레나 기준 난이도, 트로피·골드가 바뀜) / "연습" = practice (고른 난이도, 트로피 변화 없음)
   init(data) {
-    this.solo = { levelKey: (data && data.levelKey) || null, practice: !!(data && data.practice) };
+    this.solo = { levelKey: (data && data.levelKey) || null, practice: !!(data && data.practice), ranked: !!(data && data.ranked) };
+  }
+
+  // 이 화면에서 나올 수 있는 카드: 혼자 하기는 연 카드만 (내 덱·컴퓨터 덱 모두), 친구 대결은 전부
+  cardPool() {
+    return this.scene.key === 'Draft' ? PROGRESS.pool() : null;
   }
 
   create() {
@@ -102,11 +110,13 @@ class DraftScene extends Phaser.Scene {
       return;
     }
     this.roundText.setText(`${r + 1} / ${CONFIG.DRAFT_ROUNDS} 라운드`);
-    this.offer = DraftScene.offer(this.deck);
-    // 컴퓨터도 같은 라운드에 자기 카드를 고른다 (보이지 않게)
-    this.enemyDeck.push(EnemyAI.draftPick(DraftScene.offer(this.enemyDeck), this.enemyDeck, this.levelKey));
+    const pool = this.cardPool();
+    this.offer = DraftScene.offer(this.deck, pool);
+    // 컴퓨터도 같은 라운드에 자기 카드를 고른다 (보이지 않게, 같은 풀에서)
+    this.enemyDeck.push(EnemyAI.draftPick(DraftScene.offer(this.enemyDeck, pool), this.enemyDeck, this.levelKey));
 
-    const xs = [125, 360, 595];
+    // 연 카드가 3장뿐이면 같은 카드를 2장 고른 뒤에는 2장만 나온다 → 가운데로 모아 보여 준다
+    const xs = this.offer.length >= 3 ? [125, 360, 595] : this.offer.length === 2 ? [242, 478] : [360];
     this.offerCards = this.offer.map((key, i) => {
       const card = createCardView(this, xs[i], 500, key, 200, true);
       card.frame.setInteractive({ useHandCursor: true });
@@ -182,6 +192,7 @@ class DraftScene extends Phaser.Scene {
   }
 
   startBattle() {
-    goScene(this, 'Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice(), levelKey: this.levelKey, practice: !!(this.solo && this.solo.practice) });
+    const solo = this.solo || {};
+    goScene(this, 'Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice(), levelKey: this.levelKey, practice: !!solo.practice, ranked: !!solo.ranked });
   }
 }

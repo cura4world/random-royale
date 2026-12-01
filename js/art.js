@@ -16,7 +16,12 @@ const ART = (() => {
   const SHAPE_ONLY = [
     'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow',
     'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
+    'chest_closed', 'chest_open', // 승리 상자 (그림을 만들면 여기서 지운다. 배치표 chest_* 크기)
   ];
+
+  // 아직 그림이 없는 키 (불러오지도, 도형으로 만들지도 않는다 → 아래 arenaBg 가 대신 arena_bg 를 쓴다).
+  // 그림을 assets/images/<키>.webp 로 넣고 여기서 키를 지우면 바로 그 그림이 쓰인다.
+  const NOT_YET = ['arena_bg_2', 'arena_bg_3'];
 
   // ==================================================================
   // 그림 배치표: 각 그림을 화면에 "얼마나 크게, 어디에" 그릴지.
@@ -86,6 +91,10 @@ const ART = (() => {
     //   width  카드 폭의 몇 배로 그릴지 (그림 폭 ÷ 카드 몸통 폭). 몸통이 일반 카드와 같은 크기가 된다.
     //   y      위아래 위치 (가로 200 카드 기준 픽셀)    labelY "7번째·8번째" 글자 높이 (아래 띠 가운데)
     card_locked: { width: 1.095, y: 0, labelY: 86 },
+
+    // ---- 승리 상자 (픽셀, 상자 중심 기준) ----
+    chest_closed: { width: 230, y: 0 },
+    chest_open: { width: 230, y: 0 },
   };
 
   // units.js 에 있는데 표에 없는 유닛은 기본값으로 채운다
@@ -351,6 +360,58 @@ const ART = (() => {
     g.fillRect(96, 158, 8, 20);
   });
 
+  // 승리 상자 (그림이 생기기 전까지 쓰는 도형). 닫힌 것 / 뚜껑이 열린 것. 크기를 같게 그려 바꿔 끼워도 자리가 같다
+  const chestBody = (g, w, h) => {
+    const top = h * 0.45;
+    g.fillStyle(OUTLINE, 1);
+    g.fillRoundedRect(10, top, w - 20, h - top - 4, 16);
+    g.fillStyle(0x9a5a2a, 1);
+    g.fillRoundedRect(16, top + 6, w - 32, h - top - 16, 12);
+    g.fillStyle(0xb8733a, 1);
+    g.fillRect(16, top + 6, w - 32, 22);
+    // 금 띠 두 줄 + 자물쇠
+    g.fillStyle(0xffc93c, 1);
+    g.fillRect(44, top + 6, 20, h - top - 16);
+    g.fillRect(w - 64, top + 6, 20, h - top - 16);
+    g.fillRoundedRect(w / 2 - 22, top + 4, 44, 50, 10);
+    g.lineStyle(4, OUTLINE, 1);
+    g.strokeRoundedRect(w / 2 - 22, top + 4, 44, 50, 10);
+    g.fillStyle(OUTLINE, 1);
+    g.fillCircle(w / 2, top + 26, 6);
+  };
+  register('chest_closed', 220, 190, (g, w, h) => {
+    chestBody(g, w, h);
+    // 둥근 뚜껑
+    const top = h * 0.45;
+    g.fillStyle(OUTLINE, 1);
+    g.fillRoundedRect(6, top - 64, w - 12, 74, { tl: 46, tr: 46, bl: 8, br: 8 });
+    g.fillStyle(0xc07a3e, 1);
+    g.fillRoundedRect(12, top - 58, w - 24, 62, { tl: 40, tr: 40, bl: 6, br: 6 });
+    g.fillStyle(0xffffff, 0.18);
+    g.fillRoundedRect(30, top - 50, w - 60, 14, 7);
+    g.fillStyle(0xffc93c, 1);
+    g.fillRect(44, top - 58, 20, 62);
+    g.fillRect(w - 64, top - 58, 20, 62);
+    chestBody(g, w, h); // 몸통의 자물쇠가 뚜껑 위에 오게 한 번 더
+  });
+  register('chest_open', 220, 190, (g, w, h) => {
+    const top = h * 0.45;
+    // 뒤로 젖힌 뚜껑 (안쪽이 보임)
+    g.fillStyle(OUTLINE, 1);
+    g.fillRoundedRect(14, 4, w - 28, top - 4, 14);
+    g.fillStyle(0x5e3416, 1);
+    g.fillRoundedRect(20, 10, w - 40, top - 16, 10);
+    g.fillStyle(0xffc93c, 1);
+    g.fillRect(48, 10, 18, top - 16);
+    g.fillRect(w - 66, 10, 18, top - 16);
+    // 안에서 빛나는 금화
+    g.fillStyle(0xffe066, 1);
+    g.fillEllipse(w / 2, top + 4, w - 50, 34);
+    g.fillStyle(0xfff3b0, 1);
+    g.fillEllipse(w / 2, top, w - 110, 16);
+    chestBody(g, w, h);
+  });
+
   // ---------- 등록: 효과 ----------
   register('fx_spark', 16, 16, (g) => {
     g.fillStyle(0xffffff, 1);
@@ -389,6 +450,10 @@ const ART = (() => {
       if (SHAPE_ONLY.includes(key)) return; // 도형만 쓰는 키는 불러오지 않는다
       scene.load.image(key, IMAGE_DIR + key + IMAGE_EXT);
     });
+    // 배경처럼 도형 대신 다른 그림을 쓰는 키: 그림이 생긴 것만 (NOT_YET 에서 빠진 것) 불러온다
+    ['arena_bg_2', 'arena_bg_3'].forEach((key) => {
+      if (!NOT_YET.includes(key)) scene.load.image(key, IMAGE_DIR + key + IMAGE_EXT);
+    });
   }
 
   // 불러오지 못한 키는 도형으로 그려서 같은 키로 등록하고, 콘솔에 경고를 남긴다.
@@ -425,5 +490,11 @@ const ART = (() => {
     return image;
   }
 
-  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, keys: () => Object.keys(fallbacks) };
+  // 아레나 n 의 배경 키. 그림(arena_bg_2, arena_bg_3)이 없으면 아레나 1 그림(arena_bg)
+  function arenaBg(scene, n) {
+    const key = n > 1 ? `arena_bg_${n}` : 'arena_bg';
+    return scene.textures.exists(key) ? key : 'arena_bg';
+  }
+
+  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, arenaBg, keys: () => Object.keys(fallbacks) };
 })();

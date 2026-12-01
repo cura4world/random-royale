@@ -90,8 +90,20 @@ const CONFIG = {
 
   // ---------------- 성장 (혼자 하기) — 저장은 js/progress.js ----------------
   // 아래 값은 친구 대결 버전 확인(net.js versionKey)에 들어가지 않는다. 화면과 저장에만 쓴다.
-  // 트로피 증감·드래프트 풀 제한·카드 레벨 효과는 3·4단계에서 넣는다 (지금은 표시와 틀만).
+  // 카드 레벨 효과(능력치 +8%/레벨)와 업그레이드는 4단계에서 넣는다 (지금은 레벨 표시만).
   START_CARDS: ['swordsman', 'archer', 'giant'],  // 처음부터 연 카드 (레벨 1)
+  // 혼자 하기 "전투" 한 판의 트로피·골드 (연습·친구 대결은 바뀌지 않음).
+  //   패배 트로피는 아레나 1 에서만 LOSE_ARENA1. 트로피는 지금 아레나 문(ARENAS.from) 아래로 떨어지지 않는다.
+  //   승리 골드와 하루 첫 승 골드는 승리 상자로 받는다 (상자를 열 때 들어옴)
+  REWARDS: {
+    win: { trophies: 30, gold: 50 },
+    draw: { trophies: 5, gold: 25 },
+    lose: { trophies: -15, gold: 15 },
+    LOSE_ARENA1: -5,
+    FIRST_WIN_GOLD: 100,
+  },
+  // 로비 "전투"의 컴퓨터 난이도 (아레나 번호 → CONFIG.AI.LEVELS 키). 'hard' 가 생기면 여기만 고친다
+  ARENA_AI: { 1: 'easy', 2: 'normal', 3: 'normal' },
   LEVEL_MAX: 5,
   // 카드 레벨 테두리 색: 1 쇠색, 2 초록, 3 파랑, 4 보라, 5 금색
   LEVEL_COLORS: [0x9aa3b5, 0x2fbf71, 0x3b82f6, 0x9b59d0, 0xffd23f],
@@ -101,13 +113,19 @@ const CONFIG = {
     { n: 3, name: '폭풍 봉우리', from: 600 },
   ],
   // 카드가 열리는 트로피 (RR-02 설계). UNITS 에 아직 없는 카드는 이름만 (5단계에서 들어옴)
+  //   UNITS 에 없는 카드는 트로피를 넘으면 저장에는 열린 것으로 적히지만("곧 열릴 카드") 드래프트에는 나오지 않는다.
+  //   UNITS 에 들어오는 날부터 드래프트에 나온다.
+  // ※ 순서를 바꾸거나 중간에 끼워 넣지 말 것 (진행 백업 코드가 이 순서로 카드 레벨을 적는다). 새 카드는 맨 뒤에.
   CARD_UNLOCKS: [
     { key: 'swordsman', at: 0 }, { key: 'archer', at: 0 }, { key: 'giant', at: 0 },
     { key: 'mage', at: 30 }, { key: 'scout', at: 90 }, { key: 'griffon', at: 160 },
     { key: 'shield', at: 250, name: '방패병' }, { key: 'healer', at: 350, name: '치유사' }, { key: 'kite', at: 450, name: '연 궁수' },
     { key: 'frost', at: 600, name: '서리 마법사' }, { key: 'charger', at: 700, name: '망치 돌격병' }, { key: 'turtle', at: 800, name: '바위 거북' },
   ],
-  // 트로피 길: 칸마다 받는 것. type gold(골드) · card(카드 열림) · arena(아레나 문) · title(칭호). 숫자는 3단계에서 맞춘다.
+  // 트로피 길: 칸마다 받는 것. type gold(골드) · card(카드 열림) · arena(아레나 문) · title(칭호 + 골드).
+  //   card · arena 칸은 트로피가 넘는 순간 카드가 열리며 저절로 "받음", gold · title 칸은 "받기"를 눌러 받는다.
+  //   칸은 최고 트로피 기준 (트로피가 조금 내려가도 넘었던 칸은 받을 수 있다).
+  // ※ 순서를 바꾸거나 중간에 끼워 넣지 말 것 (진행 백업 코드가 이 순서의 비트로 받은 칸을 적는다). 새 칸은 맨 뒤에.
   ROAD: [
     { at: 30, type: 'card', key: 'mage' },
     { at: 50, type: 'gold', gold: 100 },

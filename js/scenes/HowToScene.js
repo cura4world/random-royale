@@ -1,4 +1,4 @@
-// 사용법: 넘겨 보는 4장. 시작 화면 위에 겹쳐 띄운다. 처음 열 때 한 번 자동으로 나온다.
+// 사용법: 넘겨 보는 5장. 로비 위에 겹쳐 띄운다. 처음 열 때 한 번 자동으로 나온다.
 class HowToScene extends Phaser.Scene {
   constructor() {
     super('HowTo');
@@ -21,8 +21,10 @@ class HowToScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '29px', color: '#ffffff', align: 'center', lineSpacing: 10, wordWrap: { width: 580 },
     }).setOrigin(0.5, 0);
     this.stage = this.add.container(0, 0); // 페이지마다 바뀌는 그림
+    this.PAGES = [this.page1, this.page2, this.page3, this.page4, this.page5];
+    const n = this.PAGES.length;
 
-    this.dots = [0, 1, 2, 3].map((i) => this.add.circle(WIDTH / 2 + (i - 1.5) * 34, 1022, 9, 0x4a5285));
+    this.dots = this.PAGES.map((_, i) => this.add.circle(WIDTH / 2 + (i - (n - 1) / 2) * 34, 1022, 9, 0x4a5285));
     this.prevBtn = createButton(this, 190, 1085, 220, 84, '이전', () => this.show(this.page - 1), 0x4c7cf0);
     this.nextBtn = createButton(this, WIDTH - 190, 1085, 220, 84, '다음', () => this.next());
     const close = this.add.text(WIDTH - 70, 160, '✕', {
@@ -35,7 +37,7 @@ class HowToScene extends Phaser.Scene {
   }
 
   next() {
-    if (this.page >= 3) this.close();
+    if (this.page >= this.PAGES.length - 1) this.close();
     else this.show(this.page + 1);
   }
 
@@ -49,15 +51,15 @@ class HowToScene extends Phaser.Scene {
   }
 
   show(p) {
-    if (p < 0 || p > 3) return;
+    if (p < 0 || p >= this.PAGES.length) return;
     this.page = p;
     this.tweens.killAll();
     this.time.removeAllEvents(); // 앞 페이지의 반복 연출 멈추기
     this.stage.removeAll(true);
     this.dots.forEach((d, i) => d.setFillStyle(i === p ? 0xffd23f : 0x4a5285));
     this.prevBtn.setVisible(p > 0);
-    this.nextBtn.label.setText(p === 3 ? '시작하기!' : '다음');
-    [this.page1, this.page2, this.page3, this.page4][p].call(this);
+    this.nextBtn.label.setText(p === this.PAGES.length - 1 ? '시작하기!' : '다음');
+    this.PAGES[p].call(this);
   }
 
   // ---- 1. 카드 고르기 ----
@@ -176,5 +178,79 @@ class HowToScene extends Phaser.Scene {
     archer.setScale(80 / archer.width);
     this.stage.add([tower, griffon, archer]);
     this.tweens.add({ targets: griffon, y: 450, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+  }
+
+  // ---- 5. 로비와 트로피 ----
+  page5() {
+    const { REWARDS } = CONFIG;
+    this.pageTitle.setText('⑤ 로비와 트로피');
+    this.pageBody.setText(`'전투'에서 이기면 🏆 +${REWARDS.win.trophies}, 지면 조금 내려가요.
+트로피를 모으면 새 카드가 열리고
+${CONFIG.ARENAS[1].from}·${CONFIG.ARENAS[2].from}에서 새 아레나로 가요.
+'연습'은 트로피가 바뀌지 않아요.`);
+    const W = CONFIG.WIDTH;
+    // 아래 탭 3개
+    const tabs = [['🃏', '카드', '연 카드 보기'], ['⚔️', '전투', '전투·연습·친구'], ['🏆', '트로피 길', '보상 받기']];
+    tabs.forEach(([icon, label, sub], i) => {
+      const x = W / 2 + (i - 1) * 190;
+      const g = this.add.graphics();
+      g.fillStyle(i === 1 ? 0x2e3566 : 0x1b2040, 1);
+      g.fillRoundedRect(x - 85, 290, 170, 130, 20);
+      g.lineStyle(4, i === 1 ? 0xffd23f : 0x3b4270, 1);
+      g.strokeRoundedRect(x - 85, 290, 170, 130, 20);
+      const t1 = this.add.text(x, 330, icon, { fontSize: '40px' }).setOrigin(0.5);
+      const t2 = this.add.text(x, 378, label, { fontFamily: CONFIG.FONT, fontSize: '25px', fontStyle: 'bold', color: '#ffd23f' }).setOrigin(0.5);
+      const t3 = this.add.text(x, 446, sub, { fontFamily: CONFIG.FONT, fontSize: '20px', color: '#c9cfe8' }).setOrigin(0.5);
+      this.stage.add([g, t1, t2, t3]);
+    });
+    // 트로피 길: 0 → 30 → 90 → 160 (카드가 하나씩 열림)
+    const steps = [[0, null], [30, 'mage'], [90, 'scout'], [160, 'griffon']];
+    const line = this.add.graphics();
+    line.lineStyle(8, 0x3b4270, 1);
+    line.lineBetween(150, 600, W - 150, 600);
+    this.stage.add(line);
+    const xs = steps.map((_, i) => 150 + i * ((W - 300) / 3));
+    steps.forEach(([at, key], i) => {
+      const circ = this.add.circle(xs[i], 600, 34, 0x2e3566).setStrokeStyle(4, 0x1d1f33);
+      const num = this.add.text(xs[i], 600, String(at), {
+        fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 4,
+      }).setOrigin(0.5);
+      this.stage.add([circ, num]);
+      if (key) {
+        const img = this.add.image(xs[i], 690, UNITS[key].art).setAlpha(0.35);
+        img.setScale(Math.min(64 / img.width, 64 / img.height));
+        this.stage.add(img);
+        circ.unit = img;
+      }
+      steps[i].circ = circ;
+    });
+    const chip = this.add.text(xs[0], 530, '🏆', { fontSize: '44px' }).setOrigin(0.5);
+    this.stage.add(chip);
+    let i = 0;
+    const step = () => {
+      i = (i + 1) % steps.length;
+      if (i === 0) {
+        steps.forEach((st) => { st.circ.setFillStyle(0x2e3566); if (st.circ.unit) st.circ.unit.setAlpha(0.35).setScale(st.circ.unit.scale); });
+        chip.x = xs[0];
+        steps[0].circ.setFillStyle(0xffb020);
+        this.time.delayedCall(700, step);
+        return;
+      }
+      this.tweens.add({
+        targets: chip, x: xs[i], duration: 600, ease: 'Cubic.easeInOut',
+        onComplete: () => {
+          const c = steps[i].circ;
+          c.setFillStyle(0xffb020);
+          if (c.unit) {
+            const s0 = c.unit.scale;
+            c.unit.setAlpha(1).setScale(s0 * 1.5);
+            this.tweens.add({ targets: c.unit, scale: s0, duration: 260, ease: 'Back.easeOut' });
+          }
+          this.time.delayedCall(500, step);
+        },
+      });
+    };
+    steps[0].circ.setFillStyle(0xffb020);
+    this.time.delayedCall(600, step);
   }
 }

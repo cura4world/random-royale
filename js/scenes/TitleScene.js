@@ -3,9 +3,11 @@
 //   아래 탭    [카드] [전투(홈)] [트로피 길] — 씬을 나누지 않고 이 씬 안의 페이지 3개를 옆으로 민다
 //   홈         아레나 판(아레나 이름, 다음 열림까지 진행 바) · 전투 · 친구와 대결 · 연습 · 알림 줄 · 나가기
 //   카드       카드 12장 (연 카드는 레벨 테두리, 안 연 카드는 자물쇠와 "🏆 N에서 열림"). 누르면 자세히
-//   트로피 길  칸 목록과 받을 것 (받기는 3단계)
+//   트로피 길  칸 목록과 받을 것. 넘은 골드·칭호 칸은 "받기" (받을 것이 있으면 탭에 빨간 점)
 //   설정 창    소리 · 진동 · 사용법 · 홈 화면에 설치 · 진행 백업 코드 · 나가기
 // 안드로이드 뒤로 가기: 창이 열려 있으면 닫기 → 카드·트로피 길이면 홈 → 홈이면 "한 번 더 누르면 종료됩니다"
+// 로비에 들어올 때 차례로 보여 주는 것 (arrival): 판에서 바로 받은 골드의 동전 → 승리 상자(눌러서 열기)
+//   → 새 아레나! → 새 카드! (저장은 판이 끝날 때 이미 됐다. 여기서는 보여 주기만, 상자 골드만 열 때 들어감)
 class TitleScene extends Phaser.Scene {
   constructor() {
     super('Title');
@@ -22,9 +24,14 @@ class TitleScene extends Phaser.Scene {
     this.P = PROGRESS.get();
     this.popups = []; // 열린 창 (뒤로 가기로 위에서부터 닫는다)
     this.backBox = null;
+    // 로비에 들어올 때 보여 줄 것: 위 띠 골드는 동전이 날아와 닿을 때 올라간다
+    const gain = PROGRESS.takeGain();
+    const news = PROGRESS.takeNews();
+    this.shownGold = this.P.gold - gain;
 
-    // 배경: 경기장 그림을 깔고 어둡게
-    const bg = this.add.image(WIDTH / 2, HEIGHT / 2, 'arena_bg');
+    // 배경: 지금 아레나 그림을 깔고 어둡게
+    this.arenaKey = ART.arenaBg(this, PROGRESS.arena().n);
+    const bg = this.add.image(WIDTH / 2, HEIGHT / 2, this.arenaKey);
     bg.setScale(Math.max(WIDTH / bg.width, HEIGHT / bg.height));
     this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.7).setOrigin(0);
 
@@ -48,6 +55,9 @@ class TitleScene extends Phaser.Scene {
     SOUND.music(this, 'music_menu');
     PROGRESS.persist();
 
+    const arrival = gain > 0 || this.P.chests.length > 0 || news.length > 0;
+    if (arrival) this.time.delayedCall(420, () => this.arrive(gain, news));
+
     // 이번에 불러오며 생긴 일 알림 (한 번만)
     const notes = PROGRESS.takeNotes();
     if (this.startToast) this.time.delayedCall(300, () => this.toastBig(this.startToast));
@@ -55,7 +65,7 @@ class TitleScene extends Phaser.Scene {
     else if (notes.includes('restored')) this.time.delayedCall(700, () => this.toastBig('저장이 깨져서 바로 앞 진행으로 되살렸어요'));
 
     // 처음 한 번은 사용법을 자동으로 보여 준다
-    if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG) this.time.delayedCall(500, () => this.openHowTo());
+    if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG && !arrival) this.time.delayedCall(500, () => this.openHowTo());
   }
 
   // ================= 위 띠 =================
@@ -99,12 +109,13 @@ class TitleScene extends Phaser.Scene {
   refreshChips() {
     const fit = (t, s) => { t.setText(s); t.setScale(t.width > 90 ? 90 / t.width : 1); };
     fit(this.trophyChip.text, String(this.P.trophies));
-    fit(this.goldChip.text, String(this.P.gold));
+    fit(this.goldChip.text, String(Math.round(this.shownGold)));
   }
 
   refreshName() {
     const n = PROFILE.name();
-    this.nameText.setText(n ? `👤 ${n} ✎` : '👤 이름 정하기');
+    const who = PROGRESS.titles().length ? '👑' : '👤'; // 트로피 길 끝 칭호를 받으면 왕관
+    this.nameText.setText(n ? `${who} ${n} ✎` : `${who} 이름 정하기`);
     this.nameText.setScale(this.nameText.width > 250 ? 250 / this.nameText.width : 1);
   }
 
@@ -143,6 +154,25 @@ class TitleScene extends Phaser.Scene {
       c.label = label;
       this.tabBtns[t] = c;
     });
+    // 트로피 길 탭의 빨간 점 (받을 보상 수)
+    const rb = this.tabBtns.road;
+    this.roadDot = this.add.container(46, -40);
+    this.roadDot.add(this.add.circle(0, 0, 17, 0xe0403a).setStrokeStyle(4, 0x1d1f33));
+    this.roadDot.num = this.add.text(0, -1, '', {
+      fontFamily: CONFIG.FONT, fontSize: '21px', fontStyle: 'bold', color: '#ffffff',
+    }).setOrigin(0.5);
+    this.roadDot.add(this.roadDot.num);
+    rb.add(this.roadDot);
+    this.refreshDot();
+  }
+
+  refreshDot() {
+    const n = PROGRESS.claimable().length;
+    this.roadDot.setVisible(n > 0);
+    this.roadDot.num.setText(String(n));
+    this.tweens.killTweensOf(this.roadDot);
+    this.roadDot.setScale(1);
+    if (n > 0) this.tweens.add({ targets: this.roadDot, scale: 1.18, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   setTab(t, instant = false) {
@@ -184,7 +214,7 @@ class TitleScene extends Phaser.Scene {
     const py = 124;
     const pw = WIDTH - 80;
     const ph = 486;
-    const img = this.add.image(px, py, 'arena_bg').setOrigin(0);
+    const img = this.add.image(px, py, this.arenaKey).setOrigin(0);
     const s = pw / img.width;
     img.setScale(s);
     const cropH = ph / s;
@@ -266,12 +296,13 @@ class TitleScene extends Phaser.Scene {
     const recent = PROFILE.recent(1)[0];
     if (recent) lines.push(`최근 친구 대결: ${recent.name || '친구'} ${recent.w}승 ${recent.l}패${recent.d ? ` ${recent.d}무` : ''}`);
     else lines.push('친구에게 방 코드를 보내 함께 대결해 보세요');
-    lines.push(`연 카드 ${PROGRESS.cardCount()} / ${CONFIG.CARD_UNLOCKS.length}장 · 혼자 하기 ${P.solo.w}승 ${P.solo.l}패`);
+    lines.push(`연 카드 ${PROGRESS.cardCount()} / ${CONFIG.CARD_UNLOCKS.length}장 · 혼자 하기 ${P.solo.w}승 ${P.solo.l}패 · 최고 🏆 ${P.best}`);
     const note = this.add.text(WIDTH / 2, 1005, lines.join('\n'), {
       fontFamily: CONFIG.FONT, fontSize: '23px', color: '#c9cfe8', align: 'center', lineSpacing: 10,
     }).setOrigin(0.5);
     if (note.width > 600) note.setScale(600 / note.width);
     page.add(note);
+    this.homeNote = note;
 
     // 나가기 (오른쪽 아래)
     page.add(createButton(this, WIDTH - 82, 1095, 132, 62, '나가기', () => this.exitApp(), 0x5a5f8a));
@@ -321,6 +352,9 @@ class TitleScene extends Phaser.Scene {
         fontFamily: CONFIG.FONT, fontSize: '21px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 4,
       }).setOrigin(0.5);
       c.add([g, badge, bt]);
+    } else if (lv) {
+      // 연 카드지만 아직 유닛이 없음 ("곧 열릴 카드")
+      c = soonCardView(this, x, y, u.key, w);
     } else {
       c = this.add.container(x, y);
       const LL = ART.placement('card_locked');
@@ -365,11 +399,17 @@ class TitleScene extends Phaser.Scene {
         fontFamily: CONFIG.FONT, fontSize: '26px', color: '#ffffff', align: 'center', lineSpacing: 10,
       }).setOrigin(0.5, 0));
     } else {
-      const LL = ART.placement('card_locked');
-      const img = ART.fitWidth(this.add.image(WIDTH / 2, top + 290, 'card_locked'), 250 * LL.width);
       const arena = CONFIG.ARENAS.slice().reverse().find((a) => u.at >= a.from);
-      box.c.add(img);
-      box.c.add(this.add.text(WIDTH / 2, top + 590, `아레나 ${arena.n}(${arena.name})에서 만날 새 카드예요\n🏆 ${u.at}에서 열려요`, {
+      if (lv) {
+        box.c.add(soonCardView(this, WIDTH / 2, top + 290, u.key, 250));
+      } else {
+        const LL = ART.placement('card_locked');
+        box.c.add(ART.fitWidth(this.add.image(WIDTH / 2, top + 290, 'card_locked'), 250 * LL.width));
+      }
+      const msg = lv
+        ? `🏆 ${u.at}을 넘어서 열었어요!\n싸울 준비 중인 새 카드예요.\n다음 업데이트부터 카드 고르기에 나와요.`
+        : `아레나 ${arena.n}(${arena.name})에서 만날 새 카드예요\n🏆 ${u.at}에서 열려요`;
+      box.c.add(this.add.text(WIDTH / 2, top + 560, msg, {
         fontFamily: CONFIG.FONT, fontSize: '26px', color: '#ffffff', align: 'center', lineSpacing: 10,
       }).setOrigin(0.5, 0));
     }
@@ -408,12 +448,14 @@ class TitleScene extends Phaser.Scene {
     const line = this.add.graphics();
     list.add(line);
     const rows = [];
+    this.roadRowY = {}; // 칸 → 목록 안 y (받을 칸으로 굴려 보여 줄 때)
     CONFIG.ROAD.forEach((r) => {
       if (nowY === null && r.at > now) {
         nowY = y;
         rows.push(this.roadNowMarker(y, now));
         y += 56;
       }
+      this.roadRowY[r.at] = y + rowH / 2 - 8;
       rows.push(this.roadRow(r, y + rowH / 2 - 8, now));
       y += rowH;
     });
@@ -434,9 +476,19 @@ class TitleScene extends Phaser.Scene {
     // 끌어서 움직이기 / 휠
     const zone = this.add.rectangle(WIDTH / 2, (viewTop + viewBottom) / 2, WIDTH, viewBottom - viewTop, 0x000000, 0).setInteractive();
     page.addAt(zone, 0);
+    // 받기 버튼 위에서 시작해도 끌 수 있게 장면 전체의 누름을 본다 (트로피 길 탭이 보이고 창이 없을 때)
     let drag = null;
-    zone.on('pointerdown', (p) => { drag = { y: p.y, from: list.y }; });
-    this.input.on('pointermove', (p) => { if (drag && p.isDown) this.setRoadY(drag.from + (p.y - drag.y)); });
+    this.roadMoved = 0;
+    this.input.on('pointerdown', (p) => {
+      if (this.tab !== 'road' || p.y < viewTop || p.y > viewBottom || this.popups.some((b) => b.open)) return;
+      drag = { y: p.y, from: list.y };
+      this.roadMoved = 0;
+    });
+    this.input.on('pointermove', (p) => {
+      if (!drag || !p.isDown) return;
+      this.roadMoved = Math.max(this.roadMoved, Math.abs(p.y - drag.y));
+      this.setRoadY(drag.from + (p.y - drag.y));
+    });
     this.input.on('pointerup', () => { drag = null; });
     this.input.on('wheel', (p, objs, dx, dy) => { if (this.tab === 'road') this.setRoadY(list.y - dy); });
   }
@@ -447,8 +499,11 @@ class TitleScene extends Phaser.Scene {
     this.roadList.y = Phaser.Math.Clamp(y, min, top);
   }
 
+  // 트로피 길을 열 때: 받을 칸이 있으면 맨 앞의 받을 칸이 보이게, 없으면 "지금 여기"가 보이게
   scrollRoadToNow() {
-    this.setRoadY(this.roadView.top - (this.roadNowY - 160));
+    const first = PROGRESS.claimable()[0];
+    const y = first ? this.roadRowY[first.at] - 80 : this.roadNowY - 160;
+    this.setRoadY(this.roadView.top - y);
   }
 
   roadNowMarker(y, now) {
@@ -466,7 +521,7 @@ class TitleScene extends Phaser.Scene {
 
   roadRow(r, y, now) {
     const { WIDTH } = CONFIG;
-    const reached = now >= r.at;
+    const reached = this.P.best >= r.at; // 최고 트로피로 넘은 칸 (트로피가 조금 내려가도 받을 수 있다)
     const got = this.P.road.includes(r.at);
     const c = this.add.container(0, y);
     const g = this.add.graphics();
@@ -502,12 +557,44 @@ class TitleScene extends Phaser.Scene {
     }).setOrigin(0, 0.5);
     c.add([icon, t]);
     if (sub) c.add(this.add.text(270, 20, sub, { fontFamily: CONFIG.FONT, fontSize: '21px', color: '#c9cfe8' }).setOrigin(0, 0.5));
-    const state = got ? '받음 ✓' : reached ? '받기 준비 중' : '🔒';
-    c.add(this.add.text(WIDTH - 60, 0, state, {
-      fontFamily: CONFIG.FONT, fontSize: '22px', fontStyle: 'bold', color: got ? '#7ee2a8' : reached ? '#ffd23f' : '#8a93b8',
-    }).setOrigin(1, 0.5));
+    const stateText = (txt, col) => this.add.text(WIDTH - 60, 0, txt, {
+      fontFamily: CONFIG.FONT, fontSize: '22px', fontStyle: 'bold', color: col,
+    }).setOrigin(1, 0.5);
+    if (got) c.add(stateText('받음 ✓', '#7ee2a8'));
+    else if (reached) {
+      // 받기 버튼 (끌어서 움직이던 손가락이나, 가려진 곳에서 눌린 것은 무시)
+      const btn = createButton(this, WIDTH - 118, 0, 130, 62, '받기', () => {
+        const py = this.input.activePointer.y;
+        if (this.roadMoved > 14 || py < this.roadView.top || py > this.roadView.bottom) return;
+        this.claimRoad(r, c, btn, stateText);
+      }, 0x2fbf71);
+      c.add(btn);
+      this.tweens.add({ targets: btn, scale: 1.07, duration: 480, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    } else c.add(stateText('🔒', '#8a93b8'));
     if (!reached) c.setAlpha(0.8);
     return c;
+  }
+
+  // 트로피 길 칸 받기: 골드가 들어오고 "받음 ✓", 동전이 위 띠로
+  claimRoad(r, row, btn, stateText) {
+    const got = PROGRESS.claimRoad(r.at);
+    if (!got) return;
+    const x = btn.x;
+    const y = this.roadList.y + row.y;
+    btn.destroy();
+    const done = stateText('받음 ✓', '#7ee2a8');
+    row.add(done);
+    done.setScale(1.5);
+    this.tweens.add({ targets: done, scale: 1, duration: 260, ease: 'Back.easeOut' });
+    HAPTIC.buzz('merge');
+    SOUND.play(this, 'merge');
+    this.refreshDot();
+    this.refreshHomeNote();
+    this.flyCoins(x, y, got.gold || 0);
+    if (got.type === 'title') {
+      this.refreshName();
+      this.time.delayedCall(500, () => this.toastBig(`👑 칭호 '${got.title}'을 받았어요!`));
+    }
   }
 
   // ================= 설정 =================
@@ -619,6 +706,321 @@ class TitleScene extends Phaser.Scene {
     this.track(box);
   }
 
+  // 홈의 알림 줄 다시 쓰기 (받은 골드 등은 위 띠에서 보이므로 여기서는 전적 줄만 그대로)
+  refreshHomeNote() {
+    if (!this.homeNote) return;
+    const P = this.P;
+    const lines = this.homeNote.text.split('\n');
+    lines[lines.length - 1] = `연 카드 ${PROGRESS.cardCount()} / ${CONFIG.CARD_UNLOCKS.length}장 · 혼자 하기 ${P.solo.w}승 ${P.solo.l}패 · 최고 🏆 ${P.best}`;
+    this.homeNote.setText(lines.join('\n'));
+  }
+
+  // ================= 로비에 들어올 때 (arrival) =================
+  // 차례: 바로 받은 골드 동전 → 승리 상자들 → 새 아레나 → 새 카드. 뒤로 가기를 누르면 남은 것을 건너뛴다
+  //   (상자는 저장에 남아 다음에 로비에 올 때 다시 나온다. 카드·아레나는 이미 열려 있다)
+  arrive(gain, news) {
+    const steps = [];
+    if (gain > 0) steps.push((done) => this.flyCoins(CONFIG.WIDTH / 2, 700, gain, done));
+    for (let i = 0; i < this.P.chests.length; i++) steps.push((done) => this.showChest(done));
+    news.filter((n) => n.startsWith('arena:')).forEach((n) => steps.push((done) => this.showNewArena(+n.slice(6), done)));
+    news.filter((n) => n.startsWith('card:')).forEach((n) => steps.push((done) => this.showNewCard(n.slice(5), done)));
+    this.arrivalStop = false;
+    const next = () => {
+      if (this.arrivalStop || !steps.length || !this.sys.isActive()) { this.goldChip.setDepth(101); return; }
+      steps.shift()(next);
+    };
+    next();
+  }
+
+  // 전면 화면 하나 (어두운 바탕 + 내용 컨테이너). 뒤로 가기로 닫으면 남은 arrival 을 멈춘다
+  overlay(alpha = 0.9) {
+    const { WIDTH, HEIGHT } = CONFIG;
+    const c = this.add.container(0, 0).setDepth(6400);
+    const dim = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, alpha).setOrigin(0).setInteractive();
+    c.add(dim);
+    c.dim = dim;
+    let closed = false;
+    const box = {
+      c,
+      close: () => { if (closed) return; closed = true; this.arrivalStop = true; this.goldChip.setDepth(101); c.destroy(); },
+      finish: () => { if (closed) return; closed = true; c.destroy(); },
+      get open() { return !closed; },
+    };
+    this.track(box);
+    this.goldChip.setDepth(6450); // 동전이 날아갈 골드 칩은 어두운 바탕 위로
+    return box;
+  }
+
+  // "눌러서 계속" (ms 뒤부터 바탕을 누르면 다음으로)
+  tapToContinue(box, ms, done, y = 1110) {
+    const hint = this.add.text(CONFIG.WIDTH / 2, y, '화면을 누르면 계속', {
+      fontFamily: CONFIG.FONT, fontSize: '26px', color: '#c9cfe8',
+    }).setOrigin(0.5).setAlpha(0);
+    box.c.add(hint);
+    this.time.delayedCall(ms, () => {
+      if (!box.open) return;
+      this.tweens.add({ targets: hint, alpha: 1, duration: 300 });
+      this.tweens.add({ targets: hint, alpha: 0.45, delay: 300, duration: 700, yoyo: true, repeat: -1 });
+      box.c.dim.once('pointerup', () => { box.finish(); done(); });
+    });
+  }
+
+  // 빛줄기 (돌아가는 부채꼴 여러 개) — 상자·새 카드 뒤
+  rays(box, x, y, color = 0xffe066, r = 420) {
+    const g = this.add.graphics({ x, y });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      g.fillStyle(color, 0.16);
+      g.slice(0, 0, r, a, a + 0.16, false);
+      g.fillPath();
+    }
+    box.c.add(g);
+    this.tweens.add({ targets: g, angle: 360, duration: 14000, repeat: -1 });
+    g.setScale(0);
+    this.tweens.add({ targets: g, scale: 1, duration: 420, ease: 'Back.easeOut' });
+    return g;
+  }
+
+  // 반짝이 터짐 (방향은 황금각으로 고르게: 연출에 Math.random 을 쓰지 않는다)
+  burst(box, x, y, n = 18, color = 0xffe066, dist = 220) {
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996;
+      const d = dist * (0.6 + ((i * 7) % 5) / 10);
+      const p = this.add.image(x, y, 'fx_spark').setTint(color).setScale(1.2);
+      box.c.add(p);
+      this.tweens.add({
+        targets: p, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, alpha: 0, scale: 0.3,
+        duration: 650 + (i % 4) * 90, ease: 'Cubic.easeOut', onComplete: () => p.destroy(),
+      });
+    }
+  }
+
+  // 동전이 (x, y) 에서 위 띠 골드 칩으로 날아가고, 닿을 때마다 골드 숫자가 올라간다
+  flyCoins(x, y, amount, done) {
+    const target = this.shownGold + amount;
+    if (amount <= 0) { if (done) done(); return; }
+    const n = Phaser.Math.Clamp(Math.round(amount / 12), 4, 14);
+    const chip = this.goldChip;
+    let landed = 0;
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.39996;
+      const r = 26 + (i % 3) * 16;
+      const coin = this.add.container(x, y).setDepth(6500);
+      coin.add(this.add.circle(0, 0, 15, 0xffc93c).setStrokeStyle(4, 0x8a5a12));
+      coin.add(this.add.circle(-4, -4, 5, 0xfff3b0));
+      coin.setScale(0.2);
+      this.tweens.add({ targets: coin, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, scale: 1, duration: 220, ease: 'Back.easeOut' });
+      this.tweens.add({
+        targets: coin, x: chip.x - 48, y: chip.y, scale: 0.7, delay: 260 + i * 55, duration: 480, ease: 'Cubic.easeIn',
+        onComplete: () => {
+          coin.destroy();
+          landed++;
+          this.shownGold = landed >= n ? target : Math.min(target, this.shownGold + Math.ceil(amount / n));
+          this.refreshChips();
+          this.tweens.killTweensOf(chip);
+          chip.setScale(1.14);
+          this.tweens.add({ targets: chip, scale: 1, duration: 160, ease: 'Quad.easeOut' });
+          if (landed % 2 === 1) SOUND.play(this, 'card_pick');
+          if (landed >= n && done) this.time.delayedCall(220, done);
+        },
+      });
+    }
+  }
+
+  // 승리 상자: 나타남 → 누르면 흔들림 → 뚜껑 열림 → 빛 → 골드 숫자 → 동전이 골드 칩으로
+  showChest(done) {
+    const { WIDTH } = CONFIG;
+    const box = this.overlay();
+    const left = this.P.chests.length;
+    const title = this.add.text(WIDTH / 2, 300, left > 1 ? `승리 상자! (${left}개)` : '승리 상자!', {
+      fontFamily: CONFIG.FONT, fontSize: '64px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 10,
+    }).setOrigin(0.5);
+    box.c.add(title);
+    const cy = 640;
+    const glow = this.add.image(WIDTH / 2, cy, 'fx_glow').setTint(0xffd23f).setScale(0).setAlpha(0.7);
+    box.c.add(glow);
+    const P = ART.placement('chest_closed');
+    const chest = ART.fitWidth(this.add.image(WIDTH / 2, cy + (P.y || 0), 'chest_closed'), P.width);
+    const s0 = chest.scale;
+    box.c.add(chest);
+    chest.setScale(0);
+    this.tweens.add({ targets: chest, scale: s0, duration: 420, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: chest, y: chest.y - 12, delay: 420, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    const hint = this.add.text(WIDTH / 2, 880, '👆 눌러서 열기', {
+      fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 7,
+    }).setOrigin(0.5);
+    box.c.add(hint);
+    this.tweens.add({ targets: hint, scale: 1.08, duration: 500, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    let opened = false;
+    const open = () => {
+      if (opened || !box.open) return;
+      opened = true;
+      const got = PROGRESS.openChest(); // 골드를 넣고 상자를 지우는 것을 한 번에 저장
+      hint.destroy();
+      this.tweens.killTweensOf(chest);
+      chest.y = cy + (P.y || 0);
+      // 흔들림
+      this.tweens.add({
+        targets: chest, angle: { from: -9, to: 9 }, duration: 70, yoyo: true, repeat: 3,
+        onComplete: () => {
+          chest.angle = 0;
+          const PO = ART.placement('chest_open');
+          chest.setTexture('chest_open');
+          ART.fitWidth(chest, PO.width);
+          const s1 = chest.scale;
+          chest.y = cy + (PO.y || 0);
+          chest.setScale(s1 * 1.25);
+          this.tweens.add({ targets: chest, scale: s1, duration: 320, ease: 'Back.easeOut' });
+          this.rays(box, WIDTH / 2, cy - 30);
+          box.c.bringToTop(chest);
+          this.tweens.add({ targets: glow, scale: 7, alpha: 0.35, duration: 380, ease: 'Cubic.easeOut' });
+          this.burst(box, WIDTH / 2, cy - 40);
+          SOUND.play(this, 'merge_max');
+          HAPTIC.buzz('win');
+          if (!got) { this.tapToContinue(box, 600, done); return; }
+          const g1 = this.add.text(WIDTH / 2, cy - 190, `🪙 ${got.gold}`, {
+            fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 10,
+          }).setOrigin(0.5).setScale(0);
+          box.c.add(g1);
+          this.tweens.add({ targets: g1, scale: 1, duration: 360, ease: 'Back.easeOut' });
+          let total = got.gold;
+          if (got.bonus) {
+            const g2 = this.add.text(WIDTH / 2, cy + 190, `오늘 첫 승 보너스 🪙 +${got.bonus}`, {
+              fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#7ee2a8', stroke: '#1d1f33', strokeThickness: 7,
+            }).setOrigin(0.5).setScale(0);
+            box.c.add(g2);
+            this.tweens.add({ targets: g2, scale: 1, delay: 420, duration: 360, ease: 'Back.easeOut', onStart: () => SOUND.play(this, 'merge') });
+            total += got.bonus;
+          }
+          this.time.delayedCall(got.bonus ? 1000 : 650, () => {
+            if (!box.open) return;
+            this.flyCoins(WIDTH / 2, cy - 190, total, () => this.tapToContinue(box, 100, done, 1000));
+          });
+        },
+      });
+    };
+    box.c.dim.on('pointerup', open);
+  }
+
+  // 새 아레나!: 배경이 동그랗게 열리고 이름이 찍힌다
+  showNewArena(n, done) {
+    const { WIDTH, HEIGHT } = CONFIG;
+    const a = CONFIG.ARENAS[n - 1];
+    if (!a) { done(); return; }
+    const box = this.overlay(0.96);
+    const bg = this.add.image(WIDTH / 2, HEIGHT / 2 - 60, ART.arenaBg(this, n));
+    bg.setScale(Math.max(WIDTH / bg.width, 900 / bg.height));
+    box.c.add(bg);
+    const shape = this.make.graphics({ add: false });
+    shape.fillStyle(0xffffff);
+    shape.fillCircle(0, 0, 100);
+    shape.setPosition(WIDTH / 2, HEIGHT / 2 - 60);
+    shape.setScale(0.01);
+    bg.setMask(shape.createGeometryMask());
+    this.tweens.add({ targets: shape, scale: 9, duration: 900, ease: 'Cubic.easeInOut' });
+    const shade = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.35).setOrigin(0);
+    box.c.add(shade);
+    SOUND.play(this, 'deck_reveal');
+    const big = this.add.text(WIDTH / 2, 330, '새 아레나!', {
+      fontFamily: CONFIG.FONT, fontSize: '100px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 14,
+    }).setOrigin(0.5).setScale(3).setAlpha(0);
+    box.c.add(big);
+    this.tweens.add({
+      targets: big, scale: 1, alpha: 1, delay: 700, duration: 320, ease: 'Back.easeOut',
+      onStart: () => { SOUND.play(this, 'win'); HAPTIC.buzz('win'); },
+      onComplete: () => this.cameras.main.shake(180, 0.006),
+    });
+    const rib = this.add.container(WIDTH / 2, 470).setAlpha(0);
+    const rg = this.add.graphics();
+    rg.fillStyle(0x3b82f6, 1);
+    rg.fillRoundedRect(-260, -38, 520, 76, 38);
+    rg.lineStyle(5, 0x1d1f33, 1);
+    rg.strokeRoundedRect(-260, -38, 520, 76, 38);
+    rib.add([rg, this.add.text(0, -2, `아레나 ${a.n} · ${a.name}`, {
+      fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 7,
+    }).setOrigin(0.5)]);
+    box.c.add(rib);
+    this.tweens.add({ targets: rib, alpha: 1, y: { from: 520, to: 470 }, delay: 1050, duration: 300, ease: 'Back.easeOut' });
+    // 이 아레나에서 바뀌는 것
+    const lvKey = CONFIG.ARENA_AI[n];
+    const prevKey = CONFIG.ARENA_AI[n - 1];
+    const lines = [];
+    if (lvKey && lvKey !== prevKey) lines.push(`컴퓨터가 더 똑똑해져요 (${CONFIG.AI.LEVELS[lvKey].label})`);
+    const cards = CONFIG.CARD_UNLOCKS.filter((u) => u.at >= a.from && (!CONFIG.ARENAS[n] || u.at < CONFIG.ARENAS[n].from));
+    if (cards.length) lines.push(`이 아레나에서 열리는 카드: ${cards.map((u) => PROGRESS.cardName(u.key)).join(' · ')}`);
+    lines.push(`트로피가 ${a.from} 아래로는 내려가지 않아요`);
+    const info = this.add.text(WIDTH / 2, 930, lines.join('\n'), {
+      fontFamily: CONFIG.FONT, fontSize: '27px', fontStyle: 'bold', color: '#ffffff', align: 'center', lineSpacing: 10,
+      stroke: '#1d1f33', strokeThickness: 6,
+    }).setOrigin(0.5).setAlpha(0);
+    if (info.width > 660) info.setScale(660 / info.width);
+    box.c.add(info);
+    this.tweens.add({ targets: info, alpha: 1, delay: 1350, duration: 300 });
+    this.tapToContinue(box, 1600, () => { shape.destroy(); done(); });
+  }
+
+  // 새 카드!: 카드 뒷면이 뒤집히며 앞면이 나오고 빛이 난다
+  showNewCard(key, done) {
+    const { WIDTH } = CONFIG;
+    const box = this.overlay();
+    const cy = 640;
+    const w = 280;
+    const big = this.add.text(WIDTH / 2, 250, '새 카드!', {
+      fontFamily: CONFIG.FONT, fontSize: '92px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 13,
+    }).setOrigin(0.5).setScale(0);
+    box.c.add(big);
+    this.tweens.add({ targets: big, scale: 1, duration: 320, ease: 'Back.easeOut' });
+    // 뒷면
+    const back = this.add.container(WIDTH / 2, cy);
+    const h = w * 1.37;
+    const bg = this.add.graphics();
+    bg.fillStyle(0x1d1f33, 1);
+    bg.fillRoundedRect(-w / 2 - 6, -h / 2 - 6, w + 12, h + 12, 26);
+    bg.fillStyle(0x3b4fb8, 1);
+    bg.fillRoundedRect(-w / 2, -h / 2, w, h, 22);
+    bg.lineStyle(6, 0xffd23f, 1);
+    bg.strokeRoundedRect(-w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 16);
+    back.add([bg, this.add.text(0, 0, '?', {
+      fontFamily: CONFIG.FONT, fontSize: '160px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 12,
+    }).setOrigin(0.5)]);
+    box.c.add(back);
+    back.setScale(0);
+    this.tweens.add({ targets: back, scale: 1, duration: 360, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: back, angle: { from: -3, to: 3 }, delay: 360, duration: 90, yoyo: true, repeat: 3 });
+    const soon = !UNITS[key];
+    // 뒤집기: 가로로 접혔다가 앞면으로 펴짐
+    this.time.delayedCall(900, () => {
+      if (!box.open) return;
+      this.tweens.add({
+        targets: back, scaleX: 0, duration: 160, ease: 'Quad.easeIn',
+        onComplete: () => {
+          back.destroy();
+          this.rays(box, WIDTH / 2, cy, soon ? 0x9fb4ff : 0xffe066);
+          const glow = this.add.image(WIDTH / 2, cy, 'fx_glow').setTint(0xffffff).setScale(1).setAlpha(0.9);
+          box.c.add(glow);
+          this.tweens.add({ targets: glow, scale: 9, alpha: 0, duration: 520, ease: 'Cubic.easeOut', onComplete: () => glow.destroy() });
+          const front = soon ? soonCardView(this, WIDTH / 2, cy, key, w) : createCardView(this, WIDTH / 2, cy, key, w, true);
+          box.c.add(front);
+          front.scaleX = 0;
+          this.tweens.add({ targets: front, scaleX: 1, duration: 200, ease: 'Back.easeOut' });
+          this.burst(box, WIDTH / 2, cy, 22, soon ? 0x9fb4ff : 0xffe066, 280);
+          SOUND.play(this, 'merge_max');
+          HAPTIC.buzz('merge');
+          const name = this.add.text(WIDTH / 2, cy + h / 2 + 70, PROGRESS.cardName(key), {
+            fontFamily: CONFIG.FONT, fontSize: '50px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 9,
+          }).setOrigin(0.5).setAlpha(0);
+          const sub = this.add.text(WIDTH / 2, cy + h / 2 + 135, soon ? '곧 열릴 카드예요! 다음 업데이트부터 카드 고르기에 나와요' : '이제 카드 고르기에 나와요!', {
+            fontFamily: CONFIG.FONT, fontSize: '27px', fontStyle: 'bold', color: soon ? '#9fb4ff' : '#7ee2a8', stroke: '#1d1f33', strokeThickness: 5,
+          }).setOrigin(0.5).setAlpha(0);
+          if (sub.width > 660) sub.setScale(660 / sub.width);
+          box.c.add([name, sub]);
+          this.tweens.add({ targets: [name, sub], alpha: 1, delay: 200, duration: 260 });
+          this.tapToContinue(box, 700, done, 1150);
+        },
+      });
+    });
+  }
+
   // ================= 공통 =================
   // 창을 기억해 두고 뒤로 가기로 닫는다
   track(box) {
@@ -680,11 +1082,10 @@ class TitleScene extends Phaser.Scene {
     });
   }
 
-  // "전투": 지금 아레나 기준 (아레나 1 = 컴퓨터 쉬움). 트로피 증감은 3단계에서
+  // "전투": 지금 아레나 기준 난이도 (CONFIG.ARENA_AI), 트로피·골드가 바뀌는 판
   startBattle() {
     this.scene.stop('HowTo');
-    const byArena = { 1: 'easy', 2: 'normal', 3: 'normal' };
-    goScene(this, 'Draft', { levelKey: byArena[PROGRESS.arena().n] || 'easy', practice: false });
+    goScene(this, 'Draft', { levelKey: CONFIG.ARENA_AI[PROGRESS.arena().n] || 'easy', practice: false, ranked: true });
   }
 
   startPractice(k) {

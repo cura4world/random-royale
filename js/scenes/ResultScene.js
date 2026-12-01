@@ -1,4 +1,7 @@
 // 승리 / 패배 / 무승부 화면. 전투 화면 위에 겹쳐서 띄운다.
+// 혼자 하기 "전투"(ranked)는 트로피 숫자가 굴러 오르고(내려가고) 골드·승리 상자를 알려 준다.
+//   (저장은 전투 화면이 끝날 때 PROGRESS.addMatch 로 이미 했다. 여기서는 보여 주기만)
+//   승리 상자와 새 아레나·새 카드 화면, 동전 연출은 로비로 돌아갔을 때 로비가 보여 준다.
 class ResultScene extends Phaser.Scene {
   constructor() {
     super('Result');
@@ -27,30 +30,35 @@ class ResultScene extends Phaser.Scene {
 
     this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x000000, 0.6).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
 
+    // 혼자 하기는 보상 줄(트로피·골드 또는 "연습")이 들어가서 글자를 조금 위로 올린다
+    const solo = !data.duel && data.result !== 'void';
     const panel = this.add.container(WIDTH / 2, HEIGHT / 2 - 40);
     const g = this.add.graphics();
     g.fillStyle(0x1d1f33, 1);
     g.fillRoundedRect(-300, -300, 600, 720, 36);
     g.fillStyle(look.panel, 1);
     g.fillRoundedRect(-290, -290, 580, 700, 30);
-    const title = this.add.text(0, -190, look.title, {
+    const title = this.add.text(0, solo ? -205 : -190, look.title, {
       fontFamily: CONFIG.FONT, fontSize: '110px', fontStyle: 'bold', color: look.color, stroke: '#1d1f33', strokeThickness: 14,
     }).setOrigin(0.5);
-    const reasonText = this.add.text(0, -70, reason, {
+    const reasonText = this.add.text(0, solo ? -108 : -70, reason, {
       fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
     const s = data.stats.player;
     let statLine = data.result === 'void' ? '' : `소환한 유닛 ${s.spawned}   ·   합체 ${s.merges}회`;
     if (data.duel && data.result !== 'void' && NET.oppId) statLine = `${PROFILE.josa(DUEL.oppLabel(), '과', '와')}의 전적 ${PROFILE.recordText(NET.oppId)}`;
-    const statText = this.add.text(0, 0, statLine, {
+    const statText = this.add.text(0, solo ? -62 : 0, statLine, {
       fontFamily: CONFIG.FONT, fontSize: '26px', color: '#c9cfe8',
     }).setOrigin(0.5);
     panel.add([g, title, reasonText, statText]);
+    if (solo) this.rewardRows(panel, data);
 
+    // 이긴 "전투"는 로비로 가는 버튼이 상자 받기 (상자는 로비에서 연다. 다시 하기를 눌러도 상자는 저장돼 있다가 로비에서 열림)
+    const homeLabel = data.reward && data.reward.chest ? '🎁 상자 받기' : '처음 화면';
     const buttons = data.duel ? this.duelButtons(panel, data) : [
-      createButton(this, 0, 120, 440, 100, '같은 카드로 다시', () => this.restart(true)),
-      createButton(this, 0, 240, 440, 100, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0),
-      createButton(this, 0, 350, 300, 76, '처음 화면', () => this.goTitle(), 0x5a5f8a),
+      createButton(this, 0, 150, 440, 96, '같은 카드로 다시', () => this.restart(true)),
+      createButton(this, 0, 260, 440, 92, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0),
+      createButton(this, 0, 358, 300, 72, homeLabel, () => this.goTitle(), data.reward && data.reward.chest ? 0xe8773a : 0x5a5f8a),
     ];
     panel.add(buttons);
     // 결과 화면이 뜬 뒤 0.8초는 버튼이 눌리지 않게 (전투 중 누르던 손가락에 잘못 눌림 막기)
@@ -62,6 +70,65 @@ class ResultScene extends Phaser.Scene {
 
     if (data.result === 'win') { this.confetti(); HAPTIC.buzz('win'); }
     SOUND.play(this, data.result === 'void' ? 'draw' : data.result); // win / lose / draw 짧은 음악
+  }
+
+  // 혼자 하기 보상 줄: 🏆 트로피(굴러 바뀜) +30 / 🪙 골드 또는 🎁 승리 상자. 연습이면 "트로피 변화 없음"
+  rewardRows(panel, data) {
+    const r = data.reward;
+    if (!r) {
+      panel.add(this.add.text(0, 12, data.practice ? '연습 · 트로피 변화 없음' : '', {
+        fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#c9cfe8', stroke: '#1d1f33', strokeThickness: 5,
+      }).setOrigin(0.5));
+      return;
+    }
+    // 트로피 칩
+    const box = this.add.graphics();
+    box.fillStyle(0x0b0e1a, 0.6);
+    box.fillRoundedRect(-230, -18, 460, 64, 32);
+    box.lineStyle(3, 0xffd23f, 0.8);
+    box.strokeRoundedRect(-230, -18, 460, 64, 32);
+    const tro = this.add.text(-40, 14, `🏆 ${r.before}`, {
+      fontFamily: CONFIG.FONT, fontSize: '40px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 7,
+    }).setOrigin(0.5);
+    const sign = r.delta > 0 ? '+' : r.delta < 0 ? '−' : '±';
+    const dCol = r.delta > 0 ? '#7ee2a8' : r.delta < 0 ? '#ff9b9b' : '#c9cfe8';
+    const dTxt = this.add.text(150, 14, `${sign}${Math.abs(r.delta)}`, {
+      fontFamily: CONFIG.FONT, fontSize: '38px', fontStyle: 'bold', color: dCol, stroke: '#1d1f33', strokeThickness: 7,
+    }).setOrigin(0.5).setAlpha(0);
+    // 골드 / 승리 상자 줄
+    let goldLine;
+    if (r.chest) goldLine = `🎁 승리 상자 · 🪙 ${r.gold}${r.bonus ? ` + 오늘 첫 승 ${r.bonus}` : ''}`;
+    else goldLine = `🪙 +${r.gold}`;
+    const goldText = this.add.text(0, 76, goldLine, {
+      fontFamily: CONFIG.FONT, fontSize: '27px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 5,
+    }).setOrigin(0.5).setAlpha(0);
+    if (goldText.width > 540) goldText.setScale(540 / goldText.width);
+    panel.add([box, tro, dTxt, goldText]);
+    if (r.delta === 0 && r.result === 'lose') {
+      dTxt.setText('지킴!'); // 아레나 문(하한)에서 더 안 떨어짐
+    }
+
+    // 숫자 굴리기 (0.5초 뒤 0.9초 동안)
+    const counter = { v: r.before };
+    this.tweens.add({ targets: dTxt, alpha: 1, scale: { from: 1.6, to: 1 }, delay: 450, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({
+      targets: counter, v: r.after, delay: 600, duration: r.delta ? 900 : 1, ease: 'Cubic.easeOut',
+      onUpdate: () => tro.setText(`🏆 ${Math.round(counter.v)}`),
+      onComplete: () => {
+        tro.setText(`🏆 ${r.after}`);
+        if (r.delta > 0) this.tweens.add({ targets: tro, scale: { from: 1.25, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+      },
+    });
+    this.tweens.add({ targets: goldText, alpha: 1, y: { from: 96, to: 76 }, delay: 1150, duration: 260, ease: 'Quad.easeOut' });
+    // 새 아레나·새 카드: 창 위쪽 테두리에 걸친 띠 (자세한 화면은 로비에서)
+    if (r.arenaUp || r.newCards.length) {
+      const news = this.add.text(0, -300, r.arenaUp ? `✨ 아레나 ${r.arenaUp} 도착!` : '✨ 새 카드 열림!', {
+        fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#1d1f33', backgroundColor: '#ffd23f',
+        padding: { x: 22, y: 8 },
+      }).setOrigin(0.5).setAlpha(0);
+      panel.add(news);
+      this.tweens.add({ targets: news, alpha: 1, scale: { from: 1.5, to: 1 }, delay: 1400, duration: 300, ease: 'Back.easeOut' });
+    }
   }
 
   // 안드로이드 뒤로 가기: 처음 화면으로 (친구 대결이면 나가기)
@@ -156,7 +223,8 @@ class ResultScene extends Phaser.Scene {
 
   restart(sameDeck) {
     const d = this.data_;
-    const solo = { levelKey: d.levelKey, practice: !!d.practice }; // 전투/연습 그대로 이어서
+    const solo = { levelKey: d.levelKey, practice: !!d.practice, ranked: !!d.ranked }; // 전투/연습 그대로 이어서
+    if (solo.ranked) solo.levelKey = CONFIG.ARENA_AI[PROGRESS.arena().n] || d.levelKey; // 새 아레나에 들어갔으면 컴퓨터도 따라감
     if (sameDeck) goScene(this, 'Battle', { deck: d.deck, enemyDeck: d.enemyDeck, ...solo }, ['Battle']);
     else goScene(this, 'Draft', solo, ['Battle']);
   }

@@ -119,6 +119,33 @@ function createCardView(scene, x, y, key, w, showStats = false) {
   return c;
 }
 
+// 곧 열릴 카드 (트로피로 열었지만 아직 유닛이 없는 새 카드): 어둡게 한 카드 틀 + 큰 ? + 이름 + "곧 열려요" 띠
+function soonCardView(scene, x, y, key, w) {
+  const c = scene.add.container(x, y);
+  const frame = ART.fitWidth(scene.add.image(0, 0, 'card_frame'), w).setTint(0x8f98c4);
+  const h = frame.displayHeight;
+  const k = w / 200;
+  const L = ART.placement('card_frame');
+  const q = scene.add.text(0, L.iconY * k, '?', {
+    fontFamily: CONFIG.FONT, fontSize: Math.round(120 * k) + 'px', fontStyle: 'bold', color: '#dfe6ff',
+    stroke: '#1d1f33', strokeThickness: Math.max(4, 10 * k),
+  }).setOrigin(0.5);
+  const name = scene.add.text(0, L.nameY * k, PROGRESS.cardName(key), {
+    fontFamily: CONFIG.FONT, fontSize: Math.round(34 * k) + 'px', fontStyle: 'bold', color: '#ffffff',
+    stroke: '#1d1f33', strokeThickness: Math.max(3, 6 * k),
+  }).setOrigin(0.5);
+  if (name.width > w * 0.84) name.setScale((w * 0.84) / name.width);
+  const tag = scene.add.text(0, (L.iconY + 62) * k, '곧 열려요', {
+    fontFamily: CONFIG.FONT, fontSize: Math.round(24 * k) + 'px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#2f9f5f',
+    padding: { x: Math.round(10 * k), y: Math.round(4 * k) },
+  }).setOrigin(0.5);
+  c.add([frame, q, name, tag]);
+  c.frame = frame;
+  c.cardW = w;
+  c.cardH = h;
+  return c;
+}
+
 // 둥근 버튼. setEnabled(false) 로 흐리게 만들 수 있다.
 function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   const c = scene.add.container(x, y);

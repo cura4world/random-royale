@@ -38,10 +38,10 @@ class EnemyAI {
     return offer.reduce((a, b) => (score(b) > score(a) ? b : a));
   }
 
-  // 라운드 방식 그대로 컴퓨터 덱을 만든다 (DraftScene.offer 와 같은 규칙)
-  static buildDeck(levelKey) {
+  // 라운드 방식 그대로 컴퓨터 덱을 만든다 (DraftScene.offer 와 같은 규칙). pool = 나올 수 있는 카드 (없으면 전부)
+  static buildDeck(levelKey, pool = null) {
     const deck = [];
-    for (let r = 0; r < CONFIG.DRAFT_ROUNDS; r++) deck.push(EnemyAI.draftPick(DraftScene.offer(deck), deck, levelKey));
+    for (let r = 0; r < CONFIG.DRAFT_ROUNDS; r++) deck.push(EnemyAI.draftPick(DraftScene.offer(deck, pool), deck, levelKey));
     return deck;
   }
 

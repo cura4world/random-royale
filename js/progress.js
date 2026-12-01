@@ -1,4 +1,4 @@
-// 혼자 하기 진행 저장 (트로피, 골드, 연 카드와 레벨, 받은 트로피 길 보상, 전적).
+// 혼자 하기 진행 저장 (트로피, 골드, 연 카드와 레벨, 받은 트로피 길 보상, 전적, 아직 안 연 승리 상자).
 // 이 폰의 이 브라우저(또는 설치한 앱)에만 저장된다. 서버는 없다.
 //
 //   localStorage 'rr.progress'      지금 진행 (한 덩어리 JSON, v = 저장 버전)
@@ -8,17 +8,22 @@
 //
 // 진행 백업 코드: 진행을 짧은 글자로 만든 것(점검 숫자 포함). 설정 창에서 복사하고, 다른 날 넣어서 되살린다.
 //   예: RR1-0-0-12C-111000-0-0-0-0-0-3K9QZ1   (형식은 아래 encode 참고)
+//   아직 안 연 승리 상자는 코드에 들어가지 않는다 (코드를 넣으면 상자 없이 되살아난다)
 const PROGRESS = (() => {
   const KEY = 'rr.progress';
   const BAK = 'rr.progress.bak';
-  const V = 1; // 저장 버전. 모양이 바뀌면 올리고 MIGRATE 에 옮기는 방법을 적는다
+  const V = 2; // 저장 버전. 모양이 바뀌면 올리고 MIGRATE 에 옮기는 방법을 적는다
   const VETERAN_GOLD = 300; // 이미 해 온 사람에게 한 번 주는 골드
 
   // 버전 옮기기: MIGRATE[n](s) 가 v n 을 v n+1 로 바꾼다. 예) 2: (s) => ({ ...s, v: 2, 새칸: 0 })
-  const MIGRATE = {};
+  //   v1 → v2 (3단계): 승리 상자(chests)와 로비가 보여 줄 소식(news) 칸이 생겼다
+  const MIGRATE = {
+    1: (s) => ({ ...s, v: 2, chests: [], news: [] }),
+  };
 
   let state = null;
   let notes = []; // 이번에 불러오며 생긴 일 (로비가 한 번 보여 준다): 'restored', 'veteran', 'fresh'
+  let gain = 0;   // 판이 끝나며 바로 들어온 골드(무승부·패배) 중 로비가 아직 동전 연출로 안 보여 준 것 (저장 안 함)
 
   function today() {
     const d = new Date();
@@ -29,7 +34,7 @@ const PROGRESS = (() => {
   function fresh() {
     const cards = {};
     CONFIG.START_CARDS.forEach((k) => { cards[k] = 1; });
-    return { v: V, trophies: 0, best: 0, gold: 0, cards, road: [], solo: { w: 0, l: 0, d: 0 }, daily: '', created: Date.now() };
+    return { v: V, trophies: 0, best: 0, gold: 0, cards, road: [], solo: { w: 0, l: 0, d: 0 }, daily: '', chests: [], news: [], created: Date.now() };
   }
 
   const int = (v, lo, hi, def = lo) => {
@@ -54,8 +59,30 @@ const PROGRESS = (() => {
     const so = s.solo || {};
     o.solo = { w: int(so.w, 0, 1e7), l: int(so.l, 0, 1e7), d: int(so.d, 0, 1e7) };
     o.daily = typeof s.daily === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s.daily) ? s.daily : '';
+    // 아직 안 연 승리 상자 (골드는 열 때 들어온다)
+    o.chests = Array.isArray(s.chests)
+      ? s.chests.filter((c) => c && typeof c === 'object').slice(0, 30).map((c) => ({ gold: int(c.gold, 0, 100000), bonus: int(c.bonus, 0, 100000) }))
+      : [];
+    // 로비가 보여 줄 소식: 'arena:2' (새 아레나), 'card:mage' (새 카드)
+    o.news = Array.isArray(s.news)
+      ? s.news.filter((n) => typeof n === 'string' && (/^arena:\d$/.test(n) || (n.startsWith('card:') && known.has(n.slice(5))))).slice(0, 30)
+      : [];
     if (s.veteran) o.veteran = true;
+    syncUnlocks(o); // 최고 트로피로 넘은 칸의 카드는 열려 있어야 한다 (백업 코드로 되살렸을 때 등)
     return o;
+  }
+
+  // 최고 트로피로 넘은 칸의 카드를 연다 (레벨 1). card · arena 길 칸도 함께 "받음"으로. 새로 연 카드 키 목록을 돌려준다
+  function syncUnlocks(s) {
+    const added = [];
+    CONFIG.CARD_UNLOCKS.forEach((u) => {
+      if (!s.cards[u.key] && s.best >= u.at) { s.cards[u.key] = 1; added.push(u.key); }
+    });
+    CONFIG.ROAD.forEach((r) => {
+      if ((r.type === 'card' || r.type === 'arena') && s.best >= r.at && !s.road.includes(r.at)) s.road.push(r.at);
+    });
+    s.road.sort((a, b) => a - b);
+    return added;
   }
 
   // 글자 → 진행. 깨졌으면 null
@@ -127,6 +154,10 @@ const PROGRESS = (() => {
   function unlocked(key) { return !!get().cards[key]; }
   function level(key) { return get().cards[key] || 0; }
   function cardCount() { return Object.keys(get().cards).length; }
+  // 열었지만 아직 유닛이 없는 카드 ("곧 열릴 카드": 5단계에서 UNITS 에 들어오면 그날부터 드래프트에 나온다)
+  function soon(key) { return unlocked(key) && !UNITS[key]; }
+  // 혼자 하기 드래프트 풀: 연 카드 중 UNITS 에 있는 것 (UNITS 순서 그대로)
+  function pool() { return Object.keys(UNITS).filter((k) => get().cards[k]); }
 
   // 지금 아레나 (트로피 기준)
   function arena(trophies = get().trophies) {
@@ -138,6 +169,88 @@ const PROGRESS = (() => {
   // 다음에 받을 트로피 길 칸 (없으면 null)
   function nextRoad(trophies = get().trophies) {
     return CONFIG.ROAD.find((r) => r.at > trophies) || null;
+  }
+
+  // ---------------- 한 판 결과 (혼자 하기 "전투"만. 연습·친구 대결은 부르지 않는다) ----------------
+  // 트로피·골드·전적·하루 첫 승·카드 열림·새 아레나를 한 번에 바꾸고 저장한다.
+  // 승리 골드(+첫 승 골드)는 바로 넣지 않고 승리 상자로 쌓는다 → 상자를 열 때 openChest 가 한 번에 넣는다.
+  // 돌려주는 것: 결과 화면 연출에 쓸 값 { result, before, after, delta, gold, bonus, chest, arenaUp, newCards }
+  function addMatch(result) {
+    const s = get();
+    const R = CONFIG.REWARDS;
+    const rw = R[result];
+    if (!rw) return null;
+    const before = s.trophies;
+    const a0 = arena(before);
+    let delta = rw.trophies;
+    if (result === 'lose' && a0.n === 1) delta = R.LOSE_ARENA1;
+    s.trophies = Math.min(99999, Math.max(a0.from, before + delta)); // 지금 아레나 문 아래로는 안 떨어짐
+    s.best = Math.max(s.best, s.trophies);
+    s.solo[{ win: 'w', lose: 'l', draw: 'd' }[result]] += 1;
+    let bonus = 0;
+    if (result === 'win' && s.daily !== today()) { bonus = R.FIRST_WIN_GOLD; s.daily = today(); }
+    if (result === 'win') s.chests.push({ gold: rw.gold, bonus });
+    else { s.gold = Math.min(9999999, s.gold + rw.gold); gain += rw.gold; }
+    const a1 = arena(s.trophies);
+    const arenaUp = a1.n > a0.n ? a1.n : 0;
+    for (let n = a0.n + 1; n <= a1.n; n++) s.news.push(`arena:${n}`);
+    const newCards = syncUnlocks(s);
+    newCards.forEach((k) => s.news.push(`card:${k}`));
+    s.news = s.news.slice(-30);
+    s.chests = s.chests.slice(-30);
+    save();
+    return { result, before, after: s.trophies, delta: s.trophies - before, gold: rw.gold, bonus, chest: result === 'win', arenaUp, newCards };
+  }
+
+  // 승리 상자 하나를 연다: 골드를 넣고 상자를 지우는 것을 한 번의 저장으로 (두 번 들어오거나 사라지지 않게)
+  function openChest() {
+    const s = get();
+    const c = s.chests.shift();
+    if (!c) return null;
+    s.gold = Math.min(9999999, s.gold + c.gold + c.bonus);
+    save();
+    return c;
+  }
+
+  // 트로피 길: 받을 수 있는 칸 (최고 트로피로 넘었는데 아직 안 받은 골드·칭호 칸)
+  function claimable() {
+    const s = get();
+    return CONFIG.ROAD.filter((r) => (r.type === 'gold' || r.type === 'title') && s.best >= r.at && !s.road.includes(r.at));
+  }
+
+  // 트로피 길 칸 받기. 받으면 그 칸을, 못 받으면 null
+  function claimRoad(at) {
+    const r = claimable().find((x) => x.at === at);
+    if (!r) return null;
+    const s = get();
+    s.gold = Math.min(9999999, s.gold + (r.gold || 0));
+    s.road.push(r.at);
+    s.road.sort((a, b) => a - b);
+    save();
+    return r;
+  }
+
+  // 받은 칭호 (트로피 길 title 칸)
+  function titles() {
+    const s = get();
+    return CONFIG.ROAD.filter((r) => r.type === 'title' && s.road.includes(r.at)).map((r) => r.title);
+  }
+
+  // 로비가 보여 줄 소식을 꺼내 간다 (저장에서도 지움)
+  function takeNews() {
+    const s = get();
+    const n = s.news;
+    if (!n.length) return [];
+    s.news = [];
+    save();
+    return n;
+  }
+
+  // 로비가 동전 연출로 보여 줄 골드 (무승부·패배 골드). 꺼내면 0
+  function takeGain() {
+    const g = gain;
+    gain = 0;
+    return g;
   }
 
   // 카드 이름 (UNITS 에 아직 없는 새 카드는 CARD_UNLOCKS 의 이름)
@@ -216,7 +329,8 @@ const PROGRESS = (() => {
   }
 
   return {
-    get, load, save, unlocked, level, cardCount, arena, nextRoad, cardName, encode, decode, importCode, persist, takeNotes, today,
+    get, load, save, unlocked, level, cardCount, soon, pool, arena, nextRoad, cardName, encode, decode, importCode, persist, takeNotes, today,
+    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain,
     VETERAN_GOLD, KEY, BAK,
   };
 })();

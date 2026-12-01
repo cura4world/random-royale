@@ -11,7 +11,6 @@ const CONFIG = {
   ENERGY_PER_SECOND: 1,      // 약 1초에 1씩
 
   HAND_SIZE: 4,              // 카드 칸 수
-  LOCKED_SLOTS: 2,           // 잠긴 카드 칸 (아들이 채울 자리)
 
   MERGE: {
     MAX_TIER: 3,             // 합체 최대 단계
@@ -62,7 +61,7 @@ const CONFIG = {
         label: '보통', MIN_GAP: 2.2, EXTRA_GAP: 1.6, REACT_CHANCE: 0.7,
         COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true,
       },
-      // 어려움(hard)은 아들이 숫자를 정해서 여기에 추가하면 시작 화면에 자동으로 나온다
+      // 어려움(hard)을 여기에 추가하면 연습 난이도 고르기에 자동으로 나온다
     },
   },
 
@@ -88,6 +87,52 @@ const CONFIG = {
     DRAFT_SECONDS: 15,       // 카드 고르기 한 라운드 제한 시간 (지나면 자동으로 고름)
     READY_SECONDS: 20,       // 덱 공개 뒤 자동으로 "준비 완료"가 되는 시간
   },
+
+  // ---------------- 성장 (혼자 하기) — 저장은 js/progress.js ----------------
+  // 아래 값은 친구 대결 버전 확인(net.js versionKey)에 들어가지 않는다. 화면과 저장에만 쓴다.
+  // 트로피 증감·드래프트 풀 제한·카드 레벨 효과는 3·4단계에서 넣는다 (지금은 표시와 틀만).
+  START_CARDS: ['swordsman', 'archer', 'giant'],  // 처음부터 연 카드 (레벨 1)
+  LEVEL_MAX: 5,
+  // 카드 레벨 테두리 색: 1 쇠색, 2 초록, 3 파랑, 4 보라, 5 금색
+  LEVEL_COLORS: [0x9aa3b5, 0x2fbf71, 0x3b82f6, 0x9b59d0, 0xffd23f],
+  ARENAS: [
+    { n: 1, name: '하늘섬 초원', from: 0 },
+    { n: 2, name: '구름 항구', from: 250 },
+    { n: 3, name: '폭풍 봉우리', from: 600 },
+  ],
+  // 카드가 열리는 트로피 (RR-02 설계). UNITS 에 아직 없는 카드는 이름만 (5단계에서 들어옴)
+  CARD_UNLOCKS: [
+    { key: 'swordsman', at: 0 }, { key: 'archer', at: 0 }, { key: 'giant', at: 0 },
+    { key: 'mage', at: 30 }, { key: 'scout', at: 90 }, { key: 'griffon', at: 160 },
+    { key: 'shield', at: 250, name: '방패병' }, { key: 'healer', at: 350, name: '치유사' }, { key: 'kite', at: 450, name: '연 궁수' },
+    { key: 'frost', at: 600, name: '서리 마법사' }, { key: 'charger', at: 700, name: '망치 돌격병' }, { key: 'turtle', at: 800, name: '바위 거북' },
+  ],
+  // 트로피 길: 칸마다 받는 것. type gold(골드) · card(카드 열림) · arena(아레나 문) · title(칭호). 숫자는 3단계에서 맞춘다.
+  ROAD: [
+    { at: 30, type: 'card', key: 'mage' },
+    { at: 50, type: 'gold', gold: 100 },
+    { at: 90, type: 'card', key: 'scout' },
+    { at: 100, type: 'gold', gold: 120 },
+    { at: 150, type: 'gold', gold: 140 },
+    { at: 160, type: 'card', key: 'griffon' },
+    { at: 200, type: 'gold', gold: 160 },
+    { at: 250, type: 'arena', arena: 2, key: 'shield' },
+    { at: 300, type: 'gold', gold: 200 },
+    { at: 350, type: 'card', key: 'healer' },
+    { at: 400, type: 'gold', gold: 220 },
+    { at: 450, type: 'card', key: 'kite' },
+    { at: 500, type: 'gold', gold: 240 },
+    { at: 550, type: 'gold', gold: 260 },
+    { at: 600, type: 'arena', arena: 3, key: 'frost' },
+    { at: 650, type: 'gold', gold: 300 },
+    { at: 700, type: 'card', key: 'charger' },
+    { at: 750, type: 'gold', gold: 320 },
+    { at: 800, type: 'card', key: 'turtle' },
+    { at: 850, type: 'gold', gold: 360 },
+    { at: 900, type: 'gold', gold: 400 },
+    { at: 950, type: 'gold', gold: 440 },
+    { at: 1000, type: 'title', title: '전설 용병', gold: 1000 },
+  ],
 
   COLORS: {
     player: 0x3b82f6,

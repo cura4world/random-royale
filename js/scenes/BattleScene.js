@@ -1,4 +1,4 @@
-// 전투 화면: 탑 2개, 에너지 바, 카드 4장(+잠긴 칸 2개), 유닛 전투, 합체, 타이머.
+// 전투 화면: 탑 2개, 에너지 바, 카드 4장, 유닛 전투, 합체, 타이머.
 //   mode 'solo'  혼자 하기 (상대는 컴퓨터 EnemyAI)
 //   mode 'host'  친구 대결의 방장 폰: 전투를 계산하고, 상대(위쪽 편)는 친구 폰의 입력으로 움직인다 (js/duel.js)
 //   mode 'guest' 친구 대결의 상대 폰: 계산하지 않고 방장 폰이 보내 주는 상태를 그린다 (자기 진영이 아래로 보이게 뒤집어서)
@@ -12,7 +12,8 @@ class BattleScene extends Phaser.Scene {
     this.duel = null;
     this.held = false;    // 혼자 하기에서 "정말 나갈까요?" 창이 떠 있는 동안 멈춤
     this.leaveBox = null;
-    this.levelKey = SETTINGS.level();
+    this.levelKey = data.levelKey && CONFIG.AI.LEVELS[data.levelKey] ? data.levelKey : SETTINGS.level();
+    this.practice = !!data.practice; // 연습: 트로피가 바뀌지 않는 판 (3단계에서 트로피 증감을 넣을 때 쓴다)
     this.deck = data.deck || EnemyAI.buildDeck('easy');
     // 컴퓨터 덱: 카드 고르기 화면에서 만든 것(상대 덱 공개)을 받고, 없으면 같은 규칙으로 만든다
     this.enemyDeck = data.enemyDeck || EnemyAI.buildDeck(this.levelKey);
@@ -172,10 +173,11 @@ class BattleScene extends Phaser.Scene {
       img.setScale(Math.min(30 / img.width, 30 / img.height));
     });
     // 오른쪽 끝: 혼자 하기는 난이도, 친구 대결은 연결 상태(응답 시간, 직접/중계)
-    this.topRightText = this.add.text(WIDTH - 20, 35, this.mode === 'solo' ? CONFIG.AI.LEVELS[this.levelKey].label : '', {
+    const soloLabel = (this.practice ? '연습 · ' : '') + CONFIG.AI.LEVELS[this.levelKey].label;
+    this.topRightText = this.add.text(WIDTH - 20, 35, this.mode === 'solo' ? soloLabel : '', {
       fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8', align: 'right',
     }).setOrigin(1, 0.5).setDepth(3001);
-    SOUND.addMuteButton(this, WIDTH - 110, 35, 3002).setFontSize(30);
+    SOUND.addMuteButton(this, WIDTH - (this.mode === 'solo' && this.practice ? 150 : 110), 35, 3002).setFontSize(30); // 연습은 글자가 길어 조금 왼쪽
     this.timerText = this.add.text(WIDTH / 2, 35, '2:00', {
       fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#ffffff', stroke: '#0b0e1a', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(3001);
@@ -208,37 +210,25 @@ class BattleScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: 5,
     }).setOrigin(0.5).setDepth(3004);
 
-    // 카드 칸 4개 + 잠긴 칸 2개
-    const cardW = 100;
-    const cardY = 1152;
+    // 카드 칸 4개 (예전의 잠긴 2칸은 없앴다 → 카드를 크게: 손가락으로 끌기 쉽고, 4단계 레벨 배지 자리도 생김)
+    const cardW = 142;
+    const cardY = 1150;
+    const gap = 172;
     this.cardViews = [];
-    const total = CONFIG.HAND_SIZE + CONFIG.LOCKED_SLOTS;
-    for (let i = 0; i < total; i++) {
-      const x = 80 + i * 112;
-      if (i < CONFIG.HAND_SIZE) {
-        const key = this.deck[i];
-        const card = createCardView(this, x, cardY, key, cardW).setDepth(3010);
-        card.key = key;
-        card.homeY = cardY;
-        card.homeX = x;
-        card.frame.setInteractive({ useHandCursor: true });
-        card.frame.on('pointerdown', (p) => this.startDrag(i, p));
-        this.cardViews.push(card);
-      } else {
-        const LL = ART.placement('card_locked'); // 사슬이 삐져나온 만큼 넓게 그려서 몸통을 일반 카드와 맞춘다
-        const lock = ART.fitWidth(this.add.image(x, cardY + LL.y * (cardW / 200), 'card_locked'), cardW * LL.width).setDepth(3010);
-        // 7·8번째 유닛 자리 (아들이 새 유닛을 만들어 채울 곳 — 밸런스-노트.md 참고)
-        const no = i + 3; // 카드 칸 5·6번째 = 유닛 7·8번째
-        this.add.text(x, cardY + LL.labelY * (cardW / 200), `${no}번째`, {
-          fontFamily: CONFIG.FONT, fontSize: '16px', fontStyle: 'bold', color: '#9aa0b4',
-        }).setOrigin(0.5).setDepth(3011);
-        lock.setInteractive();
-        lock.on('pointerup', () => this.toast(`${no}번째 새 유닛이 들어올 자리예요`, '#c9cfe8', 30));
-      }
+    for (let i = 0; i < CONFIG.HAND_SIZE; i++) {
+      const x = WIDTH / 2 + (i - (CONFIG.HAND_SIZE - 1) / 2) * gap;
+      const key = this.deck[i];
+      const card = createCardView(this, x, cardY, key, cardW).setDepth(3010);
+      card.key = key;
+      card.homeY = cardY;
+      card.homeX = x;
+      card.frame.setInteractive({ useHandCursor: true });
+      card.frame.on('pointerdown', (p) => this.startDrag(i, p));
+      this.cardViews.push(card);
     }
 
-    this.add.text(WIDTH / 2, 1252, '카드를 끌어서 내 진영(아래쪽)에 놓으세요', {
-      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
+    this.add.text(WIDTH / 2, 1263, '카드를 끌어서 내 진영(아래쪽)에 놓으세요', {
+      fontFamily: CONFIG.FONT, fontSize: '20px', color: '#8a93b8',
     }).setOrigin(0.5).setDepth(3001);
   }
 
@@ -696,6 +686,8 @@ class BattleScene extends Phaser.Scene {
       stats: this.stats,
       deck: this.deck,
       enemyDeck: this.enemyDeck,
+      levelKey: this.levelKey,
+      practice: this.practice,
     };
     this.lastResult = data;
     if (this.duel) {

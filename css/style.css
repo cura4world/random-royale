@@ -118,3 +118,6 @@ html, body {
   display: block;
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
 }
+
+/* 백업 코드처럼 긴 글자를 넣는 칸 */
+.rr-text-input { letter-spacing: 0.02em; text-transform: uppercase; z-index: 7; }

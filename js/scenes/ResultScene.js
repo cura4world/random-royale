@@ -155,7 +155,9 @@ class ResultScene extends Phaser.Scene {
   }
 
   restart(sameDeck) {
-    if (sameDeck) goScene(this, 'Battle', { deck: this.data_.deck, enemyDeck: this.data_.enemyDeck }, ['Battle']);
-    else goScene(this, 'Draft', undefined, ['Battle']);
+    const d = this.data_;
+    const solo = { levelKey: d.levelKey, practice: !!d.practice }; // 전투/연습 그대로 이어서
+    if (sameDeck) goScene(this, 'Battle', { deck: d.deck, enemyDeck: d.enemyDeck, ...solo }, ['Battle']);
+    else goScene(this, 'Draft', solo, ['Battle']);
   }
 }

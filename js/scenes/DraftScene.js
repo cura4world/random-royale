@@ -12,11 +12,17 @@ class DraftScene extends Phaser.Scene {
     return Phaser.Utils.Array.Shuffle(keys.slice()).slice(0, CONFIG.DRAFT_CHOICES);
   }
 
+  // 혼자 하기: 로비가 { levelKey, practice } 를 넘긴다 ("전투" = 아레나 기준 난이도, "연습" = 고른 난이도, 트로피 변화 없음)
+  init(data) {
+    this.solo = { levelKey: (data && data.levelKey) || null, practice: !!(data && data.practice) };
+  }
+
   create() {
     const { WIDTH, HEIGHT } = CONFIG;
     fadeInScene(this);
     this.leaveBox = null;
-    this.levelKey = SETTINGS.level();
+    const lk = this.solo && this.solo.levelKey;
+    this.levelKey = lk && CONFIG.AI.LEVELS[lk] ? lk : SETTINGS.level();
     this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x14182b).setOrigin(0);
     const g = this.add.graphics();
     for (let i = 0; i < 14; i++) {
@@ -176,6 +182,6 @@ class DraftScene extends Phaser.Scene {
   }
 
   startBattle() {
-    goScene(this, 'Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice() });
+    goScene(this, 'Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice(), levelKey: this.levelKey, practice: !!(this.solo && this.solo.practice) });
   }
 }

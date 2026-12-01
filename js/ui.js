@@ -208,3 +208,145 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   c.label = text;
   return c;
 }
+
+// 큰 창 (설정, 카드 자세히 보기 등). 어두운 바탕을 누르거나 ✕ 를 누르면 닫힌다.
+//   돌려주는 것: { c(컨테이너), top, bottom, close(), open }
+function panelBox(scene, { w = 620, h = 800, title = '', depth = 6000, onClose, color = 0x1d2140, line = 0x3b4270 } = {}) {
+  const { WIDTH, HEIGHT } = CONFIG;
+  const top = HEIGHT / 2 - h / 2;
+  const c = scene.add.container(0, 0).setDepth(depth);
+  const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
+  const g = scene.add.graphics();
+  g.fillStyle(color, 1);
+  g.fillRoundedRect(WIDTH / 2 - w / 2, top, w, h, 30);
+  g.lineStyle(5, line, 1);
+  g.strokeRoundedRect(WIDTH / 2 - w / 2, top, w, h, 30);
+  // 창 안을 누르면 바탕 누름(닫기)으로 새지 않게
+  const body = scene.add.rectangle(WIDTH / 2, HEIGHT / 2, w, h, 0x000000, 0).setInteractive();
+  c.add([dim, g, body]);
+  if (title) {
+    c.add(scene.add.text(WIDTH / 2, top + 56, title, {
+      fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
+    }).setOrigin(0.5));
+  }
+  const x = scene.add.text(WIDTH / 2 + w / 2 - 46, top + 46, '✕', {
+    fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#c9cfe8',
+  }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+  c.add(x);
+  let closed = false;
+  const box = {
+    c, top, bottom: top + h,
+    close() {
+      if (closed) return;
+      closed = true;
+      c.destroy();
+      if (onClose) onClose();
+    },
+    get open() { return !closed; },
+  };
+  x.on('pointerup', () => box.close());
+  dim.on('pointerup', () => box.close());
+  c.setScale(0.94);
+  c.setAlpha(0);
+  scene.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 150, ease: 'Back.easeOut' });
+  return box;
+}
+
+// 글자를 넣는 창 (폰 글자판을 쓰려고 진짜 HTML 입력 칸을 게임 화면 위에 띄운다).
+//   onOk(값) 이 문장을 돌려주면 그 문장을 빨갛게 보여 주고 창은 그대로, null/undefined 면 창을 닫는다.
+function textInputBox(scene, { title, sub = '', placeholder = '', value = '', maxLength = 200, okLabel = '확인', hint = '', onOk, onCancel, depth = 6200 } = {}) {
+  const { WIDTH, HEIGHT } = CONFIG;
+  const y = HEIGHT / 2 - 20;
+  const c = scene.add.container(0, 0).setDepth(depth);
+  const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
+  const g = scene.add.graphics();
+  g.fillStyle(0x1d2140, 1);
+  g.fillRoundedRect(50, y - 240, WIDTH - 100, 450, 30);
+  g.lineStyle(5, 0xffd23f, 1);
+  g.strokeRoundedRect(50, y - 240, WIDTH - 100, 450, 30);
+  const t1 = scene.add.text(WIDTH / 2, y - 185, title, {
+    fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
+  }).setOrigin(0.5);
+  const t2 = scene.add.text(WIDTH / 2, y - 118, sub, {
+    fontFamily: CONFIG.FONT, fontSize: '24px', color: '#c9cfe8', align: 'center', wordWrap: { width: WIDTH - 160 }, lineSpacing: 4,
+  }).setOrigin(0.5);
+  const msg = scene.add.text(WIDTH / 2, y + 62, hint, {
+    fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8', align: 'center', wordWrap: { width: WIDTH - 160 },
+  }).setOrigin(0.5);
+  c.add([dim, g, t1, t2, msg]);
+
+  const el = document.createElement('input');
+  el.type = 'text';
+  el.maxLength = maxLength;
+  el.autocomplete = 'off';
+  el.spellcheck = false;
+  el.placeholder = placeholder;
+  el.setAttribute('enterkeyhint', 'done');
+  el.setAttribute('autocapitalize', 'characters');
+  el.value = value;
+  el.className = 'rr-code-input rr-text-input';
+  document.body.appendChild(el);
+  const place = () => {
+    const r = scene.game.canvas.getBoundingClientRect();
+    const s = r.width / WIDTH;
+    Object.assign(el.style, {
+      left: r.left + (WIDTH / 2 - 270) * s + 'px',
+      top: r.top + (y - 50) * s + 'px',
+      width: 540 * s + 'px',
+      height: 84 * s + 'px',
+      fontSize: Math.max(13, 26 * s) + 'px',
+      borderRadius: 16 * s + 'px',
+    });
+  };
+  place();
+  scene.scale.on('resize', place);
+  window.addEventListener('resize', place);
+
+  let closed = false;
+  const close = () => {
+    if (closed) return;
+    closed = true;
+    scene.scale.off('resize', place);
+    window.removeEventListener('resize', place);
+    el.remove();
+    c.destroy();
+  };
+  scene.events.once('shutdown', close);
+  const ok = () => {
+    const err = onOk ? onOk(el.value.trim()) : null;
+    if (err) {
+      msg.setText(err).setColor('#ff9b9b');
+      el.focus();
+      return;
+    }
+    close();
+  };
+  el.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
+  c.add(createButton(scene, WIDTH / 2 + 115, y + 140, 210, 86, okLabel, ok));
+  c.add(createButton(scene, WIDTH / 2 - 115, y + 140, 210, 86, '취소', () => { close(); if (onCancel) onCancel(); }, 0x5a5f8a));
+  setTimeout(() => { if (!closed) el.focus(); }, 50);
+  return { close, get open() { return !closed; } };
+}
+
+// 글자를 클립보드에 복사 (안 되는 브라우저는 숨은 입력 칸으로). 성공하면 true
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* 아래 방법으로 */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}

@@ -154,9 +154,11 @@ index.html            시작 파일 (Phaser는 CDN에서 불러옴)
 serve.py              로컬 서버
 css/style.css         화면 배치, 터치 스크롤·확대 막기
 assets/images/        게임이 쓰는 그림 → assets/README.md 에 파일 이름 목록
+assets/og/            링크 미리보기 그림 (게임은 안 읽음, 서비스 워커도 미리 받지 않음)
 assets/raw/           제미나이에서 받은 흰 배경 원본 (게임은 안 읽음)
 tools/prepare_images.py  raw → images: 흰 배경 지우기, 여백 자르기, 가벼운 WebP로 저장
 tools/make_icons.py   assets/icon/app_icon.png → icons/ (홈 화면·탭 아이콘)
+tools/make_og_image.py  경기장 배경·용병 그림 → assets/og/og-image.jpg (링크 미리보기 그림 1200x630)
 tools/make_font.py    게임 글꼴(주아체)에서 쓰는 글자만 골라 assets/fonts/jua-game.woff2 로 (화면 글자를 새로 넣으면 다시 실행)
 tools/sim/            자동 대전 도구 (run.mjs 명령, sim-lib.js 브라우저 쪽, results/ 결과)
 manifest.json         앱 설치(PWA): 고유 id, 이름, 아이콘(일반·maskable), 전체 화면, 세로 고정, 시작 화면 색
@@ -219,3 +221,7 @@ git add -A; git commit -m "고친 내용 한 줄 설명"; git push
 카카오톡 등에서 링크를 눌러 앱 안의 브라우저로 열리면 설치 메뉴가 없어서, 게임이 "크롬(Safari)으로 열기" 안내를 띄웁니다
 (`js/inapp.js`. 안드로이드는 크롬으로 바로 넘어감). 넘어간 크롬에서는 사용법보다 먼저 "👇 여기를 누르면 폰에 앱으로 설치돼요" 말풍선이
 **앱 설치** 버튼 위에 뜬다(주소에 붙는 `from=inapp` 표시, 읽은 뒤 지움). PC에서 안내 화면을 보려면 주소 끝에 `?inapp=android` 또는 `?inapp=ios`.
+
+카카오톡·문자에 주소를 붙이면 뜨는 **링크 미리보기 카드**(그림·제목·설명)는 `index.html` 의 `og:`·`twitter:` 태그가 정한다.
+그림은 `python tools/make_og_image.py` 로 다시 만들고, 바꿨으면 태그의 `og-image.jpg?v=1` 숫자를 올린다.
+카카오톡은 한 번 본 미리보기를 한동안 기억하므로, 바로 보려면 카카오 개발자 사이트의 공유 디버거(https://developers.kakao.com/tool/debugger/sharing)에서 주소를 넣고 캐시 초기화.

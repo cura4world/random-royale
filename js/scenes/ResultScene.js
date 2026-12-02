@@ -127,7 +127,9 @@ class ResultScene extends Phaser.Scene {
       onComplete: () => {
         tro.setText(`${r.after}`);
         if (r.delta > 0) {
-          this.tweens.add({ targets: [tro, troIcon], scale: { from: 1.25, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+          this.tweens.add({ targets: tro, scale: { from: 1.25, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+          const s0 = troIcon.scaleX; // 아이콘은 자기 크기 기준으로 튕긴다 (scale 1 = 그림 원래 크기 256px)
+          this.tweens.add({ targets: troIcon, scale: { from: s0 * 1.25, to: s0 }, duration: 260, ease: 'Back.easeOut' });
           SOUND.play(this, 'coin', 0.8);
         }
       },

@@ -24,9 +24,13 @@ class ResultScene extends Phaser.Scene {
     if (data.result === 'void') {
       reason = data.reason === 'left' ? `${PROFILE.josa(DUEL.oppLabel(), '이', '가')} 나갔어요` : '연결이 끊겨 이번 판은 무효예요';
     } else if (data.reason === 'tower') {
-      reason = data.result === 'win' ? '상대 탑을 무너뜨렸어요!' : '내 탑이 무너졌어요';
+      reason = data.result === 'win' ? '상대 본진 탑을 무너뜨렸어요!' : '내 본진 탑이 무너졌어요';
+    } else if (data.reason === 'overtime') {
+      const b = data.broke || { player: 0, enemy: 0 };
+      reason = data.result === 'draw' ? `연장전도 무승부 — 깬 탑 ${b.player} : ${b.enemy}` : data.result === 'win' ? '연장전에서 먼저 탑을 깼어요!' : '연장전에서 탑을 먼저 잃었어요';
     } else {
-      reason = `시간 종료 — 탑 체력 ${data.playerHp} : ${data.enemyHp}`;
+      const b = data.broke || { player: 0, enemy: 0 };
+      reason = `시간 종료 — 깬 탑 ${b.player} : ${b.enemy}`;
     }
 
     this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x000000, 0.6).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기

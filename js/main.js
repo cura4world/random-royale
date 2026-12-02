@@ -39,7 +39,7 @@ if (CONFIG.DEBUG) {
     skip(sec) { battle().timeLeft = Math.max(0.1, battle().timeLeft - sec); },
     setSpeed(n) { battle().setSpeed(n); },
     spawn(key, team, x, y) { return !!battle().spawnUnit(key, team, x, y); },
-    damageTower(team, amount) { battle().towers[team].takeDamage(amount); },
+    damageTower(team, amount, idx = 0) { battle().towers[team][idx].takeDamage(amount); },
     // 카드 고르기를 건너뛰고 전투 시작: 라운드마다 picks[i] 번째 카드를 고른다 (await 해서 쓴다)
     async pickDraft(picks = [0, 0, 0, 0]) {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +66,8 @@ if (CONFIG.DEBUG) {
         timeLeft: +(b.timeLeft || 0).toFixed(1),
         energy: +(b.energy || 0).toFixed(1),
         aiEnergy: b.ai ? +b.ai.energy.toFixed(1) : null,
-        towers: b.towers ? { player: Math.ceil(b.towers.player.hp), enemy: Math.ceil(b.towers.enemy.hp) } : null,
+        towers: b.towers ? { player: b.towers.player.map((t) => Math.ceil(t.hp)), enemy: b.towers.enemy.map((t) => Math.ceil(t.hp)) } : null,
+        overtime: !!b.overtime,
         units: (b.units || []).map((u) => ({ key: u.key, team: u.team, tier: u.tier, hp: Math.ceil(u.hp), x: Math.round(u.x), y: Math.round(u.y) })),
         stats: b.stats,
         lastResult: b.lastResult || null,

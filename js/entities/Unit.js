@@ -19,6 +19,15 @@ const UNIT_MOTION = {
   griffon: { gait: 'fly', rate: 7, bob: 0.12, squash: 1, tilt: 9, attack: 'melee' },
 };
 
+// 판정 몸 크기 (전장이 커진 만큼 CONFIG.UNIT_SIZE.RADIUS 배). 카드를 끄는 그림·친구 대결 표시도 이 값을 쓴다
+function unitRadius(def, tier = 1) {
+  return def.radius * CONFIG.UNIT_SIZE.RADIUS * Math.pow(CONFIG.MERGE.SCALE, tier - 1);
+}
+// 그림 크기 기준 (판정 크기 × ART/RADIUS): 그림은 판정보다 조금 더 크게
+function unitArtR(def, tier = 1) {
+  return unitRadius(def, tier) * (CONFIG.UNIT_SIZE.ART / CONFIG.UNIT_SIZE.RADIUS);
+}
+
 function unitMotion(key, def) {
   if (UNIT_MOTION[key]) return UNIT_MOTION[key];
   // 표에 없는 새 유닛: 특징으로 고른다
@@ -100,13 +109,14 @@ class Unit {
   applyTier(hpFrac) {
     const m = CONFIG.MERGE;
     const step = this.tier - 1;
-    // radius 는 판정용 몸 크기(부딪힘·사거리·합체). 보이는 그림 크기는 art.js 배치표가 정한다.
-    this.radius = this.def.radius * Math.pow(m.SCALE, step);
+    // radius 는 판정용 몸 크기(부딪힘·사거리·합체). 보이는 그림 크기는 art.js 배치표 × artR 이 정한다.
+    this.radius = unitRadius(this.def, this.tier);
+    this.artR = unitArtR(this.def, this.tier);
     this.maxHp = Math.round(this.def.hp * Math.pow(m.POWER, step));
     this.damage = Math.round(this.def.damage * Math.pow(m.POWER, step));
     this.hp = Math.max(1, Math.round(this.maxHp * hpFrac));
 
-    const r = this.radius;
+    const r = this.artR;
     ART.place(this.sprite, this.def.art, r);
     ART.place(this.base, 'unit_base_' + this.team, r);
     // 하늘 유닛은 그림과 체력 바를 위로 띄운다 (발밑 고리는 땅에 남아 그림자 역할)
@@ -149,13 +159,17 @@ class Unit {
     return this.y - this.lift;
   }
 
+  // 가장 가까운 적 (탑 3개 + 유닛). 탑만 공격하는 유닛(거인)은 가장 가까운 탑만.
   findTarget() {
     const enemyTeam = this.team === 'player' ? 'enemy' : 'player';
-    const tower = this.scene.towers[enemyTeam];
-    if (this.def.targets === 'tower') return tower.alive ? tower : null;
-
-    let best = tower.alive ? tower : null;
-    let bestD = best ? this.edgeDist(best) : Infinity;
+    let best = null;
+    let bestD = Infinity;
+    for (const t of this.scene.towers[enemyTeam]) {
+      if (!t.alive) continue;
+      const d = this.edgeDist(t);
+      if (d < bestD) { best = t; bestD = d; }
+    }
+    if (this.def.targets === 'tower') return best;
     for (const u of this.scene.units) {
       if (!u.alive || u.team === this.team) continue;
       if (!this.canTarget(u)) continue; // 근접 유닛은 하늘 유닛을 건너뛰고 다음 적이나 탑으로 간다
@@ -191,9 +205,12 @@ class Unit {
 
     const d = this.edgeDist(this.target);
     if (d > this.def.range) {
-      // 다가가기
-      const step = Math.min(this.def.speed * dt, d - this.def.range + 1);
-      const ang = Phaser.Math.Angle.Between(this.x, this.y, this.target.x, this.target.y);
+      // 다가가기 (땅 유닛이 강 건너 표적에게 갈 때는 가까운 다리부터)
+      const way = this.flying ? null : this.bridgeWaypoint(this.target);
+      const tx = way ? way.x : this.target.x;
+      const ty = way ? way.y : this.target.y;
+      const step = way ? this.def.speed * dt : Math.min(this.def.speed * dt, d - this.def.range + 1);
+      const ang = Phaser.Math.Angle.Between(this.x, this.y, tx, ty);
       this.x += Math.cos(ang) * step;
       this.y += Math.sin(ang) * step;
       return true;
@@ -203,6 +220,35 @@ class Unit {
       this.attack(this.target);
     }
     return false;
+  }
+
+  // 강을 건너야 하면 들를 지점 (없으면 null). 강은 다리 2개로만 건넌다 (CONFIG.LAYOUT.BRIDGES)
+  //   다리 앞에 서 있지 않으면 → 가까운 다리 입구로, 다리 폭 안에 들어왔으면 → 다리를 따라 곧장 건너편으로
+  bridgeWaypoint(target) {
+    const L = CONFIG.LAYOUT;
+    const R = L.RIVER_Y;
+    const side = this.y < R ? -1 : 1;           // 내가 강의 어느 쪽에 있나 (-1 위쪽)
+    const tSide = target.y < R ? -1 : 1;
+    const inRiver = Math.abs(this.y - R) < L.RIVER_HALF + this.radius;
+    if (side === tSide && !inRiver) return null;
+    // 가장 가까운 다리 (표적 쪽으로 가는 길이 짧은 다리)
+    let bx = L.BRIDGES[0];
+    let best = Infinity;
+    for (const x of L.BRIDGES) {
+      const c = Math.abs(this.x - x) + Math.abs(target.x - x) * 0.5;
+      if (c < best) { best = c; bx = x; }
+    }
+    const half = L.BRIDGE_HALF - this.radius * 0.6;
+    const onLine = Math.abs(this.x - bx) <= Math.max(6, half);
+    const exitY = R + tSide * (L.RIVER_HALF + this.radius + 6);
+    if (onLine) {
+      // 다리 위: 다리 폭 안에서 건너편으로 (가로는 다리 가운데 쪽으로 살짝)
+      if (side !== tSide || inRiver) return { x: this.x + Phaser.Math.Clamp(bx - this.x, -half, half) * 0.5, y: exitY + tSide * 4 };
+      return null;
+    }
+    // 다리 입구로 (내 쪽 강가)
+    const mySide = inRiver ? side : side;
+    return { x: bx, y: R + mySide * (L.RIVER_HALF + this.radius + 4) };
   }
 
   // ================= 모양 (판정과 상관없음). 친구 대결의 상대 폰은 계산 없이 이것만 쓴다 =================
@@ -325,7 +371,7 @@ class Unit {
   attack(target) {
     if (this.isRanged) {
       this.scene.fireProjectile(this, target, this.def.projectile, this.damage, this.def.projectileSpeed || 600,
-        this.x, this.y + this.look.shootY * this.radius - this.lift, this.def.splash || 0);
+        this.x, this.y + this.look.shootY * this.artR - this.lift, this.def.splash || 0);
       this.attackFx(target);
     } else {
       this.attackFx(target);

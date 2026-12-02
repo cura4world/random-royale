@@ -67,7 +67,7 @@ const DUEL = (() => {
   function marker(scene, key, team, x, y) {
     const def = UNITS[key];
     const c = scene.add.container(x, y).setDepth(y + 0.5).setAlpha(0.55);
-    const r = def.radius;
+    const r = unitArtR(def);
     const lift = def.flying ? (ART.placement(def.art).lift || 1.2) * r : 0;
     for (const o of BattleScene.spawnOffsets(def)) {
       c.add(ART.place(scene.add.image(o.x, o.y, 'unit_base_' + team), 'unit_base_' + team, r, o.y));
@@ -91,14 +91,14 @@ const DUEL = (() => {
   // ---------------- 방장 폰 ----------------
   class RemoteSide {
     // 방장 폰에서 친구(위쪽 편)의 에너지를 센다. 혼자 하기의 EnemyAI 자리에 들어간다.
-    constructor() { this.energy = CONFIG.ENERGY_START; }
-    update(dt) { this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * dt); }
+    constructor(scene) { this.s = scene; this.energy = CONFIG.ENERGY_START; }
+    update(dt) { this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * this.s.energyRate() * dt); }
   }
 
   class DuelHost {
     constructor(scene) {
       this.s = scene;
-      scene.ai = new RemoteSide();
+      scene.ai = new RemoteSide(scene);
       this.events = [];
       this.snapTimer = 0;
       this.seq = 0;
@@ -138,9 +138,10 @@ const DUEL = (() => {
       this.snapTimer = 1e9; // 다음 프레임에 바로 상태 보내기
     }
 
+    // 탑 번호: 방장 아래쪽 편(player) 탑 -1·-2·-3, 위쪽 편(enemy) 탑 -4·-5·-6 (본진·왼쪽·오른쪽 순)
     ref(o) {
       if (!o) return 0;
-      if (o.isTower) return o.team === 'player' ? -1 : -2;
+      if (o.isTower) return -(1 + (o.team === 'player' ? 0 : 3) + o.idx);
       return o.id;
     }
 
@@ -202,7 +203,9 @@ const DUEL = (() => {
         ht: Math.round(performance.now()),
         tl: Math.round(s.timeLeft * 100) / 100,
         e: Math.round(s.ai.energy * 100) / 100,
-        tw: [Math.ceil(s.towers.player.hp), Math.ceil(s.towers.enemy.hp)],
+        tw: [...s.towers.player, ...s.towers.enemy].map((t) => Math.ceil(t.hp)), // 방장 기준 탑 6개 체력
+        aw: (s.towers.player[0].awake ? 1 : 0) | (s.towers.enemy[0].awake ? 2 : 0),   // 본진 탑 깨어남
+        ot: s.overtime ? 1 : 0,                                                       // 연장전
       ph: s.phase === 'intro' ? 0 : s.phase === 'playing' ? 1 : 2, // 친구 폰은 방장이 '시작'할 때 함께 시작
         u,
         ev: this.events,
@@ -294,9 +297,15 @@ const DUEL = (() => {
     // 방장 화면 기준 팀 → 내 화면 팀 (방장 'player' = 나에게는 상대)
     team(bit) { return bit === 0 ? 'enemy' : 'player'; }
 
+    // 방장 기준 탑 번호 → 내 화면의 탑. 방장 아래쪽 편 = 내 화면 위쪽, 좌우도 뒤집혀 왼쪽·오른쪽 날개가 바뀐다
+    hostTower(hostTeamIdx, idx) {
+      const team = hostTeamIdx === 0 ? 'enemy' : 'player';
+      const mine = idx === 0 ? 0 : 3 - idx;
+      return this.s.towers[team][mine];
+    }
+
     resolve(ref) {
-      if (ref === -1) return this.s.towers.enemy;  // 방장 탑 = 내 화면 위쪽
-      if (ref === -2) return this.s.towers.player;
+      if (ref < 0 && ref >= -6) { const n = -ref - 1; return this.hostTower(Math.floor(n / 3), n % 3); }
       return this.byId.get(ref) || null;
     }
 
@@ -349,7 +358,7 @@ const DUEL = (() => {
       const running = s.phase === 'playing' && !this.ov.visible;
       const since = running ? (now - this.energyAt) / 1000 : 0;
       const spent = this.pending.reduce((a, p) => a + p.cost, 0);
-      s.energy = Phaser.Math.Clamp(this.serverEnergy + since * CONFIG.ENERGY_PER_SECOND, 0, CONFIG.ENERGY_MAX) - spent;
+      s.energy = Phaser.Math.Clamp(this.serverEnergy + since * CONFIG.ENERGY_PER_SECOND * s.energyRate(), 0, CONFIG.ENERGY_MAX) - spent;
 
       // 남은 10초 째깍
       if (s.phase === 'playing') {
@@ -391,7 +400,7 @@ const DUEL = (() => {
             if (this.dustSnap !== m.n || this.dustKey !== key + tb) {
               this.dustSnap = m.n;
               this.dustKey = key + tb;
-              s.landFx(x, y, u.def.radius * ((u.def.count || 1) > 1 ? 2.2 : 1));
+              s.landFx(x, y, unitRadius(u.def) * ((u.def.count || 1) > 1 ? 2.2 : 1));
             }
             const snd = { scout: 'deploy_scout', griffon: 'deploy_griffon', giant: 'deploy_giant' }[key] || 'deploy';
             SOUND.play(s, snd, u.team === 'enemy' ? 0.6 : 1);
@@ -427,9 +436,11 @@ const DUEL = (() => {
         u.refreshBar();
       }
       s.units = Array.from(this.byId.values());
-      // 4) 탑 (방장 탑 = 내 화면 위쪽)
-      this.towerHp(s.towers.enemy, m.tw[0], quiet);
-      this.towerHp(s.towers.player, m.tw[1], quiet);
+      // 4) 탑 6개 (방장 기준 순서 → 내 화면의 탑), 본진 깨어남, 연장전
+      m.tw.forEach((hp, i) => this.towerHp(this.hostTower(Math.floor(i / 3), i % 3), hp, quiet));
+      if (m.aw & 1) this.hostTower(0, 0).wake(!quiet);
+      if (m.aw & 2) this.hostTower(1, 0).wake(!quiet);
+      s.overtime = !!m.ot;
       s.timeLeft = m.tl;
       if (m.ph >= 1 && s.phase === 'intro') s.finishIntro();
     }
@@ -459,7 +470,7 @@ const DUEL = (() => {
       if (!src.alive) return;
       if (src.isRanged) {
         s.fireProjectile(src, target, src.def.projectile, 0, src.def.projectileSpeed || 600,
-          src.x, src.y + src.look.shootY * src.radius - src.lift, src.def.splash || 0, true);
+          src.x, src.y + src.look.shootY * src.artR - src.lift, src.def.splash || 0, true);
       }
       src.attackFx(target);
     }

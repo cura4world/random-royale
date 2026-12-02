@@ -36,7 +36,7 @@
       this.next = Phaser.Utils.Array.GetRandom(deck);
     }
     update(dt) {
-      this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * dt);
+      this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * this.s.energyRate() * dt);
       this.wait -= dt;
       if (this.wait > 0 || this.energy < UNITS[this.next].cost) return;
       const z = this.team === 'player' ? CONFIG.LAYOUT.PLAYER_ZONE : CONFIG.LAYOUT.ENEMY_ZONE;
@@ -89,7 +89,7 @@
       b.enemyDeck = deckB;
       b.timeLeft = CONFIG.MATCH_SECONDS;
       b.energy = CONFIG.ENERGY_START;
-      Object.values(b.towers).forEach((t) => { t.cooldown = 0.5; });
+      b.towerList.forEach((t) => { t.cooldown = 0.5; });
       b.ai = makeBot(sideB, b, deckB, 'enemy');
       const pa = makeBot(sideA, b, deckA, 'player');
       const spawned = { player: {}, enemy: {} };
@@ -100,7 +100,7 @@
         return u;
       };
       let steps = 0;
-      while (b.phase === 'playing' && steps < 3000) { pa.update(0.05); b.update(0, 50); steps++; }
+      while (b.phase === 'playing' && steps < 5000) { pa.update(0.05); b.update(0, 50); steps++; }
       b.spawnUnit = origSpawn;
       const r = b.lastResult || { result: 'draw', reason: 'steps' };
       const left = b.units.filter((u) => u.alive);
@@ -108,14 +108,17 @@
       const g = {
         seed, sideA, sideB, deckA, deckB,
         result: r.result, reason: r.reason,
-        hp: [Math.ceil(b.towers.player.hp), Math.ceil(b.towers.enemy.hp)],
+        hp: [b.towers.player.map((t) => Math.ceil(t.hp)), b.towers.enemy.map((t) => Math.ceil(t.hp))],
+        broke: [b.brokeBy('player'), b.brokeBy('enemy')],
+        overtime: !!b.overtime,
+        seconds: +(steps * 0.05).toFixed(2),
         spawnedCards: [b.stats.player.spawned, b.stats.enemy.spawned],
         merges: [b.stats.player.merges, b.stats.enemy.merges],
         unitsLeft: [left.filter((u) => u.team === 'player').length, left.filter((u) => u.team === 'enemy').length],
         steps, sig, spawned,
       };
       // 예전 임시 스크립트와 같은 한 줄 (씨앗:결과:내탑:상대탑:내소환:상대소환:내합체:상대합체:걸음)
-      g.line = [seed, String(g.result)[0], g.hp[0], g.hp[1], g.spawnedCards[0], g.spawnedCards[1], g.merges[0], g.merges[1], steps].join(':');
+      g.line = [seed, String(g.result)[0], g.hp[0].join('/'), g.hp[1].join('/'), g.spawnedCards[0], g.spawnedCards[1], g.merges[0], g.merges[1], steps].join(':');
       return g;
     } finally {
       Math.random = realRandom;
@@ -181,7 +184,15 @@
     const n = games.length;
     const w = games.filter((g) => g.result === 'win').length;
     const l = games.filter((g) => g.result === 'lose').length;
-    return { games: n, A_win: w, B_win: l, draw: n - w - l, A_rate: n ? +(w / n).toFixed(3) : null, towerKO: games.filter((g) => g.reason === 'tower').length };
+    const avg = (f) => n ? +(games.reduce((a, g) => a + f(g), 0) / n).toFixed(2) : null;
+    return {
+      games: n, A_win: w, B_win: l, draw: n - w - l, A_rate: n ? +(w / n).toFixed(3) : null,
+      towerKO: games.filter((g) => g.reason === 'tower').length,           // 본진을 깨서 끝난 판
+      overtime: games.filter((g) => g.overtime).length,                     // 연장전까지 간 판
+      overtimeRate: n ? +(games.filter((g) => g.overtime).length / n).toFixed(3) : null,
+      avgSeconds: avg((g) => g.seconds || 0),                                // 평균 판 길이(초)
+      avgBroke: avg((g) => (g.broke ? g.broke[0] + g.broke[1] : 0)),        // 한 판에 깨진 탑 수
+    };
   }
 
   window.SIM = { playGame, seededBatch, ratesBatch, unitRates, summarize, normalize, randomDeck, mulberry32, NaiveBot };

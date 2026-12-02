@@ -25,7 +25,7 @@ const NET = (() => {
   const PREFIX = 'randomroyale-v1-';
   const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 헷갈리는 0·O·1·I·L 은 뺐다
   const CODE_LEN = 5;
-  const PROTO = 2; // 주고받는 데이터 모양이 바뀌면 올린다 (2: 이름·전적, 시작 연출)
+  const PROTO = 3; // 주고받는 데이터 모양이 바뀌면 올린다 (2: 이름·전적, 시작 연출 / 3: 탑 3개·연장전·덱 8장 순환·새 카드 상태)
   const PING_MS = 500;
   const WAIT_MS = 3000;
   const LOST_MS = 20000;
@@ -69,7 +69,9 @@ const NET = (() => {
 
   // 두 폰의 게임 파일이 같은지 (유닛 목록·숫자가 다르면 화면이 어긋난다)
   function versionKey() {
-    const str = JSON.stringify([PROTO, UNITS, CONFIG.MERGE, CONFIG.TOWER, CONFIG.MATCH_SECONDS, CONFIG.LAYOUT]);
+    const str = JSON.stringify([PROTO, UNITS, CONFIG.MERGE, CONFIG.TOWER, CONFIG.MATCH_SECONDS, CONFIG.LAYOUT,
+      CONFIG.DOUBLE_ENERGY_AT, CONFIG.OVERTIME_SECONDS, CONFIG.UNIT_SIZE, CONFIG.ENERGY_MAX, CONFIG.ENERGY_START, CONFIG.ENERGY_PER_SECOND,
+      CONFIG.HAND_SIZE, CONFIG.DECK_SIZE, CONFIG.DRAFT_ROUNDS, CONFIG.DRAFT_CHOICES, CONFIG.DRAFT_PICKS]);
     let h = 0;
     for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
     return (h >>> 0).toString(36);

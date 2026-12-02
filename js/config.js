@@ -5,6 +5,8 @@ const CONFIG = {
   HEIGHT: 1280,
 
   MATCH_SECONDS: 120,        // 한 판 시간 (2분)
+  DOUBLE_ENERGY_AT: 30,      // 남은 시간이 이만큼이 되면 에너지가 2배로 찬다 (연장전도 2배)
+  OVERTIME_SECONDS: 60,      // 시간이 끝났을 때 깬 탑 수가 같으면 연장전 (먼저 탑 하나를 깨면 승리, 그래도 없으면 무승부)
 
   ENERGY_MAX: 10,
   ENERGY_START: 5,
@@ -18,28 +20,36 @@ const CONFIG = {
     POWER: 1.8,              // 한 단계마다 체력·공격력 배율
   },
 
+  // 탑: 한쪽에 본진 탑 1(가운데, 크게) + 날개 탑 2(양옆). 본진 탑을 깨면 바로 승리.
+  //   본진 탑은 잠들어 있다가(공격 안 함) 본진 탑이 맞거나 날개 탑 하나가 깨지면 깨어난다.
+  //   RANGE 는 탑 중심에서 유닛 가장자리까지, RADIUS 는 판정용 크기(유닛이 파고들지 않는 범위), SCALE 은 그림 배율
   TOWER: {
-    HP: 2500,
-    DAMAGE: 50,
-    ATTACK_INTERVAL: 0.9,
-    RANGE: 270,              // 탑 중심에서 유닛 가장자리까지
-    RADIUS: 56,              // 판정용 크기 (유닛이 파고들지 않는 범위). 그림 크기는 art.js 배치표
     PROJECTILE_SPEED: 560,
+    main: { HP: 2400, DAMAGE: 60, ATTACK_INTERVAL: 1.0, RANGE: 230, RADIUS: 60, SCALE: 1.08 },
+    wing: { HP: 1400, DAMAGE: 45, ATTACK_INTERVAL: 0.8, RANGE: 250, RADIUS: 48, SCALE: 0.82 },
   },
 
-  // 화면 배치
+  // 전장 (게임 좌표 720 x 1040). 화면에는 폰에 맞게 배율로 그린다 (BattleScene.layoutView)
   LAYOUT: {
-    TOP_BAR: 70,
-    ARENA_TOP: 70,
-    ARENA_BOTTOM: 985,
-    RIVER_Y: 528,
+    ARENA_TOP: 0,
+    ARENA_BOTTOM: 1040,
+    RIVER_Y: 520,
     RIVER_HALF: 20,
-    ENEMY_TOWER: { x: 360, y: 190 },
-    PLAYER_TOWER: { x: 360, y: 865 },
-    // 유닛을 놓을 수 있는 구역
-    PLAYER_ZONE: { x: 24, y: 556, w: 672, h: 414 },
-    ENEMY_ZONE: { x: 24, y: 86, w: 672, h: 414 },
+    // 강은 다리 2개로만 건넌다 (하늘 유닛은 아무 데나). 다리 가운데 x 와 반폭
+    BRIDGES: [165, 555],
+    BRIDGE_HALF: 46,
+    // 탑 자리: 0 = 본진, 1 = 왼쪽 날개, 2 = 오른쪽 날개 (화면에서 본 왼쪽·오른쪽)
+    TOWERS: {
+      enemy: [{ kind: 'main', x: 360, y: 118 }, { kind: 'wing', x: 165, y: 236 }, { kind: 'wing', x: 555, y: 236 }],
+      player: [{ kind: 'main', x: 360, y: 922 }, { kind: 'wing', x: 165, y: 804 }, { kind: 'wing', x: 555, y: 804 }],
+    },
+    // 유닛을 놓을 수 있는 구역 (내 쪽 강 건너편까지만)
+    PLAYER_ZONE: { x: 24, y: 556, w: 672, h: 464 },
+    ENEMY_ZONE: { x: 24, y: 20, w: 672, h: 464 },
   },
+
+  // 유닛 크기 배율 (전장이 커진 만큼): RADIUS 판정 크기, ART 보이는 그림 크기
+  UNIT_SIZE: { RADIUS: 1.1, ART: 1.15 },
 
   // 컴퓨터 난이도. 시작 화면에서 고른다. 숫자를 바꾸면 컴퓨터가 세지거나 약해진다.
   //   MIN_GAP        카드 사이 최소 간격 (초). 줄이면 더 자주 낸다

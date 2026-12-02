@@ -53,7 +53,7 @@ class EnemyAI {
   }
 
   update(dt) {
-    this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * dt);
+    this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * this.scene.energyRate() * dt);
     this.waitTimer -= dt;
     this.thinkTimer -= dt;
     if (this.followUp) this.followUp.delay -= dt;

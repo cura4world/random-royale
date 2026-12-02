@@ -75,6 +75,9 @@ MAX_SIDE = {
     # RR-13 병사가 서는 탑: 본진/날개 × 내 편/상대 + 탑 위 병사 (js/entities/Tower.js)
     "tower_main_player": 640, "tower_main_enemy": 640, "tower_wing_player": 560, "tower_wing_enemy": 560,
     "tower_soldier": 256,
+    # RR-14 주문 카드 3장: 카드 그림 + 전장 효과 그림 (화살 1개, 비스듬히 떨어지는 불덩이, 위에서 본 소용돌이)
+    "spell_arrows_card": 512, "spell_meteor_card": 512, "spell_whirl_card": 512,
+    "spell_arrows_fx": 256, "spell_meteor_fx": 384, "spell_whirl_fx": 512,
 }
 # 배경(arena_bg)은 배경 지우기 없이, 게임의 배경 칸 비율에 맞게 잘라서 저장한다.
 # 게임은 배경을 칸 크기로 늘려 그리므로, 비율이 다르면 찌그러진다.
@@ -148,6 +151,34 @@ INTERIOR_ENCLOSED_WHITE = {
 # 가장자리를 더 넓게 부드럽게 처리할 그림 (원본 픽셀 수). 흰 배경으로 옅어지는 빛 번짐이
 # 불투명한 연한 테두리로 남지 않고, 반투명한 빛으로 바뀐다.
 SOFT_EDGE_BY_KEY = {"proj_ball": 48, "proj_heal": 48, "proj_frost": 40}
+
+# 위에서 본 소용돌이처럼 "가운데가 흰색"인 둥근 그림: 흰 배경을 지운 뒤, 그림 가운데 둘레의 흰 부분은
+# 지우지 않고 밝은 반투명으로 되살린다. 키: (가운데부터 이 반지름 비율까지 꽉, 이 비율에서 0이 됨, 불투명도)
+#   소용돌이 팔 사이 흰 틈은 바깥까지 이어져 있어서 "막힌 흰 영역 남기기"로는 가운데가 지워진다 (RR-14)
+CENTER_WHITE_GLOW = {"spell_whirl_fx": (0.45, 0.75, 0.6)}
+
+
+def center_white_glow(rgba, src_rgb, spec, notes):
+    """그림 덩어리의 가운데에서 멀수록 옅게, 지워진(투명해진) 흰 부분에 밝은 반투명 흰색을 깐다."""
+    full, zero, op = spec
+    a = rgba[..., 3] / 255.0
+    vis = a > 0.5
+    ys, xs = np.nonzero(vis)
+    cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+    rad = max(ys.max() - ys.min(), xs.max() - xs.min()) / 2
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    r = np.hypot(yy - cy, xx - cx) / max(rad, 1)
+    w = np.clip((zero - r) / max(zero - full, 1e-3), 0, 1) * op       # 가운데 op → 바깥 0
+    whiteness = np.clip((src_rgb.min(axis=2) - 200) / 55.0, 0, 1)        # 원래 흰색이었던 정도
+    add = w * whiteness * (1 - a)
+    new_a = a + add
+    col = rgba[..., :3]
+    white = np.array([255.0, 255.0, 255.0], np.float32)
+    out = rgba.copy()
+    out[..., :3] = np.where(new_a[..., None] > 1e-3, (col * a[..., None] + white * add[..., None]) / np.maximum(new_a[..., None], 1e-3), col)
+    out[..., 3] = new_a * 255.0
+    notes.append(f"가운데 흰 부분을 밝은 반투명(최대 {op:.0%})으로 되살렸습니다 (반지름 {full:.0%}까지 꽉, {zero:.0%}에서 0).")
+    return out
 
 
 class Skip(Exception):
@@ -557,6 +588,8 @@ def process(path):
                                        interior=INTERIOR_ENCLOSED_WHITE.get(key))
         done = "흰 배경 지움"
 
+    if key in CENTER_WHITE_GLOW:
+        rgba = center_white_glow(rgba, np.asarray(src.convert("RGB")).astype(np.float32), CENTER_WHITE_GLOW[key], notes)
     if key in MIRROR_FIX_WATERMARK:
         rgba = mirror_fix_watermark(rgba, notes)
     margin = MARGIN_BY_KEY.get(key, MARGIN)

@@ -411,6 +411,7 @@ class TitleScene extends Phaser.Scene {
 
   roadLabel(r) {
     if (r.at === CONFIG.HARD_FROM && r.type === 'gold') return `골드 ${r.gold} · 컴퓨터 어려움 시작`;
+    if (r.type === 'gold' && r.card) return `골드 ${r.gold} · ${PROGRESS.cardName(r.card)} 열림`;
     if (r.type === 'card') return `${PROGRESS.cardName(r.key)} 열림`;
     if (r.type === 'arena') return `아레나 ${r.arena}`;
     if (r.type === 'title') return `칭호 '${r.title}'`;
@@ -422,7 +423,8 @@ class TitleScene extends Phaser.Scene {
     const { WIDTH } = CONFIG;
     const all = CONFIG.CARD_UNLOCKS;
     const T = this.T;
-    const rows = Math.ceil(all.length / 3);
+    const cols = all.length > 12 ? 4 : 3; // 카드가 12장을 넘으면(주문 카드, RR-14) 한 줄에 4장
+    const rows = Math.ceil(all.length / cols);
     const rowGap = 232 + Math.min(60, Math.max(0, this.EXT) / rows);
     page.add(this.add.text(WIDTH / 2, T + 150, `카드 모음  ${PROGRESS.cardCount()} / ${all.length}`, {
       fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
@@ -430,10 +432,11 @@ class TitleScene extends Phaser.Scene {
     page.add(this.add.text(WIDTH / 2, T + 196, '카드를 누르면 자세히 볼 수 있어요. 덱은 매판 새로 뽑아요!', {
       fontFamily: CONFIG.FONT, fontSize: '21px', color: '#9aa3cc',
     }).setOrigin(0.5));
-    const w = 140;
+    const w = cols === 4 ? 128 : 140;
+    const colGap = cols === 4 ? 165 : 215;
     all.forEach((u, i) => {
-      const x = WIDTH / 2 + ((i % 3) - 1) * 215;
-      const y = T + 322 + Math.floor(i / 3) * rowGap;
+      const x = WIDTH / 2 + ((i % cols) - (cols - 1) / 2) * colGap;
+      const y = T + 322 + Math.floor(i / cols) * rowGap;
       page.add(this.cardCell(u, x, y, w));
     });
   }
@@ -485,6 +488,7 @@ class TitleScene extends Phaser.Scene {
   // 카드 레벨이 적용된 체력·공격
   static levelStats(def, lv) {
     const m = 1 + CONFIG.LEVEL_STEP * ((lv || 1) - 1);
+    if (def.spell) return { hp: 0, damage: Math.round(spellDamage(def, lv)) }; // 주문: 피해만
     return { hp: Math.round(def.hp * m), damage: Math.round(def.damage * m) };
   }
 
@@ -500,8 +504,14 @@ class TitleScene extends Phaser.Scene {
       box.c.add(card);
       const st = TitleScene.levelStats(def, lv || 1);
       const range = def.projectile ? `사거리 ${def.range}` : '근접';
-      const tags = [def.flying ? '하늘을 날아요' : '', def.splash ? '범위 공격' : '', def.count ? `${def.count}마리` : '', def.targets === 'tower' ? '탑만 공격' : ''].filter(Boolean).join(' · ');
-      const lines = [
+      const tags = def.spell
+        ? [def.spell.air ? '땅·하늘 모두' : '땅 유닛만', def.spell.towerPct ? `탑에는 ${Math.round(def.spell.towerPct * 100)}%만` : '탑에는 영향 없음'].join(' · ')
+        : [def.flying ? '하늘을 날아요' : '', def.splash ? '범위 공격' : '', def.count ? `${def.count}마리` : '', def.targets === 'tower' ? '탑만 공격' : ''].filter(Boolean).join(' · ');
+      const lines = def.spell ? [
+        lv ? `레벨 ${lv} / ${CONFIG.LEVEL_MAX} · 주문 카드` : `🏆 ${u.at}에서 열려요 · 주문 카드`,
+        `${cardStatsLine(def, lv || 1)}`,
+        `에너지 ${def.cost} · 전장 어디든 놓을 수 있어요`,
+      ] : [
         lv ? `레벨 ${lv} / ${CONFIG.LEVEL_MAX}` : `🏆 ${u.at}에서 열려요`,
         `체력 ${st.hp} · 공격 ${st.damage} · 에너지 ${def.cost}`,
         `공격 간격 ${def.attackInterval}초 · ${range}`,
@@ -539,7 +549,8 @@ class TitleScene extends Phaser.Scene {
       const now = TitleScene.levelStats(def, lv);
       label = `레벨 ${lv + 1}로 올리기  🪙 ${cost}`;
       can = gold >= cost;
-      note = can ? `체력 ${now.hp} → ${nx.hp} · 공격 ${now.damage} → ${nx.damage}` : `골드가 ${cost - gold} 더 필요해요 (지금 🪙 ${gold})`;
+      const gainText = def.spell ? `피해 ${now.damage} → ${nx.damage}` : `체력 ${now.hp} → ${nx.hp} · 공격 ${now.damage} → ${nx.damage}`;
+      note = can ? gainText : `골드가 ${cost - gold} 더 필요해요 (지금 🪙 ${gold})`;
     }
     const up = createButton(this, WIDTH / 2, box.bottom - 78, 460, 90, label, () => {
       const r = PROGRESS.upgrade(u.key);
@@ -636,7 +647,7 @@ class TitleScene extends Phaser.Scene {
     const show = () => {
       const hp = Math.round(a0.hp + (a1.hp - a0.hp) * roll.k);
       const dmg = Math.round(a0.damage + (a1.damage - a0.damage) * roll.k);
-      nums.setText(`체력 ${hp}   공격 ${dmg}`);
+      nums.setText(def.spell ? `피해 ${dmg}` : `체력 ${hp}   공격 ${dmg}`);
     };
     show();
     this.tweens.add({ targets: roll, k: 1, delay: 800, duration: 700, ease: 'Cubic.easeOut', onUpdate: show, onComplete: () => { if (nums.active) nums.setColor('#7ee08a'); } });
@@ -775,6 +786,9 @@ class TitleScene extends Phaser.Scene {
     if ((r.type === 'card' || r.type === 'arena') && UNITS[r.key]) {
       icon = this.add.image(220, 0, UNITS[r.key].art);
       icon.setScale(Math.min(64 / icon.width, 64 / icon.height));
+    } else if (r.type === 'gold' && r.card && UNITS[r.card]) {
+      icon = this.add.image(220, 0, UNITS[r.card].art);
+      icon.setScale(Math.min(64 / icon.width, 64 / icon.height));
     } else {
       icon = r.type === 'gold' ? ART.fitHeight(this.add.image(220, 0, 'icon_gold'), 52)
         : this.add.text(220, 0, { card: '🃏', arena: '🏟️', title: '👑' }[r.type], { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
@@ -783,6 +797,7 @@ class TitleScene extends Phaser.Scene {
     let sub = '';
     if (r.type === 'arena') { title = `아레나 ${r.arena} · ${CONFIG.ARENAS[r.arena - 1].name}`; sub = `${PROGRESS.cardName(r.key)} 열림`; }
     if (r.type === 'title') sub = `🪙 ${r.gold}`;
+    if (r.type === 'gold' && r.card) { title = `${PROGRESS.cardName(r.card)} 열림`; sub = `주문 카드 · 🪙 ${r.gold}`; }
     const t = this.add.text(270, sub ? -14 : 0, title, {
       fontFamily: CONFIG.FONT, fontSize: '27px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 4,
     }).setOrigin(0, 0.5);

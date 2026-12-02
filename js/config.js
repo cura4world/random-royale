@@ -144,11 +144,14 @@ const CONFIG = {
     { key: 'mage', at: 30 }, { key: 'scout', at: 90 }, { key: 'griffon', at: 160 },
     { key: 'shield', at: 250, name: '방패병' }, { key: 'healer', at: 350, name: '치유사' }, { key: 'kite', at: 450, name: '연 궁수' },
     { key: 'frost', at: 600, name: '서리 마법사' }, { key: 'charger', at: 700, name: '망치 돌격병' }, { key: 'turtle', at: 800, name: '바위 거북' },
+    // RR-14 주문 카드 3장 (맨 뒤에 붙임)
+    { key: 'arrows', at: 200, name: '깃털 화살비' }, { key: 'meteor', at: 500, name: '유성 불덩이' }, { key: 'whirl', at: 750, name: '회오리 바람' },
   ],
   // 트로피 길: 칸마다 받는 것. type gold(골드) · card(카드 열림) · arena(아레나 문) · title(칭호 + 골드).
   //   card · arena 칸은 트로피가 넘는 순간 카드가 열리며 저절로 "받음", gold · title 칸은 "받기"를 눌러 받는다.
   //   칸은 최고 트로피 기준 (트로피가 조금 내려가도 넘었던 칸은 받을 수 있다).
   // ※ 순서를 바꾸거나 중간에 끼워 넣지 말 것 (진행 백업 코드가 이 순서의 비트로 받은 칸을 적는다). 새 칸은 맨 뒤에.
+  //   gold 칸의 card: 그 트로피에서 함께 열리는 카드 (보여 주기만. 실제로 여는 것은 CARD_UNLOCKS). 주문 카드 3장 (RR-14)
   ROAD: [
     { at: 30, type: 'card', key: 'mage' },
     { at: 50, type: 'gold', gold: 100 },
@@ -156,18 +159,18 @@ const CONFIG = {
     { at: 100, type: 'gold', gold: 120 },
     { at: 150, type: 'gold', gold: 140 },
     { at: 160, type: 'card', key: 'griffon' },
-    { at: 200, type: 'gold', gold: 160 },
+    { at: 200, type: 'gold', gold: 160, card: 'arrows' },
     { at: 250, type: 'arena', arena: 2, key: 'shield' },
     { at: 300, type: 'gold', gold: 200 },
     { at: 350, type: 'card', key: 'healer' },
     { at: 400, type: 'gold', gold: 220 },
     { at: 450, type: 'card', key: 'kite' },
-    { at: 500, type: 'gold', gold: 240 },
+    { at: 500, type: 'gold', gold: 240, card: 'meteor' },
     { at: 550, type: 'gold', gold: 260 },
     { at: 600, type: 'arena', arena: 3, key: 'frost' },
     { at: 650, type: 'gold', gold: 300 },
     { at: 700, type: 'card', key: 'charger' },
-    { at: 750, type: 'gold', gold: 320 },
+    { at: 750, type: 'gold', gold: 320, card: 'whirl' },
     { at: 800, type: 'card', key: 'turtle' },
     { at: 850, type: 'gold', gold: 360 },
     { at: 900, type: 'gold', gold: 400 },

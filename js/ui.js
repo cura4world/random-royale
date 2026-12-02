@@ -209,11 +209,21 @@ function createCardView(scene, x, y, key, w, showStats = false) {
   }).setOrigin(0.5);
 
   c.add([frame, icon, name, bubble, cost]);
+  if (def.spell) {
+    // 주문 카드: 틀을 보라색으로 + 오른쪽 위 "주문" 띠 (유닛 카드와 구별, RR-14)
+    frame.setTint(0xd8b6ff);
+    const tag = scene.add.text(w / 2 - 12 * k, -h / 2 + 14 * k, '주문', {
+      fontFamily: CONFIG.FONT, fontSize: Math.round(24 * k) + 'px', fontStyle: 'bold', color: '#ffffff',
+      backgroundColor: '#6a2fb8', padding: { x: Math.round(8 * k), y: Math.round(3 * k) },
+    }).setOrigin(1, 0);
+    c.add(tag);
+  }
 
   if (showStats) {
-    const stats = scene.add.text(0, L.draftStatsY * k, `체력 ${def.hp}   공격 ${def.damage}`, {
+    const stats = scene.add.text(0, L.draftStatsY * k, cardStatsLine(def), {
       fontFamily: CONFIG.FONT, fontSize: Math.round(19 * k) + 'px', color: '#ffe9a8', fontStyle: 'bold',
     }).setOrigin(0.5);
+    if (stats.width > w * 0.9) stats.setScale((w * 0.9) / stats.width); // 주문 설명 줄이 길면 카드 폭에 맞게
     const desc = scene.add.text(0, L.draftDescY * k, def.desc, {
       fontFamily: CONFIG.FONT, fontSize: Math.round(17 * k) + 'px', color: '#d6dcff', align: 'center', lineSpacing: 2,
     }).setOrigin(0.5);

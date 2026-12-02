@@ -971,7 +971,10 @@ class BattleScene extends Phaser.Scene {
       } else if (S.kind === 'whirl') {
         const left = S.pull - t0; // 이번 걸음을 시작할 때 남은 끌기 시간
         if (left > 0) this.spellPull(sp, Math.min(dt, left), Math.max(0, S.pull - sp.t) + S.stun);
-        if (sp.t >= S.pull) sp.done = true;
+        if (sp.t >= S.pull) {
+          if (S.damage > 0) this.spellHit(sp, spellDamage(sp.def, sp.lv), 0); // 다 모았을 때 아주 약한 피해 한 번
+          sp.done = true;
+        }
       } else sp.done = true;
     }
     this.spells = this.spells.filter((sp) => !sp.done);

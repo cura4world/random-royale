@@ -37,6 +37,7 @@
 //   spell.hits · time   화살비: time 초 동안 hits 번에 나눠 맞는다
 //   spell.delay · push  불덩이: delay 초 뒤 땅에 닿아 피해, 맞은 땅 유닛을 push 만큼 밀쳐 낸다 (큰 유닛은 덜)
 //   spell.pull · stun · pullSpeed  회오리: pull 초 동안 땅의 적을 가운데로 끌고(큰 유닛은 덜), 끝나고 stun 초 더 멈춤
+//                  끌기가 끝나는 순간 damage(아주 약하게)를 한 번. 탑에는 영향 없음
 //   spell.air     하늘 유닛도 맞는다     spell.towerPct  탑에는 피해의 이 비율만 (0 = 탑에 영향 없음)
 //   주문은 합체하지 않는다.
 //
@@ -330,7 +331,7 @@ const UNITS = {
   whirl: {
     name: '회오리 바람',
     cost: 3,
-    spell: { kind: 'whirl', radius: 110, damage: 0, pull: 1.2, stun: 1.0, pullSpeed: 150, air: false, towerPct: 0 },
+    spell: { kind: 'whirl', radius: 110, damage: 30, pull: 1.2, stun: 1.0, pullSpeed: 150, air: false, towerPct: 0 },
     art: 'spell_whirl_card',
     fx: 'spell_whirl_fx',
     shape: 'diamond',
@@ -356,7 +357,7 @@ function cardStatsLine(def, level = 1) {
   if (def.spell) {
     const S = def.spell;
     const dmg = Math.round(spellDamage(def, level));
-    if (S.kind === 'whirl') return `범위 ${S.radius} · 끌기 ${S.pull}초 + 멈춤 ${S.stun}초`;
+    if (S.kind === 'whirl') return `범위 ${S.radius} · 끌기 ${S.pull}초+멈춤 ${S.stun}초 · 피해 ${dmg}`;
     return `범위 ${S.radius} · 피해 ${dmg} (탑 ${Math.round(dmg * S.towerPct)})`;
   }
   const m = 1 + CONFIG.LEVEL_STEP * ((level || 1) - 1);

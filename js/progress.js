@@ -68,7 +68,11 @@ const PROGRESS = (() => {
       ? s.news.filter((n) => typeof n === 'string' && (/^arena:\d$/.test(n) || (n.startsWith('card:') && known.has(n.slice(5))))).slice(0, 30)
       : [];
     if (s.veteran) o.veteran = true;
-    syncUnlocks(o); // 최고 트로피로 넘은 칸의 카드는 열려 있어야 한다 (백업 코드로 되살렸을 때 등)
+    // 최고 트로피로 넘은 칸의 카드는 열려 있어야 한다 (백업 코드로 되살렸을 때, 새 카드가 추가된 업데이트 뒤 등).
+    //   새로 열린 카드는 로비가 "새 카드" 연출로 보여 주게 소식에 넣는다 (RR-14: 주문 카드 3장이 이미 넘은 트로피에 들어옴).
+    //   저장 버전(v)은 올리지 않는다: 올리면 업데이트 직전의 옛 앱이 새 저장을 못 읽어 처음부터 시작해 버릴 수 있다.
+    syncUnlocks(o).forEach((k) => { if (!o.news.includes(`card:${k}`)) o.news.push(`card:${k}`); });
+    o.news = o.news.slice(-30);
     return o;
   }
 

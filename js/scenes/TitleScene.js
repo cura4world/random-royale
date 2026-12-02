@@ -594,7 +594,7 @@ class TitleScene extends Phaser.Scene {
       if (!open) return;
       drawBorder(col);
       this.tweens.add({ targets: stamp, scale: 1, alpha: 1, duration: 220, ease: 'Quad.easeIn', onComplete: () => this.cameras.main.shake(140, 0.006) });
-      SOUND.play(this, 'merge_max');
+      SOUND.play(this, 'levelup');
       HAPTIC.buzz('merge');
       // 반짝이 (정해진 자리)
       for (let i = 0; i < 14; i++) {
@@ -797,7 +797,7 @@ class TitleScene extends Phaser.Scene {
     done.setScale(1.5);
     this.tweens.add({ targets: done, scale: 1, duration: 260, ease: 'Back.easeOut' });
     HAPTIC.buzz('merge');
-    SOUND.play(this, 'merge');
+    SOUND.play(this, 'coin');
     this.refreshDot();
     this.refreshHomeNote();
     this.flyCoins(x, y, got.gold || 0);
@@ -1022,6 +1022,7 @@ class TitleScene extends Phaser.Scene {
         onComplete: () => {
           coin.destroy();
           landed++;
+          SOUND.play(this, 'coin', 0.7);
           this.shownGold = landed >= n ? target : Math.min(target, this.shownGold + Math.ceil(amount / n));
           this.refreshChips();
           this.tweens.killTweensOf(chip);
@@ -1096,7 +1097,7 @@ class TitleScene extends Phaser.Scene {
               fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#7ee2a8', stroke: '#1d1f33', strokeThickness: 7,
             }).setOrigin(0.5).setScale(0);
             box.c.add(g2);
-            this.tweens.add({ targets: g2, scale: 1, delay: 420, duration: 360, ease: 'Back.easeOut', onStart: () => SOUND.play(this, 'merge') });
+            this.tweens.add({ targets: g2, scale: 1, delay: 420, duration: 360, ease: 'Back.easeOut', onStart: () => SOUND.play(this, 'coin') });
             total += got.bonus;
           }
           this.time.delayedCall(got.bonus ? 1000 : 650, () => {
@@ -1134,7 +1135,7 @@ class TitleScene extends Phaser.Scene {
     box.c.add(big);
     this.tweens.add({
       targets: big, scale: 1, alpha: 1, delay: 700, duration: 320, ease: 'Back.easeOut',
-      onStart: () => { SOUND.play(this, 'win'); HAPTIC.buzz('win'); },
+      onStart: () => { SOUND.play(this, 'new_arena'); HAPTIC.buzz('win'); },
       onComplete: () => this.cameras.main.shake(180, 0.006),
     });
     const rib = this.add.container(WIDTH / 2, 470).setAlpha(0);
@@ -1211,7 +1212,7 @@ class TitleScene extends Phaser.Scene {
           front.scaleX = 0;
           this.tweens.add({ targets: front, scaleX: 1, duration: 200, ease: 'Back.easeOut' });
           this.burst(box, WIDTH / 2, cy, 22, soon ? 0x9fb4ff : 0xffe066, 280);
-          SOUND.play(this, 'merge_max');
+          SOUND.play(this, 'new_card');
           HAPTIC.buzz('merge');
           const name = this.add.text(WIDTH / 2, cy + h / 2 + 70, PROGRESS.cardName(key), {
             fontFamily: CONFIG.FONT, fontSize: '50px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 9,

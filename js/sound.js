@@ -37,6 +37,15 @@ const SOUND = (() => {
     lose: [0.6, 500],
     draw: [0.6, 500],
     tower_down: [0.8, 500],
+    // RR-12 전용 효과음 (tools/make_sfx.py 로 합성, CC0)
+    coin: [0.55, 45],          // 동전 받기 (여러 개가 날아올 때 겹치지 않게 간격)
+    levelup: [0.75, 500],      // 레벨업 팡파르
+    new_card: [0.75, 500],     // 새 카드 징글
+    new_arena: [0.8, 500],     // 새 아레나 징글
+    ui_soft: [0.6, 40],        // 버튼 누름 (부드러운 퐁)
+    tower_wake: [0.7, 400],    // 본진 탑 깨어남
+    double_energy: [0.7, 800], // 에너지 2배 시작
+    overtime: [0.8, 800],      // 연장전 시작
   };
   // 배경음: 이름 → 음량. 효과음이 묻히지 않게 낮게.
   const MUSIC = { music_menu: 0.32, music_battle: 0.26 };

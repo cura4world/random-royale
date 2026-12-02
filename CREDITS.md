@@ -57,3 +57,21 @@
 | `music_battle` (전투) | [Determined Pursuit (epic orchestra loop)](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | Emma_MA |
 
 각 페이지에서 라이선스가 CC0인 것을 확인하고 받았다 (2026-11-28).
+
+### 랜덤 로얄이 직접 만든 소리 — CC0 (퍼블릭 도메인으로 공개)
+
+RR-12(2026-12-02)에서 녹음·외부 파일 없이 코드로 합성했다 (`tools/make_sfx.py`: 사인파·삼각파·정해진 씨앗의 잡음, 짧은 울림).
+누구나 자유롭게 써도 된다 (CC0 1.0).
+
+| 게임 속 이름 | 쓰는 곳 | 길이 |
+|---|---|---|
+| `coin` | 동전이 위 띠에 닿을 때, 트로피 길 받기, 상자 보너스, 결과 골드 | 0.45초 |
+| `levelup` | 카드 레벨업 팡파르 | 1.5초 |
+| `new_card` | 새 카드! 징글 | 1.1초 |
+| `new_arena` | 새 아레나! 징글 | 1.9초 |
+| `ui_soft` | 모든 버튼을 누르는 순간 (부드러운 퐁) | 0.09초 |
+| `tower_wake` | 본진 탑이 깨어날 때 | 0.9초 |
+| `double_energy` | 남은 30초 에너지 2배 시작 | 1.0초 |
+| `overtime` | 연장전 시작 | 1.2초 |
+
+음량은 기존 Kenney 소리와 비슷하게(통합 음량 약 −22~−25 LUFS, 최고 −6~−11 dBFS) 맞췄다.

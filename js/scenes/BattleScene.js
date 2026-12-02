@@ -163,7 +163,7 @@ class BattleScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(2700);
     this.tweens.add({ targets: txt, y: txt.y - 40, alpha: 0, duration: 1100, ease: 'Cubic.easeOut', onComplete: () => txt.destroy() });
-    SOUND.play(this, 'deck_reveal', 0.7);
+    SOUND.play(this, 'tower_wake');
   }
 
   // ---------------- 전투 시작 연출: 두 덱 VS → 3·2·1 → 시작! (약 3초) ----------------
@@ -652,8 +652,8 @@ class BattleScene extends Phaser.Scene {
       this.timerLabel.setText(look[1]).setColor(look[2]);
       this.energyMaxText.setText(st === 'normal' ? `최대\n${CONFIG.ENERGY_MAX}` : `×2\n최대 ${CONFIG.ENERGY_MAX}`);
       if (prev && this.phase === 'playing') {
-        if (st === 'double') { this.toast('에너지 2배!', '#e9b0ff', 56); SOUND.play(this, 'deck_reveal'); }
-        if (st === 'overtime') { this.toast('연장전! 먼저 탑을 깨면 승리', '#ffd23f', 44); SOUND.play(this, 'start'); }
+        if (st === 'double') { this.toast('에너지 2배!', '#e9b0ff', 56); SOUND.play(this, 'double_energy'); }
+        if (st === 'overtime') { this.toast('연장전! 먼저 탑을 깨면 승리', '#ffd23f', 44); SOUND.play(this, 'overtime'); }
       }
     }
 

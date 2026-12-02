@@ -299,6 +299,7 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
     pressed = true;
     down = true;
     draw();
+    SOUND.play(scene, 'ui_soft'); // 눌리는 순간 부드러운 '퐁' (RR-12)
     squash(0.94, 70, 'Quad.easeOut');
   });
   hit.on('pointerout', () => {

@@ -27,7 +27,7 @@ const CONFIG = {
   TOWER: {
     PROJECTILE_SPEED: 560,
     main: { HP: 2400, DAMAGE: 60, ATTACK_INTERVAL: 1.0, RANGE: 230, RADIUS: 60, SCALE: 1.08 },
-    wing: { HP: 1400, DAMAGE: 45, ATTACK_INTERVAL: 0.8, RANGE: 250, RADIUS: 48, SCALE: 0.82 },
+    wing: { HP: 1000, DAMAGE: 40, ATTACK_INTERVAL: 0.8, RANGE: 250, RADIUS: 48, SCALE: 0.82 },
   },
 
   // 전장 (게임 좌표 720 x 1040). 화면에는 폰에 맞게 배율로 그린다 (BattleScene.layoutView)
@@ -60,17 +60,18 @@ const CONFIG = {
   //   MERGE_CHANCE   자기 유닛 위에 같은 카드를 겹쳐 일부러 합체시킬 확률
   //   PUSH           거인을 낸 뒤 원거리 유닛을 뒤에 붙여 함께 밀기
   //   SMART_DRAFT    카드 고르기에서 역할(하늘 공격, 탑 공격 등)을 생각해서 고르기
+  //   LANE_SMART     공격할 길(왼쪽·오른쪽 다리)을 상대 날개 탑 체력을 보고 고를 확률 (아니면 무작위 길)
   AI: {
     THINK_INTERVAL: 0.6,     // 몇 초마다 생각할지
     DEFAULT_LEVEL: 'easy',
     LEVELS: {
       easy: {
-        label: '쉬움', MIN_GAP: 4.0, EXTRA_GAP: 3.0, REACT_CHANCE: 0.35,
-        COUNTER_CHANCE: 0.25, MERGE_CHANCE: 0, PUSH: false, SMART_DRAFT: false,
+        label: '쉬움', MIN_GAP: 2.3, EXTRA_GAP: 1.8, REACT_CHANCE: 0.55,
+        COUNTER_CHANCE: 0.45, MERGE_CHANCE: 0.1, PUSH: false, SMART_DRAFT: false, LANE_SMART: 0.5,
       },
       normal: {
         label: '보통', MIN_GAP: 2.2, EXTRA_GAP: 1.6, REACT_CHANCE: 0.7,
-        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true,
+        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.8,
       },
       // 어려움(hard)을 여기에 추가하면 연습 난이도 고르기에 자동으로 나온다
     },

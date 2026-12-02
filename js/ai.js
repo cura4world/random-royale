@@ -153,6 +153,22 @@ class EnemyAI {
     return u;
   }
 
+  // 공격할 길 (0 = 왼쪽 다리, 1 = 오른쪽 다리): 상대 날개 탑이 약한 길(깨졌으면 그 길로 본진을 노림).
+  //   LANE_SMART 확률로 판단, 아니면 무작위. 에너지가 넉넉하면(9 이상) 보통 난이도는 반대 길로 나눠 내기도 한다.
+  chooseLane() {
+    const foe = this.scene.towers[this.foe];
+    // 상대 탑의 화면 왼쪽 날개(idx 1)·오른쪽 날개(idx 2)
+    const hp = [foe[1].alive ? foe[1].hp : 0, foe[2].alive ? foe[2].hp : 0];
+    if (Math.random() >= this.level.LANE_SMART) return Math.random() < 0.5 ? 0 : 1;
+    let lane = hp[0] < hp[1] ? 0 : hp[1] < hp[0] ? 1 : (Math.random() < 0.5 ? 0 : 1);
+    if (this.level.PUSH && this.energy >= 9 && this.lastLane !== undefined && Math.random() < 0.35) lane = 1 - this.lastLane;
+    return lane;
+  }
+
+  laneX(lane) {
+    return CONFIG.LAYOUT.BRIDGES[lane];
+  }
+
   // 이번에 낼 카드와 자리
   decide() {
     const z = this.zone;
@@ -160,9 +176,9 @@ class EnemyAI {
     const R = CONFIG.LAYOUT.RIVER_Y;
     const affordable = (k) => this.energy >= UNITS[k].cost;
 
-    // 1) 다가오는 상대 유닛에 맞대응 (강을 넘어 내 쪽으로 200 이내)
+    // 1) 다가오는 상대 유닛에 맞대응 (내 쪽 강가 너머 150 안까지 온 적): 그 적이 오는 길 앞에
     const threats = this.scene.units.filter((u) => u.alive && u.team === this.foe &&
-      (this.team === 'enemy' ? u.y < R + 200 : u.y > R - 200));
+      (this.team === 'enemy' ? u.y < R + 150 : u.y > R - 150));
     if (threats.length && Math.random() < lv.REACT_CHANCE) {
       // 내 탑에 가장 가까운 위협
       const t = threats.reduce((a, b) => ((a.y - b.y) * this.back > 0 ? a : b));
@@ -172,8 +188,13 @@ class EnemyAI {
         if (counters.length) key = Phaser.Utils.Array.GetRandom(counters);
       }
       if (affordable(key)) {
-        const back = UNITS[key].projectile ? 230 : 150; // 원거리는 조금 뒤에서
-        return { key, x: t.x + Phaser.Math.Between(-60, 60), y: t.y + this.back * back, fromQueue: key === this.nextKey };
+        const back = UNITS[key].projectile ? 200 : 120; // 원거리는 조금 뒤에서
+        // 아직 강 건너에 있는 적이면 그 적이 건너올 다리 앞에
+        const crossing = this.team === 'enemy' ? t.y > R : t.y < R;
+        const lane = Math.abs(t.x - this.laneX(0)) < Math.abs(t.x - this.laneX(1)) ? 0 : 1;
+        const x = crossing ? this.laneX(lane) + Phaser.Math.Between(-40, 40) : t.x + Phaser.Math.Between(-50, 50);
+        const y = crossing ? R + this.back * (CONFIG.LAYOUT.RIVER_HALF + back) : t.y + this.back * back;
+        return { key, x, y, fromQueue: key === this.nextKey };
       }
     }
 
@@ -187,19 +208,20 @@ class EnemyAI {
       }
     }
 
-    // 3) 예정된 카드를 에너지가 모이면 낸다
+    // 3) 예정된 카드를 에너지가 모이면 고른 길에 낸다
     const def = UNITS[this.nextKey];
     if (this.energy < Math.min(CONFIG.ENERGY_MAX, def.cost + this.reserve)) return null;
-    const margin = 40;
-    const backY = this.team === 'enemy' ? z.y + 120 : z.y + z.h - 120;
+    const lane = this.chooseLane();
+    this.lastLane = lane;
+    const lx = this.laneX(lane);
+    // 내 진영 깊이: 0 = 강가, 1 = 맨 뒤
+    const depthY = (f) => (this.team === 'enemy' ? z.y + z.h * (1 - f) : z.y + z.h * f);
     if (lv.PUSH && def.targets === 'tower') {
-      // 거인은 뒤쪽 가운데 근처에서 출발 (뒤에 붙일 시간을 번다)
-      return { key: this.nextKey, x: CONFIG.WIDTH / 2 + Phaser.Math.Between(-120, 120), y: backY, fromQueue: true };
+      // 거인은 그 길의 뒤쪽에서 출발 (뒤에 붙일 시간을 번다)
+      return { key: this.nextKey, x: lx + Phaser.Math.Between(-50, 50), y: depthY(0.72), fromQueue: true };
     }
-    // 아니면 진영 안 아무 곳 (내 탑 쪽 70% 안에서)
-    const y = this.team === 'enemy'
-      ? Phaser.Math.Between(z.y + margin, z.y + z.h * 0.7)
-      : Phaser.Math.Between(z.y + z.h * 0.3, z.y + z.h - margin);
-    return { key: this.nextKey, x: Phaser.Math.Between(z.x + margin, z.x + z.w - margin), y, fromQueue: true };
+    // 원거리는 조금 뒤, 근접은 앞쪽 (그 길 둘레)
+    const f = def.projectile ? Phaser.Math.FloatBetween(0.4, 0.7) : Phaser.Math.FloatBetween(0.15, 0.5);
+    return { key: this.nextKey, x: lx + Phaser.Math.Between(-70, 70), y: depthY(f), fromQueue: true };
   }
 }

@@ -29,6 +29,7 @@ class BattleScene extends Phaser.Scene {
     this.levels = data.levels || null;
     this.units = [];
     this.projectiles = [];
+    this.spells = [];     // 진행 중인 주문 (RR-14)
     this.energy = CONFIG.ENERGY_START;
     this.timeLeft = CONFIG.MATCH_SECONDS;
     this.phase = 'intro'; // intro(VS·3·2·1) → playing → ending → (결과 화면)
@@ -663,6 +664,7 @@ class BattleScene extends Phaser.Scene {
   // 손에 든 카드 한 장: 얼굴·상반신을 크게 (ART.faceCrop), 이름은 작게, 에너지 비용은 아래 가운데 둥근 배지
   handCard(x, y, key, w, h) {
     const def = UNITS[key];
+    const spell = !!def.spell; // 주문 카드는 보라색 틀 + "주문" 띠 (유닛 카드와 구별)
     const c = this.add.container(x, y);
     const k = w / 160;
     const g = this.add.graphics();
@@ -670,17 +672,17 @@ class BattleScene extends Phaser.Scene {
     g.fillRoundedRect(-w / 2 + 3, -h / 2 + 6, w, h, 18 * k);
     g.fillStyle(0x1d1f33, 1);
     g.fillRoundedRect(-w / 2, -h / 2, w, h, 18 * k);
-    g.fillStyle(0x3a5fc0, 1);
+    g.fillStyle(spell ? 0x8a43d6 : 0x3a5fc0, 1);
     g.fillRoundedRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 15 * k);
-    // 그림 창 (위가 밝은 하늘색)
+    // 그림 창 (위가 밝은 하늘색, 주문은 연보라)
     const pad = 9 * k;
     const winW = w - pad * 2;
     const winH = winW;
     const wx = -w / 2 + pad;
     const wy = -h / 2 + pad;
-    g.fillStyle(0x86c7f2, 1);
+    g.fillStyle(spell ? 0xd7b8ff : 0x86c7f2, 1);
     g.fillRoundedRect(wx, wy, winW, winH, 11 * k);
-    g.fillStyle(0x5f9fe0, 1);
+    g.fillStyle(spell ? 0xb48af0 : 0x5f9fe0, 1);
     g.fillRoundedRect(wx, wy + winH * 0.55, winW, winH * 0.45, { tl: 0, tr: 0, bl: 11 * k, br: 11 * k });
     c.add(g);
     const img = this.add.image(0, 0, def.art);
@@ -709,6 +711,14 @@ class BattleScene extends Phaser.Scene {
     }).setOrigin(0.5);
     const frame = this.add.rectangle(0, 0, w, h, 0x000000, 0);
     c.add([strip, name, rim, badge, cost]);
+    if (spell) {
+      // "주문" 띠 (그림 창 오른쪽 위)
+      const tag = this.add.text(wx + winW + 2, wy - 2, '주문', {
+        fontFamily: CONFIG.FONT, fontSize: Math.round(15 * k) + 'px', fontStyle: 'bold', color: '#ffffff',
+        backgroundColor: '#6a2fb8', padding: { x: Math.round(6 * k), y: Math.round(2 * k) },
+      }).setOrigin(1, 0);
+      c.add(tag);
+    }
     // 카드 레벨 배지 (혼자 하기, 레벨 2 이상이면 색으로)
     if (this.levels) {
       const lv = this.levelOf('player', key);
@@ -787,6 +797,7 @@ class BattleScene extends Phaser.Scene {
     const card = this.cardViews[slot];
     const def = UNITS[card.key];
     const wp = this.toWorld(pointer);
+    if (def.spell) return this.startSpellDrag(slot, card, def, wp, pointer);
 
     const ghost = this.add.container(wp.x, wp.y).setDepth(3500);
     const r = unitArtR(def);
@@ -811,6 +822,21 @@ class BattleScene extends Phaser.Scene {
     this.moveDrag(pointer);
   }
 
+  // 주문 카드 끌기: 놓을 자리에 범위 원을 미리 보여 준다 (전장 어디든)
+  startSpellDrag(slot, card, def, wp, pointer) {
+    const R = def.spell.radius;
+    const ghost = this.add.container(wp.x, wp.y).setDepth(3500);
+    const ok = this.add.circle(0, 0, R, 0xffffff, 0.16).setStrokeStyle(4, 0xffffff, 0.85);
+    const bad = this.add.circle(0, 0, R, 0xff5a5a, 0.16).setStrokeStyle(4, 0xff7070, 0.9).setVisible(false);
+    const icon = this.add.image(0, 0, def.art);
+    icon.setScale(Math.min(72 / icon.width, 72 / icon.height)).setAlpha(0.9);
+    ghost.add([ok, bad, icon]);
+    this.drag = { slot, key: card.key, ghost, imgs: [], spellLook: { ok, bad, icon }, pointerId: pointer.id, valid: false, x: wp.x, y: wp.y };
+    SOUND.play(this, 'card_drag');
+    card.y = card.homeY - 16;
+    this.moveDrag(pointer);
+  }
+
   moveDrag(p) {
     const d = this.drag;
     if (!d || p.id !== d.pointerId) return;
@@ -821,6 +847,12 @@ class BattleScene extends Phaser.Scene {
     d.y = wp.y + offset;
     d.ghost.setPosition(d.x, d.y);
     const enoughEnergy = this.energy >= UNITS[d.key].cost;
+    if (d.spellLook) {
+      d.valid = this.inField(d.x, d.y) && enoughEnergy;
+      d.spellLook.ok.setVisible(d.valid);
+      d.spellLook.bad.setVisible(!d.valid);
+      return;
+    }
     d.valid = this.inZone('player', d.x, d.y) && enoughEnergy;
     d.imgs.forEach((img) => (d.valid ? img.clearTint() : img.setTint(0xff7070)));
   }
@@ -838,8 +870,8 @@ class BattleScene extends Phaser.Scene {
     if (d.y > CONFIG.LAYOUT.ARENA_BOTTOM) return; // 카드 칸으로 되돌려 놓음 = 취소
 
     const def = UNITS[d.key];
-    if (!this.inZone('player', d.x, d.y)) {
-      this.toast('내 진영(아래쪽)에만 놓을 수 있어요', '#ffb0b0', 30);
+    if (def.spell ? !this.inField(d.x, d.y) : !this.inZone('player', d.x, d.y)) {
+      this.toast(def.spell ? '전장 안에 놓아 주세요' : '내 진영(아래쪽)에만 놓을 수 있어요', '#ffb0b0', 30);
       SOUND.play(this, 'invalid');
       HAPTIC.buzz('invalid');
       return;
@@ -858,7 +890,7 @@ class BattleScene extends Phaser.Scene {
   // 내 카드 내기. 혼자 하기는 바로 소환, 친구 대결은 js/duel.js 가 처리 (방장: 양쪽 같은 지연 뒤 소환 / 상대 폰: 방장에게 요청)
   deploy(key, x, y, slot = this.cycle.slotOf(key)) {
     if (this.duel) return this.duel.localDeploy(key, x, y, slot);
-    if (this.spawnUnit(key, 'player', x, y)) {
+    if (this.playCard(key, 'player', x, y)) {
       this.energy -= UNITS[key].cost;
       if (slot >= 0) this.playSlot(slot);
     }
@@ -892,6 +924,186 @@ class BattleScene extends Phaser.Scene {
   inZone(team, x, y) {
     const z = team === 'player' ? CONFIG.LAYOUT.PLAYER_ZONE : CONFIG.LAYOUT.ENEMY_ZONE;
     return x >= z.x && x <= z.x + z.w && y >= z.y && y <= z.y + z.h;
+  }
+
+  // 주문을 놓을 수 있는 곳: 전장 안 어디든 (RR-14)
+  inField(x, y) {
+    const L = CONFIG.LAYOUT;
+    return x >= 0 && x <= CONFIG.WIDTH && y >= L.ARENA_TOP && y <= L.ARENA_BOTTOM;
+  }
+
+  // 카드 한 장 내기: 유닛은 소환, 주문은 그 자리에 효과 (플레이어·컴퓨터·친구 대결 방장이 모두 이것을 쓴다)
+  playCard(key, team, x, y) {
+    return isSpell(key) ? this.castSpell(key, team, x, y) : this.spawnUnit(key, team, x, y);
+  }
+
+  // ---------------- 주문 (RR-14) ----------------
+  // 판정은 여기(updateSpells)에서 dt 로 진행한다 → 고정 씨앗 자동 대전에서도 같은 결과. 연출은 spellFx (판정과 상관없음)
+  castSpell(key, team, x, y) {
+    const def = UNITS[key];
+    if (!def || !def.spell || this.phase !== 'playing' || !this.inField(x, y)) return null;
+    const sp = { key, def, team, x, y, t: 0, hit: 0, done: false, lv: this.levelOf(team, key) };
+    this.spells.push(sp);
+    this.stats[team].spawned += 1; // 카드 한 장 = 1번
+    this.netEvent('sp', key, team, x, y);
+    this.spellFx(key, team, x, y);
+    return sp;
+  }
+
+  updateSpells(dt) {
+    if (!this.spells.length) return;
+    for (const sp of this.spells) {
+      const S = sp.def.spell;
+      const t0 = sp.t;
+      sp.t += dt;
+      if (S.kind === 'arrows') {
+        // time 초 동안 hits 번에 나눠서 (0.2 · 0.4 · 0.6초)
+        while (sp.hit < S.hits && sp.t >= (S.time * (sp.hit + 1)) / S.hits) {
+          sp.hit += 1;
+          this.spellHit(sp, spellDamage(sp.def, sp.lv) / S.hits, 0);
+        }
+        if (sp.hit >= S.hits) sp.done = true;
+      } else if (S.kind === 'meteor') {
+        if (sp.t >= S.delay) {
+          this.spellHit(sp, spellDamage(sp.def, sp.lv), S.push);
+          sp.done = true;
+        }
+      } else if (S.kind === 'whirl') {
+        const left = S.pull - t0; // 이번 걸음을 시작할 때 남은 끌기 시간
+        if (left > 0) this.spellPull(sp, Math.min(dt, left), Math.max(0, S.pull - sp.t) + S.stun);
+        if (sp.t >= S.pull) sp.done = true;
+      } else sp.done = true;
+    }
+    this.spells = this.spells.filter((sp) => !sp.done);
+  }
+
+  // 범위 안의 적에게 피해 (+ 밀쳐 내기). 탑은 towerPct 만큼만
+  spellHit(sp, dmg, push) {
+    const S = sp.def.spell;
+    const foe = sp.team === 'player' ? 'enemy' : 'player';
+    const amount = Math.round(dmg);
+    for (const u of this.units.slice()) {
+      if (!u.alive || u.team !== foe) continue;
+      if (u.flying && !S.air) continue;
+      const d = Phaser.Math.Distance.Between(sp.x, sp.y, u.x, u.y);
+      if (d - u.radius > S.radius) continue;
+      if (amount > 0) u.takeDamage(amount);
+      if (push && u.alive && !u.flying) {
+        const k = push * Math.min(1, 26 / u.radius); // 큰 유닛은 덜 밀린다
+        const nx = d > 0.01 ? (u.x - sp.x) / d : 0;
+        const ny = d > 0.01 ? (u.y - sp.y) / d : (foe === 'enemy' ? -1 : 1);
+        u.x += nx * k;
+        u.y += ny * k;
+      }
+    }
+    if (S.towerPct > 0 && amount > 0) {
+      for (const t of this.towers[foe]) {
+        if (!t.alive) continue;
+        const d = Phaser.Math.Distance.Between(sp.x, sp.y, t.x, t.y);
+        if (d - t.radius <= S.radius) t.takeDamage(Math.round(amount * S.towerPct));
+      }
+    }
+  }
+
+  // 회오리: 범위 안 땅의 적을 가운데로 끌고, 멈춤 시간을 건다 (큰 유닛은 덜 끌린다)
+  spellPull(sp, dt, stunFor) {
+    const S = sp.def.spell;
+    const foe = sp.team === 'player' ? 'enemy' : 'player';
+    for (const u of this.units) {
+      if (!u.alive || u.team !== foe || u.flying) continue;
+      const dx = sp.x - u.x;
+      const dy = sp.y - u.y;
+      const d = Math.hypot(dx, dy);
+      if (d - u.radius > S.radius) continue;
+      u.stunT = Math.max(u.stunT, stunFor);
+      u.walkRun = 0;
+      u.charging = false;
+      if (d < 1) continue;
+      const step = Math.min(d, S.pullSpeed * Phaser.Math.Clamp(24 / u.radius, 0.4, 1) * dt);
+      u.x += (dx / d) * step;
+      u.y += (dy / d) * step;
+    }
+  }
+
+  // 주문 연출 (판정과 상관없음, 무작위 없음). 친구 대결의 상대 폰도 이것으로 같은 모양을 그린다
+  spellFx(key, team, x, y) {
+    const def = UNITS[key];
+    const S = def.spell;
+    const col = CONFIG.COLORS[team];
+    const total = S.kind === 'arrows' ? S.time + 0.4 : S.kind === 'meteor' ? S.delay + 0.3 : S.pull + S.stun;
+    // 바닥에 범위 원 (팀 색)
+    const area = this.add.graphics().setDepth(-3);
+    area.fillStyle(col, 0.13);
+    area.fillCircle(x, y, S.radius);
+    area.lineStyle(4, col, 0.7);
+    area.strokeCircle(x, y, S.radius);
+    area.setAlpha(0);
+    this.tweens.add({ targets: area, alpha: 1, duration: 120 });
+    this.tweens.add({ targets: area, alpha: 0, delay: total * 1000, duration: 300, onComplete: () => area.destroy() });
+    if (S.kind === 'arrows') this.arrowsFx(def, x, y);
+    else if (S.kind === 'meteor') this.meteorFx(def, x, y);
+    else if (S.kind === 'whirl') this.whirlFx(def, x, y);
+  }
+
+  // 화살비: 화살 15개가 원 안 정해진 자리(해바라기 씨 배열)에 0.6초에 걸쳐 쏟아진다
+  arrowsFx(def, x, y) {
+    const S = def.spell;
+    const n = 15;
+    SOUND.play(this, 'arrow_shoot');
+    for (let i = 0; i < n; i++) {
+      const r = S.radius * 0.9 * Math.sqrt((i + 0.5) / n);
+      const a = i * 2.39996;
+      const ax = x + Math.cos(a) * r;
+      const ay = y + Math.sin(a) * r;
+      const arrow = this.add.image(ax, ay - 170, def.fx).setDepth(1600).setAlpha(0);
+      arrow.setScale(52 / arrow.height);
+      const delay = (i / n) * S.time * 900;
+      this.tweens.add({ targets: arrow, y: ay, alpha: 1, delay, duration: 150, ease: 'Quad.easeIn', onComplete: () => {
+        arrow.setDepth(ay);
+        this.tweens.add({ targets: arrow, alpha: 0, delay: 260, duration: 240, onComplete: () => arrow.destroy() });
+      } });
+    }
+    for (let k = 1; k <= S.hits; k++) this.time.delayedCall((S.time * k / S.hits) * 1000, () => SOUND.play(this, 'arrow_hit'));
+  }
+
+  // 불덩이: 그림 그대로의 각도로 왼쪽 위에서 오른쪽 아래로 비스듬히 떨어져 땅에 닿으면 폭발
+  meteorFx(def, x, y) {
+    const S = def.spell;
+    const ms = S.delay * 1000;
+    SOUND.play(this, 'fire_cast');
+    const shadow = this.add.ellipse(x, y, S.radius * 1.6, S.radius * 0.7, 0x000000, 0.0).setDepth(-2);
+    this.tweens.add({ targets: shadow, fillAlpha: 0.35, scale: { from: 0.4, to: 1 }, duration: ms, ease: 'Quad.easeIn' });
+    const m = this.add.image(x - 230, y - 330, def.fx).setOrigin(0.62, 0.72).setDepth(2600);
+    m.setScale(150 / m.height * 0.8);
+    this.tweens.add({ targets: m, x, y, scale: 150 / m.height, duration: ms, ease: 'Quad.easeIn', onComplete: () => {
+      m.destroy();
+      shadow.destroy();
+      SOUND.play(this, 'fire_boom');
+      this.impact(0.007, 140);
+      this.ring(x, y, 0xffffff, 30, S.radius * 2.6, 300, 2500);
+      this.ring(x, y, 0xff7b29, 20, S.radius * 3.2, 520, 2500);
+      // 불티: 정해진 8방향
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + 0.2;
+        const p = this.add.image(x, y, 'fx_spark').setDepth(2500).setTint(i % 2 ? 0xffd23f : 0xff4a2e).setScale(1.3);
+        this.tweens.add({ targets: p, x: x + Math.cos(a) * S.radius * 1.3, y: y + Math.sin(a) * S.radius * 1.0, alpha: 0, scale: 0.2, duration: 420, ease: 'Cubic.easeOut', onComplete: () => p.destroy() });
+      }
+      // 그을린 자국
+      const scorch = this.add.ellipse(x, y, S.radius * 1.5, S.radius * 0.9, 0x2a1a10, 0.4).setDepth(-2);
+      this.tweens.add({ targets: scorch, alpha: 0, delay: 600, duration: 900, onComplete: () => scorch.destroy() });
+    } });
+  }
+
+  // 회오리: 위에서 본 소용돌이가 돌면서 커졌다가(끌기), 멈춤 동안 옅어지며 작아진다
+  whirlFx(def, x, y) {
+    const S = def.spell;
+    SOUND.play(this, 'double_energy', 0.5);
+    const w = this.add.image(x, y, def.fx).setDepth(-4).setAlpha(0.9);
+    const full = (S.radius * 2.1) / w.width;
+    w.setScale(full * 0.2);
+    this.tweens.add({ targets: w, scale: full, duration: 260, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: w, angle: -900, duration: (S.pull + S.stun) * 1000, ease: 'Sine.easeOut' });
+    this.tweens.add({ targets: w, scale: full * 0.55, alpha: 0, delay: S.pull * 1000, duration: S.stun * 1000, ease: 'Quad.easeIn', onComplete: () => w.destroy() });
   }
 
   // ---------------- 유닛 · 발사체 ----------------
@@ -1087,8 +1299,8 @@ class BattleScene extends Phaser.Scene {
   }
 
   // 친구 대결 방장 폰: 상대 폰에 보여 줄 일(공격, 피해, 쓰러짐, 합체, 범위 폭발)을 모은다. 혼자 하기에서는 아무것도 안 함
-  netEvent(type, a, b, c) {
-    if (this.duel && this.duel.event) this.duel.event(type, a, b, c);
+  netEvent(type, a, b, c, d) {
+    if (this.duel && this.duel.event) this.duel.event(type, a, b, c, d);
   }
 
   // 겹친 유닛 밀어내기 + 같은 유닛끼리 닿으면 합체
@@ -1388,6 +1600,7 @@ class BattleScene extends Phaser.Scene {
 
     if (this.phase !== 'intro') {
       for (const u of this.units) u.update(dt);
+      this.updateSpells(dt);
       this.resolveContacts();
       for (const t of this.towerList) t.update(dt);
       this.updateProjectiles(dt);

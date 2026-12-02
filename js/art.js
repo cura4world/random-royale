@@ -352,6 +352,30 @@ const ART = (() => {
     });
   });
 
+  // ---------- 등록: 주문 효과 (RR-14, 그림이 없을 때만 도형) ----------
+  register('spell_arrows_fx', 14, 72, (g) => {
+    g.lineStyle(4, 0x7a4a22, 1);
+    g.lineBetween(7, 2, 7, 58);
+    g.fillStyle(0xc9d3e0, 1);
+    g.fillTriangle(1, 56, 13, 56, 7, 71);
+  });
+  register('spell_meteor_fx', 80, 100, (g) => {
+    g.fillStyle(0xff7b29, 0.8);
+    g.fillTriangle(4, 4, 70, 50, 30, 80);
+    g.fillStyle(0x8a6a50, 1);
+    g.fillCircle(52, 72, 22);
+    g.lineStyle(4, OUTLINE, 1);
+    g.strokeCircle(52, 72, 22);
+  });
+  register('spell_whirl_fx', 128, 128, (g) => {
+    for (let i = 0; i < 4; i++) {
+      g.lineStyle(10 - i * 2, 0x5fd3e6, 0.9 - i * 0.15);
+      g.beginPath();
+      g.arc(64, 64, 58 - i * 13, i * 0.8, i * 0.8 + Math.PI * 1.4, false);
+      g.strokePath();
+    }
+  });
+
   // ---------- 등록: 발사체 ----------
   register('proj_arrow', 48, 12, (g) => {
     g.lineStyle(4, 0x7a4a22, 1);
@@ -619,6 +643,10 @@ const ART = (() => {
     unit_kite: { cx: 0.43, y: 0.12, s: 0.52 },
     unit_turtle: { cx: 0.36, y: 0.30, s: 0.55 },
     unit_turtle_baby: { cx: 0.33, y: 0.30, s: 0.58 },
+    // 주문 카드 그림은 정사각형에 가까워서 거의 통째로
+    spell_arrows_card: { cx: 0.5, y: 0.0, s: 1.0 },
+    spell_meteor_card: { cx: 0.5, y: 0.0, s: 1.0 },
+    spell_whirl_card: { cx: 0.5, y: 0.06, s: 0.86 },
   };
   const DEFAULT_FACE = { cx: 0.5, y: 0.03, s: 0.55 };
   const faceOf = (unitKey) => FACE[(UNITS[unitKey] || {}).art] || DEFAULT_FACE;

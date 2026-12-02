@@ -30,6 +30,16 @@
 //   deathSpawn {key, count}  쓰러지면 key 유닛 count 마리가 나온다 (바위 거북 → 아기 거북)
 //   token    true  카드가 아닌 딸림 유닛: 드래프트·카드 탭에 나오지 않는다
 //
+// 주문 카드 (RR-14): spell 칸이 있으면 유닛을 부르지 않고, 전장 어디든(강 건너 상대 진영 포함) 놓은 자리에 효과가 난다.
+//   spell.kind    'arrows' 화살비 · 'meteor' 불덩이 · 'whirl' 회오리
+//   spell.radius  범위 반지름 (원 가운데 ~ 유닛 가장자리)
+//   spell.damage  피해 (화살비는 hits 번에 나눈 합). 카드 레벨이 붙으면 레벨마다 +8% (혼자 하기만)
+//   spell.hits · time   화살비: time 초 동안 hits 번에 나눠 맞는다
+//   spell.delay · push  불덩이: delay 초 뒤 땅에 닿아 피해, 맞은 땅 유닛을 push 만큼 밀쳐 낸다 (큰 유닛은 덜)
+//   spell.pull · stun · pullSpeed  회오리: pull 초 동안 땅의 적을 가운데로 끌고(큰 유닛은 덜), 끝나고 stun 초 더 멈춤
+//   spell.air     하늘 유닛도 맞는다     spell.towerPct  탑에는 피해의 이 비율만 (0 = 탑에 영향 없음)
+//   주문은 합체하지 않는다.
+//
 // ※ 새 유닛은 늘 맨 뒤에 붙인다 (친구 대결이 이 순서의 번호로 유닛 종류를 주고받는다)
 
 const UNITS = {
@@ -291,4 +301,64 @@ const UNITS = {
     desc: '바위 거북이 남긴 아기',
     goodVs: [],
   },
+
+  // ---------------- 주문 카드 (RR-14) ----------------
+  arrows: {
+    name: '깃털 화살비',
+    cost: 3,
+    spell: { kind: 'arrows', radius: 120, damage: 110, hits: 3, time: 0.6, air: true, towerPct: 0.35 },
+    art: 'spell_arrows_card',
+    fx: 'spell_arrows_fx',
+    shape: 'diamond',
+    color: 0x9fd3ff,
+    desc: '넓은 범위에 화살비\n땅·하늘 모두 약한 피해',
+    goodVs: ['scout', 'archer', 'healer', 'mage', 'kite', 'frost'],
+  },
+
+  meteor: {
+    name: '유성 불덩이',
+    cost: 4,
+    spell: { kind: 'meteor', radius: 70, damage: 330, delay: 0.55, push: 25, air: true, towerPct: 0.35 },
+    art: 'spell_meteor_card',
+    fx: 'spell_meteor_fx',
+    shape: 'circle',
+    color: 0xff7b29,
+    desc: '좁은 범위에 큰 피해\n맞은 적을 살짝 밀쳐 내요',
+    goodVs: ['mage', 'archer', 'healer', 'frost', 'charger', 'shield'],
+  },
+
+  whirl: {
+    name: '회오리 바람',
+    cost: 3,
+    spell: { kind: 'whirl', radius: 110, damage: 0, pull: 1.2, stun: 1.0, pullSpeed: 150, air: false, towerPct: 0 },
+    art: 'spell_whirl_card',
+    fx: 'spell_whirl_fx',
+    shape: 'diamond',
+    color: 0x5fd3e6,
+    desc: '땅의 적을 가운데로 모아\n잠깐 멈추게 해요 (큰 유닛은 덜)',
+    goodVs: ['giant', 'charger', 'swordsman', 'turtle'],
+  },
 };
+
+// 주문 카드인가 (RR-14)
+function isSpell(key) {
+  const d = UNITS[key];
+  return !!(d && d.spell);
+}
+
+// 주문 피해: 기본 × 카드 레벨 배율 (1 + 0.08 × (레벨 − 1)). 친구 대결·자동 대전은 레벨 1
+function spellDamage(def, level = 1) {
+  return def.spell.damage * (1 + CONFIG.LEVEL_STEP * ((level || 1) - 1));
+}
+
+// 카드 설명 한 줄: 주문은 범위·피해, 유닛은 체력·공격 (카드 고르기·카드 탭)
+function cardStatsLine(def, level = 1) {
+  if (def.spell) {
+    const S = def.spell;
+    const dmg = Math.round(spellDamage(def, level));
+    if (S.kind === 'whirl') return `범위 ${S.radius} · 끌기 ${S.pull}초 + 멈춤 ${S.stun}초`;
+    return `범위 ${S.radius} · 피해 ${dmg} (탑 ${Math.round(dmg * S.towerPct)})`;
+  }
+  const m = 1 + CONFIG.LEVEL_STEP * ((level || 1) - 1);
+  return `체력 ${Math.round(def.hp * m)}   공격 ${Math.round(def.damage * m)}`;
+}

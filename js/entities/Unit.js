@@ -68,6 +68,7 @@ class Unit {
     this.shieldHp = 0;               // 방패 체력 (방패병)
     this.slowT = 0;                  // 느려진 남은 시간 (서리 마법사에게 맞음)
     this.slowPct = 0;
+    this.stunT = 0;                  // 멈춘 남은 시간 (회오리 바람에 잡힘): 움직이지도 공격하지도 않는다
     this.walkRun = 0;                // 쉬지 않고 걸은 시간 (망치 돌격병)
     this.charging = false;           // 돌격 중
     this.healTimer = this.def.heal ? this.def.heal.every : 0;
@@ -242,6 +243,13 @@ class Unit {
   step(dt) {
     const slowF = this.slowT > 0 ? 1 - this.slowPct : 1;
     if (this.slowT > 0) this.slowT = Math.max(0, this.slowT - dt);
+    // 회오리 바람에 잡혀 멈춤 (주문이 없는 판에서는 늘 0 → 계산이 예전과 같다)
+    if (this.stunT > 0) {
+      this.stunT = Math.max(0, this.stunT - dt);
+      this.walkRun = 0;
+      this.charging = false;
+      return false;
+    }
     if (this.attackTimer > 0) this.attackTimer -= dt * slowF; // 느려지면 공격도 느리게
     // 치유사: every 초마다 둘레 아군 회복 (나온 직후에도 시계는 돈다)
     if (this.def.heal) {
@@ -367,6 +375,10 @@ class Unit {
       sx -= Math.sin((this.flapT + off) * 2) * 0.015;
       tilt += this.lean;
     }
+    // 회오리에 잡혀 멈춘 동안: 어질어질 흔들림 + 머리 위 별 (친구 폰은 상태 비트 8)
+    const stunned = this.stunT > 0 || !!(this.netSt & 8);
+    if (stunned) tilt += Math.sin(this.clock * 16 + off) * 9;
+    this.stunLook(stunned);
     p.bob = bob;
     p.sx = sx;
     p.sy = sy;
@@ -386,6 +398,20 @@ class Unit {
     else if (this.slowLook) this.sprite.clearTint();
     this.slowLook = slowed;
     this.renderPose();
+  }
+
+  // 멈춤 표시 (머리 위에 도는 별). 처음 멈출 때 만든다
+  stunLook(on) {
+    if (!on && !this.stunIcon) return;
+    if (!this.stunIcon) {
+      this.stunIcon = this.scene.add.text(0, 0, '💫', { fontSize: '26px', padding: { x: 6, y: 6 } }).setOrigin(0.5);
+      this.container.add(this.stunIcon);
+    }
+    this.stunIcon.setVisible(on);
+    if (on) {
+      this.stunIcon.setPosition(0, this.spriteBaseY - this.halfH - 14);
+      this.stunIcon.setAngle(this.clock * 240);
+    }
   }
 
   // 자세 층을 모두 더해 그림에 적용한다 (그림을 움직이는 곳은 여기 한 곳)
@@ -563,7 +589,8 @@ class Unit {
       this.key === other.key &&
       this.tier === other.tier &&
       this.tier < CONFIG.MERGE.MAX_TIER &&
-      !this.def.noMerge;             // 정찰대처럼 여러 마리가 나오는 유닛은 합체하지 않음
+      !this.def.noMerge &&           // 정찰대처럼 여러 마리가 나오는 유닛은 합체하지 않음
+      !(this.stunT > 0) && !(other.stunT > 0); // 회오리에 끌려와 붙은 유닛끼리는 합체하지 않음
   }
 
   // other 를 흡수해서 한 단계 위 유닛이 된다.

@@ -92,7 +92,10 @@ class Unit {
     this.lastStep = null;
 
     this.container = scene.add.container(x, y);
+    // 단계 C(코드로 입체감): 발밑 그림자 + 테두리 빛(그림 뒤에 밝은 같은 그림을 살짝 크게, 왼쪽 위로 비켜 깔아 빛 받은 가장자리처럼)
+    this.shadow = scene.add.image(0, 0, 'fx_shadow');
     this.base = scene.add.image(0, 0, 'unit_base_' + team);
+    this.rim = scene.add.image(0, 0, this.def.art).setTintFill(0xfff6d8).setAlpha(0.55);
     this.sprite = scene.add.image(0, 0, this.def.art);
     this.hpBg = scene.add.rectangle(0, 0, 10, 9, 0x1d1f33).setOrigin(0, 0.5);
     this.hpFill = scene.add.rectangle(0, 0, 10, 5, CONFIG.COLORS[team]).setOrigin(0, 0.5);
@@ -101,7 +104,7 @@ class Unit {
     }).setOrigin(0.5);
     // 방패 체력 바 (체력 바 위 하늘색 줄)
     this.shBar = scene.add.rectangle(0, 0, 10, 4, 0x8fe3ff).setOrigin(0, 0.5).setVisible(false);
-    this.container.add([this.base, this.sprite, this.hpBg, this.hpFill, this.shBar, this.tierText]);
+    this.container.add([this.shadow, this.base, this.rim, this.sprite, this.hpBg, this.hpFill, this.shBar, this.tierText]);
 
     this.applyTier(1);
     this.spawnFx();
@@ -140,6 +143,8 @@ class Unit {
     const r = this.artR;
     ART.place(this.sprite, this.def.art, r);
     ART.place(this.base, 'unit_base_' + this.team, r);
+    // 그림자: 발밑 고리보다 조금 넓고 납작하게 (하늘 유닛은 땅에 더 옅게)
+    this.shadow.setDisplaySize(r * 3.0, r * 1.25).setPosition(0, this.base.y + r * 0.05).setAlpha(this.flying ? 0.55 : 0.9);
     // 하늘 유닛은 그림과 체력 바를 위로 띄운다 (발밑 고리는 땅에 남아 그림자 역할)
     this.lift = this.flying ? (this.look.lift || 1.2) * r : 0;
     this.sprite.y -= this.lift;
@@ -393,6 +398,15 @@ class Unit {
     s.y = this.spriteBaseY + p.bob + p.lungeY + p.recoilY + p.hitY + p.drop + (1 - sy) * this.halfH; // 납작해져도 발은 땅에
     s.setScale(this.baseScale * p.sx * p.ax, this.baseScale * sy);
     s.setAngle(p.tilt + p.spin + p.fall);
+    // 테두리 빛: 같은 자세로, 그림보다 조금 크게 · 왼쪽 위로 비켜서 (그림 뒤라 가장자리만 밝게 보인다)
+    const rim = this.rim;
+    if (rim && rim.active) {
+      rim.setPosition(s.x - this.radius * 0.05, s.y - this.radius * 0.06);
+      rim.setScale(s.scaleX * 1.045, s.scaleY * 1.045);
+      rim.setAngle(s.angle);
+      rim.setAlpha(s.alpha * 0.55);
+      rim.setVisible(s.visible);
+    }
     this.hpBg.x = -this.barW / 2 + p.barX;
     this.hpFill.x = -this.barW / 2 + 1.5 + p.barX;
   }
@@ -612,7 +626,8 @@ class Unit {
       this.poseTween({ fall: side * 80, recoilY: side * r * 0.3, drop: r * 0.3, bob: 0, duration: 260, ease: 'Quad.easeIn' });
       s.tweens.add({ targets: this.base, alpha: 0, duration: 400 });
     }
-    s.tweens.add({ targets: this.sprite, alpha: 0, delay: 200, duration: 400 });
+    s.tweens.add({ targets: this.sprite, alpha: 0, delay: 200, duration: 400, onUpdate: () => this.renderPose() });
+    s.tweens.add({ targets: this.shadow, alpha: 0, duration: 400 });
     // 팀 색 작은 빛이 위로 올라가며 사라짐
     const soul = s.add.image(0, this.spriteBaseY, 'fx_glow').setTint(CONFIG.COLORS[this.team]).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
     soul.setDisplaySize(r * 1.2, r * 1.2);

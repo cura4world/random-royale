@@ -14,7 +14,7 @@ const ART = (() => {
   // 일부러 그림을 만들지 않고 도형을 쓰는 키. 파일을 불러오지 않아서 콘솔에 404 가 생기지 않는다.
   // 나중에 그림을 만들어 넣으면 여기서 그 키를 지우면 된다.
   const SHAPE_ONLY = [
-    'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow',
+    'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow', 'fx_shadow',
     'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
     'chest_closed', 'chest_open', // 승리 상자 (그림을 만들면 여기서 지운다. 배치표 chest_* 크기)
     // 새 카드 6장 + 아기 거북 + 발사체 2개: Arga 가 그림을 만들기 전까지 도형 (RR-09 그림 안내서).
@@ -462,6 +462,13 @@ const ART = (() => {
     g.fillRect(12, 0, 8, h);
   });
   // 부드러운 빛 덩어리 (쓰러진 유닛의 빛, 합체 번쩍)
+  // 발밑 그림자 (가운데가 진하고 가장자리로 옅어지는 납작한 타원). 유닛·탑 밑에 깐다 (RR-10 단계 C, 코드로 입체감)
+  register('fx_shadow', 96, 48, (g) => {
+    for (let i = 10; i >= 1; i--) {
+      g.fillStyle(0x000000, 0.06 + (10 - i) * 0.018);
+      g.fillEllipse(48, 24, i * 9.4, i * 4.6);
+    }
+  });
   register('fx_glow', 64, 64, (g) => {
     for (let i = 8; i >= 1; i--) {
       g.fillStyle(0xffffff, 0.1 + (8 - i) * 0.03);

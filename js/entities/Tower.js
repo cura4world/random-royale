@@ -28,6 +28,8 @@ class Tower {
     for (const [n, v] of Object.entries(base)) this.look[n] = typeof v === 'number' && n !== 'width' ? v * k : v;
     const x = this.x;
     const y = this.y;
+    // 단계 C(코드로 입체감): 탑 발밑 그림자 (바위 받침 아래)
+    this.shadow = scene.add.image(x + 6 * k, y + 92 * k, 'fx_shadow').setDisplaySize(150 * k, 46 * k).setAlpha(0.8).setDepth(y - 1);
     this.sprite = ART.place(scene.add.image(x, y, 'tower_' + team), 'tower_' + team, k, y);
     this.sprite.setDepth(y);
 

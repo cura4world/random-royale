@@ -19,7 +19,7 @@ class HowToScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '29px', color: '#ffffff', align: 'center', lineSpacing: 10, wordWrap: { width: 580 },
     }).setOrigin(0.5, 0);
     this.stage = this.add.container(0, 0); // 페이지마다 바뀌는 그림
-    this.PAGES = [this.page1, this.page2, this.page3, this.page4, this.page5];
+    this.PAGES = [this.page1, this.page2, this.page3, this.page4, this.pageSpell, this.page5];
     const n = this.PAGES.length;
 
     this.dots = this.PAGES.map((_, i) => this.add.circle(WIDTH / 2 + (i - (n - 1) / 2) * 34, 1022, 9, 0x4a5285));
@@ -178,10 +178,50 @@ class HowToScene extends Phaser.Scene {
     this.tweens.add({ targets: griffon, y: 450, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
-  // ---- 5. 로비와 트로피 ----
+  // ---- 5. 주문 카드 (RR-14) ----
+  pageSpell() {
+    this.pageTitle.setText('⑤ 주문 카드');
+    this.pageBody.setText(`보라색 '주문' 카드는 유닛을 부르지 않고
+전장 어디든(상대 진영도) 놓을 수 있어요.
+끄는 동안 보이는 원 안에 효과가 나요.
+탑에는 피해가 조금만 들어가요.`);
+    const W = CONFIG.WIDTH;
+    // 주문 카드 3장
+    ['arrows', 'meteor', 'whirl'].forEach((key, i) => {
+      const card = createCardView(this, W / 2 + (i - 1) * 190, 395, key, 150);
+      this.stage.add(card);
+    });
+    // 범위 원 + 그 안의 적 3마리, 회오리가 돌며 가운데로 모은다 (반복)
+    const cx = W / 2;
+    const cy = 650;
+    const circle = this.add.circle(cx, cy, 105, 0x3b82f6, 0.12).setStrokeStyle(4, 0xffffff, 0.8);
+    const swirl = this.add.image(cx, cy, 'spell_whirl_fx').setAlpha(0);
+    const full = 220 / swirl.width;
+    swirl.setScale(full * 0.3);
+    const foes = [[-70, -30], [60, -45], [20, 55]].map(([dx, dy]) => {
+      const u = this.add.image(cx + dx, cy + dy, UNITS.swordsman.art);
+      u.setScale(70 / u.height).setTint(0xffb0b0);
+      u.home = [cx + dx, cy + dy];
+      return u;
+    });
+    this.stage.add([circle, swirl, ...foes]);
+    const loop = () => {
+      foes.forEach((u) => { u.setPosition(u.home[0], u.home[1]); u.setAngle(0); });
+      swirl.setAlpha(0).setScale(full * 0.3).setAngle(0);
+      this.tweens.add({ targets: swirl, alpha: 0.9, scale: full, duration: 260, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: swirl, angle: -540, duration: 1800 });
+      foes.forEach((u, i) => this.tweens.add({ targets: u, x: cx + (i - 1) * 22, y: cy + 6, duration: 1000, ease: 'Quad.easeIn' }));
+      this.tweens.add({ targets: foes, angle: { from: -9, to: 9 }, delay: 1000, duration: 120, yoyo: true, repeat: 3 });
+      this.tweens.add({ targets: swirl, alpha: 0, delay: 1400, duration: 500 });
+      this.time.delayedCall(2600, loop);
+    };
+    this.time.delayedCall(400, loop);
+  }
+
+  // ---- 6. 로비와 트로피 ----
   page5() {
     const { REWARDS } = CONFIG;
-    this.pageTitle.setText('⑤ 로비와 트로피');
+    this.pageTitle.setText('⑥ 로비와 트로피');
     this.pageBody.setText(`'전투'에서 이기면 🏆 +${REWARDS.win.trophies}, 지면 조금 내려가요.
 트로피를 모으면 새 카드가 열리고
 ${CONFIG.ARENAS[1].from}·${CONFIG.ARENAS[2].from}에서 새 아레나로 가요.

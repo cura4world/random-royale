@@ -57,7 +57,11 @@ class ResultScene extends Phaser.Scene {
 
     // 이긴 "전투"는 로비로 가는 버튼이 상자 받기 (상자는 로비에서 연다. 다시 하기를 눌러도 상자는 저장돼 있다가 로비에서 열림)
     const homeLabel = data.reward && data.reward.chest ? '🎁 상자 받기' : '처음 화면';
-    const buttons = data.duel ? this.duelButtons(panel, data) : [
+    const buttons = data.duel ? this.duelButtons(panel, data) : data.tutorial ? [
+      // 길잡이 판 (RR-15): 진짜 전투로 / 처음 화면
+      createButton(this, 0, 170, 440, 100, '전투하러 가기!', () => goScene(this, 'Draft', { levelKey: PROGRESS.aiDifficulty(), practice: false, ranked: true }, ['Battle']), 0xf0a81c),
+      createButton(this, 0, 290, 300, 80, '처음 화면', () => this.goTitle(), 0x5a5f8a),
+    ] : [
       createButton(this, 0, 150, 440, 96, '같은 카드로 다시', () => this.restart(true)),
       createButton(this, 0, 260, 440, 92, '새 카드 뽑기', () => this.restart(false), 0x4c7cf0),
       createButton(this, 0, 358, 300, 72, homeLabel, () => this.goTitle(), data.reward && data.reward.chest ? 0xe8773a : 0x5a5f8a),
@@ -77,6 +81,13 @@ class ResultScene extends Phaser.Scene {
   // 혼자 하기 보상 줄: 🏆 트로피(굴러 바뀜) +30 / 🪙 골드 또는 🎁 승리 상자. 연습이면 "트로피 변화 없음"
   rewardRows(panel, data) {
     const r = data.reward;
+    if (data.tutorial) {
+      const g = data.tutReward && data.tutReward.gold;
+      panel.add(this.add.text(0, 30, `길잡이 끝!${g ? `  🪙 +${g}` : ''}\n이제 진짜 전투에서 트로피를 모아 봐요`, {
+        fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#ffe066', stroke: '#1d1f33', strokeThickness: 5, align: 'center', lineSpacing: 8,
+      }).setOrigin(0.5));
+      return;
+    }
     if (!r) {
       panel.add(this.add.text(0, 12, data.practice ? '연습 · 트로피 변화 없음' : '', {
         fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#c9cfe8', stroke: '#1d1f33', strokeThickness: 5,

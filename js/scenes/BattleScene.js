@@ -20,6 +20,8 @@ class BattleScene extends Phaser.Scene {
     this.leaveBox = null;
     this.levelKey = data.levelKey && CONFIG.AI.LEVELS[data.levelKey] ? data.levelKey : SETTINGS.level();
     this.practice = !!data.practice; // 연습: 트로피가 바뀌지 않는 판
+    this.tutorial = this.mode === 'solo' && !!data.tutorial; // 첫 판 길잡이 (RR-15, js/tutorial.js)
+    this.guide = null;
     // 로비 "전투"로 시작한 혼자 하기 판만 트로피·골드가 바뀐다 (연습·친구 대결·자동 대전 도구는 그대로)
     this.ranked = this.mode === 'solo' && !this.practice && !!data.ranked;
     this.deck = data.deck || EnemyAI.buildDeck('easy');
@@ -79,6 +81,12 @@ class BattleScene extends Phaser.Scene {
 
     if (this.mode === 'solo') this.ai = new EnemyAI(this, this.enemyDeck, this.levelKey);
     else DUEL.attach(this); // 친구 대결: this.duel (방장이면 this.ai 자리에 친구 쪽 에너지)
+    if (this.tutorial) {
+      // 길잡이 판: 아주 약한 컴퓨터 + 단계 안내 (친구 대결에는 없음)
+      this.ai = new TUTORIAL.TutorialAI(this);
+      this.guide = new TUTORIAL.Guide(this);
+    }
+    TUTORIAL.spellTip(this); // 덱에 주문이 있는 첫 혼자 하기 판: "주문은 어디든" 말풍선 한 번
     this.setSpeed(1); // 다시 시작할 때 이전 배속이 남지 않게
 
     if (CONFIG.DEBUG) this.setupDebug();
@@ -162,6 +170,7 @@ class BattleScene extends Phaser.Scene {
 
   // 에너지가 차는 배율: 남은 30초와 연장전은 2배
   energyRate() {
+    if (this.tutorial) return 2; // 길잡이 판은 기다리지 않게 늘 2배
     return this.overtime || this.timeLeft <= CONFIG.DOUBLE_ENERGY_AT ? 2 : 1;
   }
 
@@ -336,6 +345,7 @@ class BattleScene extends Phaser.Scene {
     this.introObjs = [];
     this.toast('시작!', '#ffd23f', 64);
     SOUND.play(this, 'start');
+    if (this.guide) this.time.delayedCall(700, () => this.guide && this.guide.start());
     const cam = this.cameras.main;
     cam.setZoom(this.view.z * 1.04);
     this.tweens.add({ targets: cam, zoom: this.view.z, duration: 260, ease: 'Quad.easeOut' });
@@ -1559,6 +1569,12 @@ class BattleScene extends Phaser.Scene {
     };
     // 혼자 하기 "전투": 트로피·골드·카드 열림을 저장하고, 결과 화면이 연출에 쓸 값을 받는다
     if (this.ranked && result !== 'void') data.reward = PROGRESS.addMatch(result);
+    // 길잡이 판: 끝낸 것으로 저장 (처음 끝낼 때만 골드 조금)
+    if (this.guide) {
+      this.guide.finish();
+      data.tutorial = true;
+      data.tutReward = PROGRESS.finishTutorial(true);
+    }
     this.lastResult = data;
     if (this.duel) {
       data.duel = true;
@@ -1589,7 +1605,8 @@ class BattleScene extends Phaser.Scene {
     if (this.phase === 'ending') dt *= 0.25; // 끝날 때 슬로 모션
 
     if (this.phase === 'playing') {
-      this.timeLeft -= dt;
+      if (!(this.guide && this.guide.holdTime)) this.timeLeft -= dt; // 길잡이 ①~④ 동안은 시간이 멈춘다
+      if (this.guide) this.guide.update();
       // 남은 10초: 1초마다 째깍
       const sec = Math.ceil(this.timeLeft);
       if (sec <= 10 && sec > 0 && sec !== this.lastTick) {

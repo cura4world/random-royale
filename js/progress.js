@@ -34,7 +34,7 @@ const PROGRESS = (() => {
   function fresh() {
     const cards = {};
     CONFIG.START_CARDS.forEach((k) => { cards[k] = 1; });
-    return { v: V, trophies: 0, best: 0, gold: 0, cards, road: [], solo: { w: 0, l: 0, d: 0 }, daily: '', chests: [], news: [], created: Date.now() };
+    return { v: V, trophies: 0, best: 0, gold: 0, cards, road: [], solo: { w: 0, l: 0, d: 0 }, daily: '', chests: [], news: [], created: Date.now(), tut: 0 };
   }
 
   const int = (v, lo, hi, def = lo) => {
@@ -68,6 +68,8 @@ const PROGRESS = (() => {
       ? s.news.filter((n) => typeof n === 'string' && (/^arena:\d$/.test(n) || (n.startsWith('card:') && known.has(n.slice(5))))).slice(0, 30)
       : [];
     if (s.veteran) o.veteran = true;
+    // 첫 판 길잡이를 끝냈나 (RR-15). 이미 해 온 사람(트로피·전적이 있음)은 끝낸 것으로 본다 → 길잡이를 강제하지 않는다
+    o.tut = s.tut || o.best > 0 || o.trophies > 0 || o.solo.w + o.solo.l + o.solo.d > 0 || o.veteran ? 1 : 0;
     // 최고 트로피로 넘은 칸의 카드는 열려 있어야 한다 (백업 코드로 되살렸을 때, 새 카드가 추가된 업데이트 뒤 등).
     //   새로 열린 카드는 로비가 "새 카드" 연출로 보여 주게 소식에 넣는다 (RR-14: 주문 카드 3장이 이미 넘은 트로피에 들어옴).
     //   저장 버전(v)은 올리지 않는다: 올리면 업데이트 직전의 옛 앱이 새 저장을 못 읽어 처음부터 시작해 버릴 수 있다.
@@ -128,6 +130,7 @@ const PROGRESS = (() => {
       if (veteran) {
         s.gold += VETERAN_GOLD;
         s.veteran = true;
+        s.tut = 1; // 이미 해 온 사람은 길잡이를 강제하지 않는다
         notes.push('veteran');
       }
       state = s;
@@ -292,6 +295,18 @@ const PROGRESS = (() => {
     return g;
   }
 
+  // 첫 판 길잡이 (RR-15)
+  function tutorialDone() { return !!get().tut; }
+  // 길잡이를 끝냄(또는 건너뜀). 처음 끝까지 했으면 골드 조금. { gold }
+  function finishTutorial(reward) {
+    const s = get();
+    let gold = 0;
+    if (!s.tut && reward) { gold = 100; s.gold = Math.min(9999999, s.gold + gold); }
+    s.tut = 1;
+    save();
+    return { gold };
+  }
+
   // 카드 이름 (UNITS 에 아직 없는 새 카드는 CARD_UNLOCKS 의 이름)
   function cardName(key) {
     if (UNITS[key]) return UNITS[key].name;
@@ -369,7 +384,7 @@ const PROGRESS = (() => {
 
   return {
     get, load, save, unlocked, level, cardCount, soon, pool, arena, nextRoad, cardName, encode, decode, importCode, persist, takeNotes, today,
-    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain, upgradeCost, upgrade, aiLevel, battleLevels, aiDifficulty,
+    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain, upgradeCost, upgrade, aiLevel, battleLevels, aiDifficulty, tutorialDone, finishTutorial,
     VETERAN_GOLD, KEY, BAK,
   };
 })();

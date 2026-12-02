@@ -93,8 +93,11 @@ class TitleScene extends Phaser.Scene {
         this.installBtn.once('destroy', () => t.destroy());
       });
     }
-    // 처음 한 번은 사용법을 자동으로 보여 준다
-    if (!SETTINGS.get('seenHowTo', false) && !CONFIG.DEBUG && !arrival && !installHint) this.time.delayedCall(500, () => this.openHowTo());
+    // 처음 연 사람: 사용법 대신 첫 판 길잡이를 권한다 (RR-15). 이미 하던 사람은 예전처럼 사용법을 한 번
+    if (!CONFIG.DEBUG && !arrival && !installHint) {
+      if (!PROGRESS.tutorialDone() && !SETTINGS.get('tutOffered', false)) this.time.delayedCall(500, () => this.offerTutorial());
+      else if (!SETTINGS.get('seenHowTo', false) && PROGRESS.tutorialDone()) this.time.delayedCall(500, () => this.openHowTo());
+    }
   }
 
   // ================= 위 띠 =================
@@ -846,7 +849,7 @@ class TitleScene extends Phaser.Scene {
   // ================= 설정 =================
   openSettings() {
     const { WIDTH } = CONFIG;
-    const box = this.track(panelBox(this, { w: 640, h: 1090, title: '설정' }));
+    const box = this.track(panelBox(this, { w: 640, h: 1180, title: '설정' }));
     this.settingsBox = box;
     let y = box.top + 140;
     const row = (label, btnLabel, onClick, color) => {
@@ -880,6 +883,7 @@ class TitleScene extends Phaser.Scene {
       b.setColor(emoOn() ? 0x2fbf71 : 0x5a5f72);
     }, emoOn() ? 0x2fbf71 : 0x5a5f72);
     row('사용법', '보기', () => { box.close(); this.openHowTo(); }, 0x4c7cf0);
+    row('길잡이', '다시 보기', () => { box.close(); TUTORIAL.start(this); }, 0x4c7cf0); // 첫 판 길잡이 다시 (RR-15)
     // 앱으로 설치 (로비의 큰 버튼과 같다)
     const I = window.RR_INSTALL;
     if (I && I.canShow()) row('앱으로 설치', '설치', () => { box.close(); this.installApp(); }, 0x9b59d0);
@@ -1291,6 +1295,18 @@ class TitleScene extends Phaser.Scene {
     this.scene.launch('HowTo');
   }
 
+  // 첫 판 길잡이 권하기 (처음 연 사람에게 한 번). "나중에"를 눌러도 첫 "전투"는 길잡이 판으로 시작한다
+  offerTutorial() {
+    if (this.popups.some((b) => b.open)) return;
+    SETTINGS.set('tutOffered', true);
+    this.track(confirmBox(this, {
+      title: '처음 왔어요?',
+      sub: '1분짜리 길잡이 판에서\n카드 놓기부터 승리까지 배워 봐요!',
+      okLabel: '길잡이 시작', cancelLabel: '나중에', okColor: 0x2fbf71,
+      onOk: () => TUTORIAL.start(this),
+    }));
+  }
+
   // 연습: 난이도를 고르고 시작 (트로피 변화 없음)
   openPractice() {
     const { WIDTH } = CONFIG;
@@ -1347,6 +1363,7 @@ class TitleScene extends Phaser.Scene {
   // "전투": 지금 아레나 기준 난이도 (CONFIG.ARENA_AI), 트로피·골드가 바뀌는 판
   startBattle() {
     this.scene.stop('HowTo');
+    if (!PROGRESS.tutorialDone()) { TUTORIAL.start(this); return; } // 처음 하는 사람의 첫 전투는 길잡이 판 (RR-15)
     goScene(this, 'Draft', { levelKey: PROGRESS.aiDifficulty(), practice: false, ranked: true });
   }
 

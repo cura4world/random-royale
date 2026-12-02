@@ -1,0 +1,6880 @@
+{
+ "kind": "seeded",
+ "commit": "3656ced",
+ "made": "2026-12-02T04:00:43.326Z",
+ "games": [
+  {
+   "seed": 1,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "griffon",
+    "griffon",
+    "archer",
+    "giant",
+    "scout",
+    "giant",
+    "swordsman"
+   ],
+   "deckB": [
+    "swordsman",
+    "archer",
+    "swordsman",
+    "griffon",
+    "mage",
+    "giant",
+    "scout",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1847,
+     0,
+     664
+    ],
+    [
+     2400,
+     972,
+     733
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    4,
+    4
+   ],
+   "unitsLeft": [
+    4,
+    6
+   ],
+   "steps": 2401,
+   "sig": "a4d270e7",
+   "spawned": {
+    "player": {
+     "archer": 12,
+     "giant": 6,
+     "scout": 5,
+     "griffon": 9,
+     "swordsman": 4
+    },
+    "enemy": {
+     "griffon": 4,
+     "swordsman": 6,
+     "archer": 11,
+     "mage": 5,
+     "scout": 6,
+     "giant": 4
+    }
+   },
+   "line": "1:l:1847/0/664:2400/972/733:36:36:4:4:2401"
+  },
+  {
+   "seed": 2,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "giant",
+    "scout",
+    "swordsman",
+    "scout",
+    "giant",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "griffon",
+    "archer",
+    "griffon",
+    "scout",
+    "archer",
+    "giant",
+    "giant",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     1000,
+     496
+    ],
+    [
+     2400,
+     526,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": true,
+   "seconds": 136.15,
+   "spawnedCards": [
+    43,
+    42
+   ],
+   "merges": [
+    7,
+    10
+   ],
+   "unitsLeft": [
+    6,
+    1
+   ],
+   "steps": 2723,
+   "sig": "94df2252",
+   "spawned": {
+    "player": {
+     "giant": 10,
+     "mage": 7,
+     "scout": 12,
+     "archer": 6,
+     "swordsman": 8
+    },
+    "enemy": {
+     "griffon": 15,
+     "scout": 10,
+     "archer": 11,
+     "giant": 6
+    }
+   },
+   "line": "2:w:2400/1000/496:2400/526/0:43:42:7:10:2723"
+  },
+  {
+   "seed": 3,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "griffon",
+    "griffon",
+    "mage",
+    "giant",
+    "archer",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "giant",
+    "scout",
+    "swordsman",
+    "griffon",
+    "swordsman",
+    "archer",
+    "scout",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     0
+    ],
+    [
+     2400,
+     135,
+     528
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    34,
+    39
+   ],
+   "merges": [
+    8,
+    0
+   ],
+   "unitsLeft": [
+    4,
+    2
+   ],
+   "steps": 2401,
+   "sig": "7c3c022d",
+   "spawned": {
+    "player": {
+     "giant": 3,
+     "archer": 9,
+     "mage": 10,
+     "griffon": 9,
+     "swordsman": 3
+    },
+    "enemy": {
+     "giant": 7,
+     "archer": 6,
+     "scout": 11,
+     "swordsman": 10,
+     "griffon": 5
+    }
+   },
+   "line": "3:l:2400/0/0:2400/135/528:34:39:8:0:2401"
+  },
+  {
+   "seed": 4,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "scout",
+    "scout",
+    "giant",
+    "archer",
+    "griffon",
+    "giant",
+    "archer"
+   ],
+   "deckB": [
+    "swordsman",
+    "scout",
+    "giant",
+    "griffon",
+    "swordsman",
+    "griffon",
+    "mage",
+    "archer"
+   ],
+   "result": "draw",
+   "reason": "overtime",
+   "hp": [
+    [
+     2305,
+     816,
+     0
+    ],
+    [
+     1831,
+     0,
+     288
+    ]
+   ],
+   "broke": [
+    1,
+    1
+   ],
+   "overtime": true,
+   "seconds": 180.1,
+   "spawnedCards": [
+    60,
+    51
+   ],
+   "merges": [
+    8,
+    3
+   ],
+   "unitsLeft": [
+    4,
+    2
+   ],
+   "steps": 3602,
+   "sig": "fdb741c9",
+   "spawned": {
+    "player": {
+     "scout": 17,
+     "archer": 19,
+     "griffon": 8,
+     "mage": 7,
+     "giant": 9
+    },
+    "enemy": {
+     "griffon": 12,
+     "swordsman": 14,
+     "mage": 7,
+     "scout": 6,
+     "archer": 7,
+     "giant": 5
+    }
+   },
+   "line": "4:d:2305/816/0:1831/0/288:60:51:8:3:3602"
+  },
+  {
+   "seed": 5,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "swordsman",
+    "griffon",
+    "mage",
+    "swordsman",
+    "griffon",
+    "scout",
+    "giant"
+   ],
+   "deckB": [
+    "archer",
+    "mage",
+    "swordsman",
+    "scout",
+    "swordsman",
+    "griffon",
+    "giant",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     984,
+     29,
+     0
+    ],
+    [
+     1967,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 155,
+   "spawnedCards": [
+    49,
+    49
+   ],
+   "merges": [
+    4,
+    6
+   ],
+   "unitsLeft": [
+    6,
+    3
+   ],
+   "steps": 3100,
+   "sig": "8f4b6608",
+   "spawned": {
+    "player": {
+     "swordsman": 9,
+     "mage": 7,
+     "scout": 8,
+     "griffon": 14,
+     "archer": 7,
+     "giant": 4
+    },
+    "enemy": {
+     "archer": 16,
+     "swordsman": 9,
+     "mage": 7,
+     "giant": 6,
+     "griffon": 6,
+     "scout": 5
+    }
+   },
+   "line": "5:w:984/29/0:1967/0/0:49:49:4:6:3100"
+  },
+  {
+   "seed": 6,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "archer",
+    "archer",
+    "mage",
+    "swordsman",
+    "griffon",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "giant",
+    "mage",
+    "scout",
+    "swordsman",
+    "archer",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     0
+    ],
+    [
+     2400,
+     965,
+     147
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    38
+   ],
+   "merges": [
+    5,
+    1
+   ],
+   "unitsLeft": [
+    5,
+    2
+   ],
+   "steps": 2401,
+   "sig": "53b3f1a8",
+   "spawned": {
+    "player": {
+     "scout": 5,
+     "archer": 9,
+     "swordsman": 4,
+     "griffon": 10,
+     "mage": 8
+    },
+    "enemy": {
+     "mage": 6,
+     "scout": 10,
+     "archer": 7,
+     "giant": 7,
+     "swordsman": 8
+    }
+   },
+   "line": "6:l:2400/0/0:2400/965/147:36:38:5:1:2401"
+  },
+  {
+   "seed": 7,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "giant",
+    "scout",
+    "mage",
+    "scout",
+    "giant",
+    "archer",
+    "mage"
+   ],
+   "deckB": [
+    "giant",
+    "swordsman",
+    "archer",
+    "giant",
+    "archer",
+    "scout",
+    "scout",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2274,
+     0,
+     0
+    ],
+    [
+     2400,
+     0,
+     260
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    40
+   ],
+   "merges": [
+    5,
+    5
+   ],
+   "unitsLeft": [
+    5,
+    4
+   ],
+   "steps": 2401,
+   "sig": "d598c5b8",
+   "spawned": {
+    "player": {
+     "mage": 10,
+     "archer": 11,
+     "scout": 10,
+     "giant": 8
+    },
+    "enemy": {
+     "swordsman": 8,
+     "scout": 14,
+     "giant": 7,
+     "archer": 11
+    }
+   },
+   "line": "7:l:2274/0/0:2400/0/260:39:40:5:5:2401"
+  },
+  {
+   "seed": 8,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "archer",
+    "griffon",
+    "scout",
+    "archer",
+    "griffon",
+    "giant",
+    "swordsman"
+   ],
+   "deckB": [
+    "mage",
+    "scout",
+    "mage",
+    "giant",
+    "giant",
+    "archer",
+    "swordsman",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     1000
+    ],
+    [
+     2400,
+     713,
+     844
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 76.5,
+   "spawnedCards": [
+    24,
+    23
+   ],
+   "merges": [
+    0,
+    3
+   ],
+   "unitsLeft": [
+    2,
+    7
+   ],
+   "steps": 1530,
+   "sig": "4b26675e",
+   "spawned": {
+    "player": {
+     "griffon": 7,
+     "archer": 6,
+     "scout": 6,
+     "swordsman": 3,
+     "giant": 2
+    },
+    "enemy": {
+     "scout": 5,
+     "archer": 4,
+     "mage": 7,
+     "giant": 4,
+     "swordsman": 3
+    }
+   },
+   "line": "8:l:0/0/1000:2400/713/844:24:23:0:3:1530"
+  },
+  {
+   "seed": 9,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "mage",
+    "archer",
+    "giant",
+    "griffon",
+    "mage",
+    "swordsman",
+    "griffon"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "giant",
+    "scout",
+    "griffon",
+    "scout",
+    "mage",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     89,
+     810
+    ],
+    [
+     2400,
+     0,
+     1000
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    39
+   ],
+   "merges": [
+    5,
+    4
+   ],
+   "unitsLeft": [
+    3,
+    6
+   ],
+   "steps": 2401,
+   "sig": "0e1c2837",
+   "spawned": {
+    "player": {
+     "archer": 6,
+     "mage": 8,
+     "griffon": 10,
+     "giant": 5,
+     "swordsman": 4
+    },
+    "enemy": {
+     "griffon": 9,
+     "scout": 11,
+     "giant": 5,
+     "archer": 11,
+     "mage": 3
+    }
+   },
+   "line": "9:w:2400/89/810:2400/0/1000:33:39:5:4:2401"
+  },
+  {
+   "seed": 10,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "archer",
+    "scout",
+    "giant",
+    "swordsman",
+    "griffon",
+    "archer",
+    "giant"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "archer",
+    "mage",
+    "giant",
+    "mage",
+    "giant",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     445,
+     0
+    ],
+    [
+     2400,
+     542,
+     796
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": true,
+   "seconds": 128,
+   "spawnedCards": [
+    38,
+    39
+   ],
+   "merges": [
+    6,
+    14
+   ],
+   "unitsLeft": [
+    3,
+    7
+   ],
+   "steps": 2560,
+   "sig": "8be4acca",
+   "spawned": {
+    "player": {
+     "swordsman": 8,
+     "giant": 9,
+     "archer": 12,
+     "griffon": 5,
+     "scout": 4
+    },
+    "enemy": {
+     "mage": 12,
+     "archer": 12,
+     "griffon": 8,
+     "giant": 7
+    }
+   },
+   "line": "10:l:2400/445/0:2400/542/796:38:39:6:14:2560"
+  },
+  {
+   "seed": 11,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "swordsman",
+    "giant",
+    "archer",
+    "mage",
+    "griffon",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "giant",
+    "mage",
+    "archer",
+    "scout",
+    "scout",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     105,
+     35
+    ],
+    [
+     2400,
+     0,
+     892
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    39
+   ],
+   "merges": [
+    4,
+    8
+   ],
+   "unitsLeft": [
+    2,
+    3
+   ],
+   "steps": 2401,
+   "sig": "463da6e8",
+   "spawned": {
+    "player": {
+     "archer": 9,
+     "griffon": 11,
+     "giant": 2,
+     "swordsman": 8,
+     "mage": 5
+    },
+    "enemy": {
+     "giant": 7,
+     "archer": 14,
+     "scout": 9,
+     "mage": 9
+    }
+   },
+   "line": "11:w:2400/105/35:2400/0/892:35:39:4:8:2401"
+  },
+  {
+   "seed": 12,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "giant",
+    "archer",
+    "swordsman",
+    "swordsman",
+    "archer",
+    "scout",
+    "giant"
+   ],
+   "deckB": [
+    "mage",
+    "scout",
+    "swordsman",
+    "giant",
+    "mage",
+    "giant",
+    "scout",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     136
+    ],
+    [
+     2400,
+     536,
+     46
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": true,
+   "seconds": 127.1,
+   "spawnedCards": [
+    39,
+    41
+   ],
+   "merges": [
+    8,
+    5
+   ],
+   "unitsLeft": [
+    2,
+    4
+   ],
+   "steps": 2542,
+   "sig": "826003f3",
+   "spawned": {
+    "player": {
+     "archer": 14,
+     "griffon": 7,
+     "giant": 6,
+     "swordsman": 8,
+     "scout": 4
+    },
+    "enemy": {
+     "mage": 12,
+     "scout": 11,
+     "swordsman": 6,
+     "archer": 7,
+     "giant": 5
+    }
+   },
+   "line": "12:l:2400/0/136:2400/536/46:39:41:8:5:2542"
+  },
+  {
+   "seed": 13,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "giant",
+    "scout",
+    "swordsman",
+    "swordsman",
+    "mage",
+    "mage",
+    "giant"
+   ],
+   "deckB": [
+    "griffon",
+    "archer",
+    "archer",
+    "griffon",
+    "scout",
+    "giant",
+    "mage",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1716,
+     965,
+     0
+    ],
+    [
+     2400,
+     538,
+     430
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    37
+   ],
+   "merges": [
+    3,
+    9
+   ],
+   "unitsLeft": [
+    2,
+    6
+   ],
+   "steps": 2401,
+   "sig": "c17713f9",
+   "spawned": {
+    "player": {
+     "mage": 10,
+     "giant": 8,
+     "swordsman": 10,
+     "scout": 9
+    },
+    "enemy": {
+     "scout": 5,
+     "giant": 6,
+     "mage": 6,
+     "griffon": 8,
+     "archer": 12
+    }
+   },
+   "line": "13:l:1716/965/0:2400/538/430:37:37:3:9:2401"
+  },
+  {
+   "seed": 14,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "scout",
+    "mage",
+    "giant",
+    "giant",
+    "mage",
+    "archer",
+    "griffon"
+   ],
+   "deckB": [
+    "giant",
+    "scout",
+    "mage",
+    "giant",
+    "swordsman",
+    "griffon",
+    "archer",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1243,
+     0,
+     0
+    ],
+    [
+     2400,
+     277,
+     692
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    3,
+    5
+   ],
+   "unitsLeft": [
+    5,
+    5
+   ],
+   "steps": 2401,
+   "sig": "d2bb9be9",
+   "spawned": {
+    "player": {
+     "giant": 7,
+     "mage": 9,
+     "swordsman": 6,
+     "archer": 5,
+     "scout": 5,
+     "griffon": 4
+    },
+    "enemy": {
+     "giant": 8,
+     "archer": 5,
+     "griffon": 6,
+     "scout": 5,
+     "swordsman": 3,
+     "mage": 9
+    }
+   },
+   "line": "14:l:1243/0/0:2400/277/692:36:36:3:5:2401"
+  },
+  {
+   "seed": 15,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "griffon",
+    "giant",
+    "griffon",
+    "scout",
+    "swordsman",
+    "mage",
+    "giant"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "swordsman",
+    "griffon",
+    "giant",
+    "archer",
+    "scout",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1302,
+     0,
+     105
+    ],
+    [
+     2400,
+     737,
+     30
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    5,
+    5
+   ],
+   "unitsLeft": [
+    7,
+    1
+   ],
+   "steps": 2401,
+   "sig": "7bdd9b5f",
+   "spawned": {
+    "player": {
+     "swordsman": 5,
+     "griffon": 12,
+     "scout": 5,
+     "mage": 9,
+     "giant": 5
+    },
+    "enemy": {
+     "archer": 12,
+     "griffon": 11,
+     "giant": 3,
+     "swordsman": 7,
+     "scout": 3
+    }
+   },
+   "line": "15:l:1302/0/105:2400/737/30:36:36:5:5:2401"
+  },
+  {
+   "seed": 16,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "griffon",
+    "scout",
+    "archer",
+    "swordsman",
+    "archer",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "griffon",
+    "mage",
+    "mage",
+    "griffon",
+    "swordsman",
+    "archer",
+    "swordsman",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     566,
+     911
+    ],
+    [
+     2400,
+     0,
+     56
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": true,
+   "seconds": 124.1,
+   "spawnedCards": [
+    40,
+    36
+   ],
+   "merges": [
+    4,
+    8
+   ],
+   "unitsLeft": [
+    4,
+    2
+   ],
+   "steps": 2482,
+   "sig": "2656d5e6",
+   "spawned": {
+    "player": {
+     "archer": 13,
+     "griffon": 6,
+     "swordsman": 6,
+     "scout": 8,
+     "mage": 5,
+     "giant": 2
+    },
+    "enemy": {
+     "swordsman": 8,
+     "archer": 9,
+     "griffon": 12,
+     "mage": 7
+    }
+   },
+   "line": "16:w:2400/566/911:2400/0/56:40:36:4:8:2482"
+  },
+  {
+   "seed": 17,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "archer",
+    "scout",
+    "swordsman",
+    "scout",
+    "giant",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "griffon",
+    "archer",
+    "swordsman",
+    "griffon",
+    "giant",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     88,
+     697
+    ],
+    [
+     2400,
+     59,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    34
+   ],
+   "merges": [
+    2,
+    6
+   ],
+   "unitsLeft": [
+    7,
+    2
+   ],
+   "steps": 2401,
+   "sig": "d03d54dd",
+   "spawned": {
+    "player": {
+     "archer": 6,
+     "giant": 8,
+     "scout": 10,
+     "swordsman": 8,
+     "griffon": 5
+    },
+    "enemy": {
+     "griffon": 12,
+     "archer": 5,
+     "mage": 6,
+     "giant": 4,
+     "swordsman": 7
+    }
+   },
+   "line": "17:w:2400/88/697:2400/59/0:37:34:2:6:2401"
+  },
+  {
+   "seed": 18,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "griffon",
+    "scout",
+    "griffon",
+    "swordsman",
+    "archer",
+    "archer",
+    "giant"
+   ],
+   "deckB": [
+    "griffon",
+    "giant",
+    "mage",
+    "scout",
+    "archer",
+    "scout",
+    "mage",
+    "swordsman"
+   ],
+   "result": "draw",
+   "reason": "overtime",
+   "hp": [
+    [
+     2316,
+     163,
+     0
+    ],
+    [
+     1841,
+     0,
+     269
+    ]
+   ],
+   "broke": [
+    1,
+    1
+   ],
+   "overtime": true,
+   "seconds": 180.1,
+   "spawnedCards": [
+    58,
+    55
+   ],
+   "merges": [
+    14,
+    6
+   ],
+   "unitsLeft": [
+    2,
+    4
+   ],
+   "steps": 3602,
+   "sig": "62184e8d",
+   "spawned": {
+    "player": {
+     "griffon": 16,
+     "swordsman": 14,
+     "archer": 16,
+     "giant": 5,
+     "scout": 7
+    },
+    "enemy": {
+     "mage": 19,
+     "archer": 9,
+     "griffon": 6,
+     "scout": 14,
+     "giant": 4,
+     "swordsman": 3
+    }
+   },
+   "line": "18:d:2316/163/0:1841/0/269:58:55:14:6:3602"
+  },
+  {
+   "seed": 19,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "giant",
+    "swordsman",
+    "scout",
+    "scout",
+    "giant",
+    "griffon",
+    "archer"
+   ],
+   "deckB": [
+    "mage",
+    "griffon",
+    "mage",
+    "swordsman",
+    "archer",
+    "scout",
+    "griffon",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     1000,
+     228
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    36
+   ],
+   "merges": [
+    2,
+    6
+   ],
+   "unitsLeft": [
+    4,
+    4
+   ],
+   "steps": 2401,
+   "sig": "c4a290e3",
+   "spawned": {
+    "player": {
+     "scout": 8,
+     "griffon": 6,
+     "swordsman": 5,
+     "mage": 6,
+     "archer": 6,
+     "giant": 7
+    },
+    "enemy": {
+     "scout": 5,
+     "mage": 9,
+     "archer": 5,
+     "griffon": 11,
+     "swordsman": 6
+    }
+   },
+   "line": "19:w:2400/1000/228:2400/0/0:38:36:2:6:2401"
+  },
+  {
+   "seed": 20,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "giant",
+    "scout",
+    "swordsman",
+    "giant",
+    "scout",
+    "archer",
+    "griffon"
+   ],
+   "deckB": [
+    "giant",
+    "scout",
+    "scout",
+    "giant",
+    "griffon",
+    "swordsman",
+    "archer",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     683,
+     0,
+     432
+    ],
+    [
+     2400,
+     734,
+     184
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    37
+   ],
+   "merges": [
+    4,
+    5
+   ],
+   "unitsLeft": [
+    5,
+    8
+   ],
+   "steps": 2401,
+   "sig": "dd62a06c",
+   "spawned": {
+    "player": {
+     "scout": 9,
+     "swordsman": 5,
+     "griffon": 10,
+     "giant": 7,
+     "archer": 7
+    },
+    "enemy": {
+     "mage": 6,
+     "archer": 6,
+     "giant": 8,
+     "scout": 10,
+     "griffon": 5,
+     "swordsman": 2
+    }
+   },
+   "line": "20:l:683/0/432:2400/734/184:38:37:4:5:2401"
+  },
+  {
+   "seed": 21,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "mage",
+    "swordsman",
+    "scout",
+    "mage",
+    "archer",
+    "scout",
+    "swordsman"
+   ],
+   "deckB": [
+    "swordsman",
+    "archer",
+    "scout",
+    "griffon",
+    "swordsman",
+    "giant",
+    "griffon",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     282,
+     837
+    ],
+    [
+     1796,
+     0,
+     535
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    36
+   ],
+   "merges": [
+    4,
+    1
+   ],
+   "unitsLeft": [
+    1,
+    8
+   ],
+   "steps": 2401,
+   "sig": "72eca973",
+   "spawned": {
+    "player": {
+     "scout": 10,
+     "archer": 12,
+     "mage": 7,
+     "swordsman": 6
+    },
+    "enemy": {
+     "griffon": 11,
+     "archer": 5,
+     "giant": 7,
+     "swordsman": 9,
+     "scout": 4
+    }
+   },
+   "line": "21:w:2400/282/837:1796/0/535:35:36:4:1:2401"
+  },
+  {
+   "seed": 22,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "giant",
+    "archer",
+    "griffon",
+    "archer",
+    "griffon",
+    "mage",
+    "scout"
+   ],
+   "deckB": [
+    "scout",
+    "archer",
+    "giant",
+    "mage",
+    "mage",
+    "archer",
+    "griffon",
+    "swordsman"
+   ],
+   "result": "draw",
+   "reason": "overtime",
+   "hp": [
+    [
+     2040,
+     0,
+     65
+    ],
+    [
+     2305,
+     246,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    1
+   ],
+   "overtime": true,
+   "seconds": 180.1,
+   "spawnedCards": [
+    56,
+    55
+   ],
+   "merges": [
+    7,
+    5
+   ],
+   "unitsLeft": [
+    3,
+    4
+   ],
+   "steps": 3602,
+   "sig": "3eaf7e91",
+   "spawned": {
+    "player": {
+     "swordsman": 7,
+     "giant": 6,
+     "mage": 7,
+     "archer": 16,
+     "griffon": 14,
+     "scout": 6
+    },
+    "enemy": {
+     "swordsman": 7,
+     "mage": 16,
+     "griffon": 7,
+     "scout": 8,
+     "giant": 5,
+     "archer": 12
+    }
+   },
+   "line": "22:d:2040/0/65:2305/246/0:56:55:7:5:3602"
+  },
+  {
+   "seed": 23,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "scout",
+    "archer",
+    "swordsman",
+    "swordsman",
+    "mage",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "swordsman",
+    "archer",
+    "griffon",
+    "swordsman",
+    "griffon",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     349,
+     0
+    ],
+    [
+     2400,
+     752,
+     292
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    36
+   ],
+   "merges": [
+    5,
+    6
+   ],
+   "unitsLeft": [
+    3,
+    4
+   ],
+   "steps": 2401,
+   "sig": "eac0a2b7",
+   "spawned": {
+    "player": {
+     "archer": 12,
+     "swordsman": 7,
+     "mage": 9,
+     "scout": 9
+    },
+    "enemy": {
+     "archer": 12,
+     "swordsman": 10,
+     "griffon": 8,
+     "giant": 3,
+     "mage": 3
+    }
+   },
+   "line": "23:l:2400/349/0:2400/752/292:37:36:5:6:2401"
+  },
+  {
+   "seed": 24,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "mage",
+    "griffon",
+    "archer",
+    "griffon",
+    "mage",
+    "giant",
+    "swordsman"
+   ],
+   "deckB": [
+    "griffon",
+    "scout",
+    "archer",
+    "mage",
+    "scout",
+    "swordsman",
+    "archer",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     582,
+     109
+    ],
+    [
+     2159,
+     0,
+     460
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    37
+   ],
+   "merges": [
+    2,
+    4
+   ],
+   "unitsLeft": [
+    5,
+    2
+   ],
+   "steps": 2401,
+   "sig": "9ba4bb39",
+   "spawned": {
+    "player": {
+     "griffon": 9,
+     "swordsman": 5,
+     "mage": 8,
+     "archer": 6,
+     "giant": 7
+    },
+    "enemy": {
+     "archer": 13,
+     "scout": 8,
+     "griffon": 5,
+     "swordsman": 7,
+     "mage": 4
+    }
+   },
+   "line": "24:w:2400/582/109:2159/0/460:35:37:2:4:2401"
+  },
+  {
+   "seed": 25,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "griffon",
+    "swordsman",
+    "mage",
+    "swordsman",
+    "griffon",
+    "archer",
+    "giant"
+   ],
+   "deckB": [
+    "scout",
+    "swordsman",
+    "archer",
+    "mage",
+    "mage",
+    "swordsman",
+    "giant",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1171,
+     0,
+     0
+    ],
+    [
+     2400,
+     796,
+     1000
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    37
+   ],
+   "merges": [
+    6,
+    4
+   ],
+   "unitsLeft": [
+    4,
+    2
+   ],
+   "steps": 2401,
+   "sig": "e542c2a9",
+   "spawned": {
+    "player": {
+     "swordsman": 7,
+     "mage": 6,
+     "griffon": 10,
+     "giant": 2,
+     "archer": 10
+    },
+    "enemy": {
+     "giant": 5,
+     "archer": 5,
+     "mage": 11,
+     "scout": 8,
+     "swordsman": 8
+    }
+   },
+   "line": "25:l:1171/0/0:2400/796/1000:35:37:6:4:2401"
+  },
+  {
+   "seed": 26,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "giant",
+    "mage",
+    "swordsman",
+    "giant",
+    "scout",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "swordsman",
+    "griffon",
+    "archer",
+    "giant",
+    "swordsman",
+    "scout",
+    "mage",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     608,
+     218
+    ],
+    [
+     1736,
+     0,
+     91
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    35
+   ],
+   "merges": [
+    7,
+    2
+   ],
+   "unitsLeft": [
+    8,
+    1
+   ],
+   "steps": 2401,
+   "sig": "eada87e5",
+   "spawned": {
+    "player": {
+     "swordsman": 9,
+     "scout": 7,
+     "giant": 11,
+     "mage": 13
+    },
+    "enemy": {
+     "scout": 7,
+     "giant": 3,
+     "mage": 5,
+     "archer": 4,
+     "griffon": 9,
+     "swordsman": 7
+    }
+   },
+   "line": "26:w:2400/608/218:1736/0/91:40:35:7:2:2401"
+  },
+  {
+   "seed": 27,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "archer",
+    "mage",
+    "archer",
+    "griffon",
+    "swordsman",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "mage",
+    "giant",
+    "griffon",
+    "giant",
+    "swordsman",
+    "archer",
+    "mage",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     246,
+     246
+    ],
+    [
+     2337,
+     636,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    6,
+    3
+   ],
+   "unitsLeft": [
+    3,
+    3
+   ],
+   "steps": 2401,
+   "sig": "54b46905",
+   "spawned": {
+    "player": {
+     "scout": 5,
+     "archer": 7,
+     "swordsman": 5,
+     "mage": 9,
+     "griffon": 10
+    },
+    "enemy": {
+     "swordsman": 5,
+     "archer": 6,
+     "mage": 11,
+     "griffon": 4,
+     "scout": 5,
+     "giant": 5
+    }
+   },
+   "line": "27:w:2400/246/246:2337/636/0:36:36:6:3:2401"
+  },
+  {
+   "seed": 28,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "scout",
+    "archer",
+    "griffon",
+    "mage",
+    "griffon",
+    "swordsman",
+    "scout"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "griffon",
+    "giant",
+    "archer",
+    "swordsman",
+    "archer",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     1944,
+     0,
+     0
+    ],
+    [
+     2268,
+     0,
+     804
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": true,
+   "seconds": 145.85,
+   "spawnedCards": [
+    44,
+    46
+   ],
+   "merges": [
+    4,
+    8
+   ],
+   "unitsLeft": [
+    6,
+    3
+   ],
+   "steps": 2917,
+   "sig": "4a2e62af",
+   "spawned": {
+    "player": {
+     "swordsman": 10,
+     "mage": 7,
+     "scout": 11,
+     "archer": 5,
+     "griffon": 11
+    },
+    "enemy": {
+     "giant": 8,
+     "archer": 15,
+     "swordsman": 9,
+     "griffon": 14
+    }
+   },
+   "line": "28:l:1944/0/0:2268/0/804:44:46:4:8:2917"
+  },
+  {
+   "seed": 29,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "scout",
+    "scout",
+    "swordsman",
+    "archer",
+    "giant",
+    "mage",
+    "archer"
+   ],
+   "deckB": [
+    "archer",
+    "mage",
+    "scout",
+    "griffon",
+    "archer",
+    "giant",
+    "swordsman",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     404,
+     430
+    ],
+    [
+     2215,
+     650,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    36
+   ],
+   "merges": [
+    4,
+    2
+   ],
+   "unitsLeft": [
+    7,
+    2
+   ],
+   "steps": 2401,
+   "sig": "f7d8f0a2",
+   "spawned": {
+    "player": {
+     "scout": 12,
+     "swordsman": 5,
+     "archer": 12,
+     "giant": 6,
+     "mage": 4
+    },
+    "enemy": {
+     "griffon": 11,
+     "swordsman": 5,
+     "giant": 3,
+     "mage": 5,
+     "scout": 5,
+     "archer": 7
+    }
+   },
+   "line": "29:w:2400/404/430:2215/650/0:39:36:4:2:2401"
+  },
+  {
+   "seed": 30,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "archer",
+    "archer",
+    "griffon",
+    "giant",
+    "mage",
+    "mage",
+    "swordsman"
+   ],
+   "deckB": [
+    "mage",
+    "swordsman",
+    "giant",
+    "mage",
+    "giant",
+    "griffon",
+    "griffon",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     620,
+     146
+    ],
+    [
+     744,
+     0,
+     28
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    34
+   ],
+   "merges": [
+    6,
+    4
+   ],
+   "unitsLeft": [
+    2,
+    4
+   ],
+   "steps": 2401,
+   "sig": "5bbaa523",
+   "spawned": {
+    "player": {
+     "giant": 7,
+     "archer": 9,
+     "griffon": 5,
+     "mage": 8,
+     "swordsman": 4
+    },
+    "enemy": {
+     "giant": 8,
+     "mage": 7,
+     "griffon": 10,
+     "archer": 5,
+     "swordsman": 4
+    }
+   },
+   "line": "30:w:2400/620/146:744/0/28:33:34:6:4:2401"
+  },
+  {
+   "seed": 31,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "archer",
+    "swordsman",
+    "archer",
+    "swordsman",
+    "griffon",
+    "griffon",
+    "scout"
+   ],
+   "deckB": [
+    "scout",
+    "archer",
+    "giant",
+    "scout",
+    "griffon",
+    "giant",
+    "archer",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1971,
+     0,
+     0
+    ],
+    [
+     2400,
+     57,
+     241
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    40
+   ],
+   "merges": [
+    4,
+    2
+   ],
+   "unitsLeft": [
+    4,
+    4
+   ],
+   "steps": 2401,
+   "sig": "3943ab18",
+   "spawned": {
+    "player": {
+     "griffon": 12,
+     "swordsman": 5,
+     "mage": 6,
+     "archer": 9,
+     "scout": 4
+    },
+    "enemy": {
+     "archer": 16,
+     "scout": 8,
+     "giant": 8,
+     "griffon": 4,
+     "swordsman": 4
+    }
+   },
+   "line": "31:l:1971/0/0:2400/57/241:36:40:4:2:2401"
+  },
+  {
+   "seed": 32,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "swordsman",
+    "archer",
+    "scout",
+    "swordsman",
+    "griffon",
+    "giant",
+    "griffon"
+   ],
+   "deckB": [
+    "scout",
+    "swordsman",
+    "mage",
+    "swordsman",
+    "giant",
+    "scout",
+    "griffon",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     799
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    37
+   ],
+   "merges": [
+    5,
+    4
+   ],
+   "unitsLeft": [
+    2,
+    2
+   ],
+   "steps": 2401,
+   "sig": "c45a2ded",
+   "spawned": {
+    "player": {
+     "archer": 6,
+     "griffon": 11,
+     "scout": 8,
+     "swordsman": 8,
+     "giant": 4
+    },
+    "enemy": {
+     "swordsman": 7,
+     "mage": 12,
+     "giant": 6,
+     "scout": 8,
+     "griffon": 4
+    }
+   },
+   "line": "32:w:2400/0/799:2400/0/0:37:37:5:4:2401"
+  },
+  {
+   "seed": 33,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "archer",
+    "giant",
+    "scout",
+    "scout",
+    "swordsman",
+    "swordsman",
+    "archer"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "swordsman",
+    "archer",
+    "mage",
+    "scout",
+    "swordsman",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     463,
+     320
+    ],
+    [
+     2400,
+     419,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": true,
+   "seconds": 174.2,
+   "spawnedCards": [
+    60,
+    55
+   ],
+   "merges": [
+    8,
+    5
+   ],
+   "unitsLeft": [
+    3,
+    3
+   ],
+   "steps": 3484,
+   "sig": "13b21a31",
+   "spawned": {
+    "player": {
+     "archer": 19,
+     "giant": 12,
+     "scout": 16,
+     "swordsman": 13
+    },
+    "enemy": {
+     "swordsman": 12,
+     "giant": 10,
+     "archer": 17,
+     "mage": 8,
+     "scout": 8
+    }
+   },
+   "line": "33:w:2400/463/320:2400/419/0:60:55:8:5:3484"
+  },
+  {
+   "seed": 34,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "griffon",
+    "mage",
+    "swordsman",
+    "giant",
+    "griffon",
+    "mage",
+    "scout"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "griffon",
+    "mage",
+    "giant",
+    "mage",
+    "scout",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     864
+    ],
+    [
+     2400,
+     130,
+     946
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": true,
+   "seconds": 139.15,
+   "spawnedCards": [
+    42,
+    43
+   ],
+   "merges": [
+    7,
+    8
+   ],
+   "unitsLeft": [
+    1,
+    2
+   ],
+   "steps": 2783,
+   "sig": "b1b8b26f",
+   "spawned": {
+    "player": {
+     "scout": 7,
+     "swordsman": 8,
+     "griffon": 11,
+     "mage": 11,
+     "giant": 5
+    },
+    "enemy": {
+     "griffon": 11,
+     "swordsman": 4,
+     "giant": 5,
+     "mage": 14,
+     "scout": 9
+    }
+   },
+   "line": "34:l:2400/0/864:2400/130/946:42:43:7:8:2783"
+  },
+  {
+   "seed": 35,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "mage",
+    "archer",
+    "mage",
+    "swordsman",
+    "scout",
+    "archer",
+    "scout"
+   ],
+   "deckB": [
+    "griffon",
+    "mage",
+    "archer",
+    "scout",
+    "griffon",
+    "mage",
+    "archer",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2306,
+     838,
+     0
+    ],
+    [
+     2400,
+     481,
+     811
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    37
+   ],
+   "merges": [
+    3,
+    2
+   ],
+   "unitsLeft": [
+    3,
+    4
+   ],
+   "steps": 2401,
+   "sig": "b60bf193",
+   "spawned": {
+    "player": {
+     "scout": 8,
+     "mage": 8,
+     "archer": 11,
+     "swordsman": 5,
+     "griffon": 3
+    },
+    "enemy": {
+     "scout": 5,
+     "mage": 10,
+     "swordsman": 4,
+     "griffon": 9,
+     "archer": 9
+    }
+   },
+   "line": "35:l:2306/838/0:2400/481/811:35:37:3:2:2401"
+  },
+  {
+   "seed": 36,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "mage",
+    "giant",
+    "swordsman",
+    "mage",
+    "giant",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "scout",
+    "swordsman",
+    "mage",
+    "giant",
+    "archer",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     284
+    ],
+    [
+     1938,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 138.5,
+   "spawnedCards": [
+    41,
+    43
+   ],
+   "merges": [
+    9,
+    3
+   ],
+   "unitsLeft": [
+    3,
+    3
+   ],
+   "steps": 2770,
+   "sig": "9d12c822",
+   "spawned": {
+    "player": {
+     "mage": 13,
+     "giant": 6,
+     "archer": 12,
+     "swordsman": 10
+    },
+    "enemy": {
+     "griffon": 11,
+     "mage": 6,
+     "scout": 11,
+     "giant": 4,
+     "archer": 6,
+     "swordsman": 5
+    }
+   },
+   "line": "36:w:2400/0/284:1938/0/0:41:43:9:3:2770"
+  },
+  {
+   "seed": 37,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "archer",
+    "swordsman",
+    "archer",
+    "mage",
+    "scout",
+    "scout",
+    "giant"
+   ],
+   "deckB": [
+    "giant",
+    "scout",
+    "archer",
+    "giant",
+    "griffon",
+    "archer",
+    "swordsman",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     35,
+     740
+    ],
+    [
+     494,
+     0,
+     27
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    37
+   ],
+   "merges": [
+    5,
+    6
+   ],
+   "unitsLeft": [
+    4,
+    4
+   ],
+   "steps": 2401,
+   "sig": "c7531c10",
+   "spawned": {
+    "player": {
+     "scout": 10,
+     "giant": 8,
+     "mage": 5,
+     "swordsman": 4,
+     "archer": 11
+    },
+    "enemy": {
+     "griffon": 11,
+     "scout": 5,
+     "archer": 10,
+     "swordsman": 5,
+     "giant": 6
+    }
+   },
+   "line": "37:w:2400/35/740:494/0/27:38:37:5:6:2401"
+  },
+  {
+   "seed": 38,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "giant",
+    "mage",
+    "swordsman",
+    "griffon",
+    "swordsman",
+    "griffon",
+    "archer"
+   ],
+   "deckB": [
+    "mage",
+    "giant",
+    "mage",
+    "griffon",
+    "archer",
+    "giant",
+    "archer",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     602,
+     645
+    ],
+    [
+     1091,
+     141,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    34
+   ],
+   "merges": [
+    8,
+    4
+   ],
+   "unitsLeft": [
+    4,
+    3
+   ],
+   "steps": 2401,
+   "sig": "3f0b7ba7",
+   "spawned": {
+    "player": {
+     "swordsman": 9,
+     "archer": 12,
+     "griffon": 8,
+     "giant": 3,
+     "mage": 3
+    },
+    "enemy": {
+     "archer": 11,
+     "griffon": 9,
+     "mage": 10,
+     "giant": 4
+    }
+   },
+   "line": "38:w:2400/602/645:1091/141/0:35:34:8:4:2401"
+  },
+  {
+   "seed": 39,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "scout",
+    "mage",
+    "griffon",
+    "swordsman",
+    "giant",
+    "mage",
+    "giant"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "mage",
+    "swordsman",
+    "mage",
+    "scout",
+    "griffon",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     106,
+     524
+    ],
+    [
+     2048,
+     0,
+     740
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    36
+   ],
+   "merges": [
+    5,
+    5
+   ],
+   "unitsLeft": [
+    1,
+    3
+   ],
+   "steps": 2401,
+   "sig": "79f040c2",
+   "spawned": {
+    "player": {
+     "giant": 7,
+     "mage": 11,
+     "griffon": 9,
+     "swordsman": 3,
+     "scout": 3
+    },
+    "enemy": {
+     "scout": 10,
+     "griffon": 7,
+     "swordsman": 9,
+     "mage": 10
+    }
+   },
+   "line": "39:w:2400/106/524:2048/0/740:33:36:5:5:2401"
+  },
+  {
+   "seed": 40,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "griffon",
+    "griffon",
+    "giant",
+    "mage",
+    "archer",
+    "archer",
+    "mage"
+   ],
+   "deckB": [
+    "archer",
+    "mage",
+    "archer",
+    "giant",
+    "griffon",
+    "giant",
+    "mage",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1815,
+     903,
+     0
+    ],
+    [
+     2400,
+     688,
+     349
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    35
+   ],
+   "merges": [
+    2,
+    7
+   ],
+   "unitsLeft": [
+    2,
+    6
+   ],
+   "steps": 2401,
+   "sig": "9689160a",
+   "spawned": {
+    "player": {
+     "griffon": 10,
+     "swordsman": 4,
+     "mage": 8,
+     "archer": 8,
+     "giant": 3
+    },
+    "enemy": {
+     "mage": 10,
+     "archer": 12,
+     "giant": 5,
+     "scout": 5,
+     "griffon": 3
+    }
+   },
+   "line": "40:l:1815/903/0:2400/688/349:33:35:2:7:2401"
+  },
+  {
+   "seed": 41,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "scout",
+    "scout",
+    "griffon",
+    "swordsman",
+    "griffon",
+    "swordsman",
+    "giant"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "archer",
+    "swordsman",
+    "giant",
+    "griffon",
+    "giant",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2032,
+     513,
+     0
+    ],
+    [
+     1279,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 171,
+   "spawnedCards": [
+    54,
+    52
+   ],
+   "merges": [
+    6,
+    6
+   ],
+   "unitsLeft": [
+    6,
+    3
+   ],
+   "steps": 3420,
+   "sig": "92bdf137",
+   "spawned": {
+    "player": {
+     "giant": 6,
+     "mage": 9,
+     "scout": 12,
+     "swordsman": 11,
+     "griffon": 16
+    },
+    "enemy": {
+     "archer": 9,
+     "giant": 10,
+     "griffon": 15,
+     "swordsman": 6,
+     "scout": 12
+    }
+   },
+   "line": "41:w:2032/513/0:1279/0/0:54:52:6:6:3420"
+  },
+  {
+   "seed": 42,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "archer",
+    "swordsman",
+    "giant",
+    "swordsman",
+    "scout",
+    "griffon",
+    "mage"
+   ],
+   "deckB": [
+    "giant",
+    "scout",
+    "swordsman",
+    "giant",
+    "swordsman",
+    "mage",
+    "griffon",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     752,
+     197
+    ],
+    [
+     2400,
+     0,
+     864
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": true,
+   "seconds": 143.15,
+   "spawnedCards": [
+    44,
+    42
+   ],
+   "merges": [
+    2,
+    1
+   ],
+   "unitsLeft": [
+    4,
+    2
+   ],
+   "steps": 2863,
+   "sig": "eccd7b50",
+   "spawned": {
+    "player": {
+     "swordsman": 12,
+     "mage": 7,
+     "archer": 5,
+     "griffon": 6,
+     "scout": 12,
+     "giant": 2
+    },
+    "enemy": {
+     "scout": 4,
+     "mage": 14,
+     "swordsman": 11,
+     "griffon": 6,
+     "giant": 7
+    }
+   },
+   "line": "42:w:2400/752/197:2400/0/864:44:42:2:1:2863"
+  },
+  {
+   "seed": 43,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "scout",
+    "griffon",
+    "giant",
+    "scout",
+    "swordsman",
+    "mage",
+    "griffon"
+   ],
+   "deckB": [
+    "griffon",
+    "archer",
+    "mage",
+    "archer",
+    "swordsman",
+    "mage",
+    "griffon",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     351,
+     0
+    ],
+    [
+     2400,
+     864,
+     204
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    35
+   ],
+   "merges": [
+    3,
+    6
+   ],
+   "unitsLeft": [
+    2,
+    2
+   ],
+   "steps": 2401,
+   "sig": "e0dac066",
+   "spawned": {
+    "player": {
+     "griffon": 10,
+     "mage": 6,
+     "swordsman": 9,
+     "giant": 4,
+     "scout": 6
+    },
+    "enemy": {
+     "archer": 9,
+     "swordsman": 8,
+     "mage": 9,
+     "griffon": 9
+    }
+   },
+   "line": "43:l:2400/351/0:2400/864/204:35:35:3:6:2401"
+  },
+  {
+   "seed": 44,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "giant",
+    "scout",
+    "swordsman",
+    "mage",
+    "giant",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "mage",
+    "archer",
+    "griffon",
+    "scout",
+    "scout",
+    "griffon",
+    "giant",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2187,
+     930,
+     0
+    ],
+    [
+     2400,
+     742,
+     546
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    36
+   ],
+   "merges": [
+    4,
+    7
+   ],
+   "unitsLeft": [
+    5,
+    0
+   ],
+   "steps": 2401,
+   "sig": "b309f381",
+   "spawned": {
+    "player": {
+     "scout": 12,
+     "mage": 11,
+     "archer": 7,
+     "swordsman": 5,
+     "giant": 5
+    },
+    "enemy": {
+     "scout": 8,
+     "griffon": 10,
+     "archer": 10,
+     "mage": 5,
+     "giant": 3
+    }
+   },
+   "line": "44:l:2187/930/0:2400/742/546:40:36:4:7:2401"
+  },
+  {
+   "seed": 45,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "giant",
+    "griffon",
+    "swordsman",
+    "scout",
+    "mage",
+    "scout",
+    "swordsman"
+   ],
+   "deckB": [
+    "archer",
+    "giant",
+    "scout",
+    "archer",
+    "swordsman",
+    "giant",
+    "mage",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     472,
+     335
+    ],
+    [
+     1844,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    38
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    6,
+    5
+   ],
+   "steps": 2401,
+   "sig": "00aaa706",
+   "spawned": {
+    "player": {
+     "griffon": 12,
+     "mage": 5,
+     "swordsman": 7,
+     "scout": 10,
+     "giant": 4
+    },
+    "enemy": {
+     "scout": 9,
+     "archer": 13,
+     "giant": 7,
+     "mage": 6,
+     "swordsman": 3
+    }
+   },
+   "line": "45:w:2400/472/335:1844/0/0:38:38:3:3:2401"
+  },
+  {
+   "seed": 46,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "giant",
+    "archer",
+    "giant",
+    "griffon",
+    "swordsman",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "giant",
+    "griffon",
+    "swordsman",
+    "scout",
+    "giant",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2229,
+     0,
+     844
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    1
+   ],
+   "overtime": false,
+   "seconds": 117.25,
+   "spawnedCards": [
+    37,
+    34
+   ],
+   "merges": [
+    4,
+    6
+   ],
+   "unitsLeft": [
+    11,
+    2
+   ],
+   "steps": 2345,
+   "sig": "8e366c37",
+   "spawned": {
+    "player": {
+     "griffon": 13,
+     "mage": 5,
+     "scout": 4,
+     "giant": 7,
+     "archer": 6,
+     "swordsman": 2
+    },
+    "enemy": {
+     "swordsman": 6,
+     "giant": 8,
+     "griffon": 10,
+     "archer": 6,
+     "scout": 4
+    }
+   },
+   "line": "46:w:2229/0/844:0/0/0:37:34:4:6:2345"
+  },
+  {
+   "seed": 47,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "archer",
+    "griffon",
+    "archer",
+    "scout",
+    "mage",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "giant",
+    "griffon",
+    "mage",
+    "scout",
+    "swordsman",
+    "mage",
+    "swordsman",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2132,
+     0,
+     355
+    ],
+    [
+     2400,
+     1000,
+     311
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    36
+   ],
+   "merges": [
+    4,
+    4
+   ],
+   "unitsLeft": [
+    1,
+    3
+   ],
+   "steps": 2401,
+   "sig": "1206cc35",
+   "spawned": {
+    "player": {
+     "archer": 9,
+     "griffon": 9,
+     "scout": 8,
+     "mage": 9
+    },
+    "enemy": {
+     "archer": 6,
+     "mage": 11,
+     "giant": 5,
+     "swordsman": 8,
+     "griffon": 3,
+     "scout": 3
+    }
+   },
+   "line": "47:l:2132/0/355:2400/1000/311:35:36:4:4:2401"
+  },
+  {
+   "seed": 48,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "mage",
+    "swordsman",
+    "griffon",
+    "archer",
+    "griffon",
+    "swordsman",
+    "mage"
+   ],
+   "deckB": [
+    "griffon",
+    "giant",
+    "swordsman",
+    "archer",
+    "archer",
+    "griffon",
+    "swordsman",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     1317,
+     115,
+     0
+    ],
+    [
+     2302,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    37
+   ],
+   "merges": [
+    4,
+    3
+   ],
+   "unitsLeft": [
+    5,
+    2
+   ],
+   "steps": 2401,
+   "sig": "19ef28bc",
+   "spawned": {
+    "player": {
+     "archer": 10,
+     "mage": 9,
+     "griffon": 8,
+     "swordsman": 8
+    },
+    "enemy": {
+     "swordsman": 9,
+     "scout": 5,
+     "griffon": 8,
+     "archer": 12,
+     "giant": 3
+    }
+   },
+   "line": "48:w:1317/115/0:2302/0/0:35:37:4:3:2401"
+  },
+  {
+   "seed": 49,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "swordsman",
+    "giant",
+    "mage",
+    "archer",
+    "swordsman",
+    "giant",
+    "mage"
+   ],
+   "deckB": [
+    "griffon",
+    "mage",
+    "scout",
+    "griffon",
+    "scout",
+    "giant",
+    "archer",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     1829,
+     210,
+     0
+    ],
+    [
+     2229,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 174.8,
+   "spawnedCards": [
+    52,
+    54
+   ],
+   "merges": [
+    7,
+    9
+   ],
+   "unitsLeft": [
+    5,
+    3
+   ],
+   "steps": 3496,
+   "sig": "80157491",
+   "spawned": {
+    "player": {
+     "swordsman": 13,
+     "mage": 13,
+     "griffon": 7,
+     "giant": 11,
+     "archer": 8
+    },
+    "enemy": {
+     "scout": 15,
+     "griffon": 14,
+     "archer": 7,
+     "giant": 4,
+     "mage": 14
+    }
+   },
+   "line": "49:w:1829/210/0:2229/0/0:52:54:7:9:3496"
+  },
+  {
+   "seed": 50,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "griffon",
+    "griffon",
+    "swordsman",
+    "archer",
+    "giant",
+    "giant",
+    "scout"
+   ],
+   "deckB": [
+    "scout",
+    "swordsman",
+    "griffon",
+    "giant",
+    "giant",
+    "scout",
+    "mage",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     905,
+     445
+    ],
+    [
+     2274,
+     0,
+     416
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    36
+   ],
+   "merges": [
+    10,
+    1
+   ],
+   "unitsLeft": [
+    9,
+    3
+   ],
+   "steps": 2401,
+   "sig": "a958599f",
+   "spawned": {
+    "player": {
+     "griffon": 9,
+     "giant": 7,
+     "archer": 13,
+     "scout": 5,
+     "swordsman": 4
+    },
+    "enemy": {
+     "archer": 7,
+     "giant": 5,
+     "mage": 5,
+     "griffon": 6,
+     "swordsman": 4,
+     "scout": 9
+    }
+   },
+   "line": "50:w:2400/905/445:2274/0/416:38:36:10:1:2401"
+  },
+  {
+   "seed": 51,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "scout",
+    "swordsman",
+    "giant",
+    "archer",
+    "griffon",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "swordsman",
+    "griffon",
+    "griffon",
+    "archer",
+    "swordsman",
+    "mage",
+    "mage",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     1240,
+     1000,
+     0
+    ],
+    [
+     2305,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 120.65,
+   "spawnedCards": [
+    41,
+    36
+   ],
+   "merges": [
+    6,
+    9
+   ],
+   "unitsLeft": [
+    5,
+    3
+   ],
+   "steps": 2413,
+   "sig": "1665a0e6",
+   "spawned": {
+    "player": {
+     "swordsman": 10,
+     "griffon": 5,
+     "archer": 14,
+     "scout": 3,
+     "giant": 9
+    },
+    "enemy": {
+     "swordsman": 8,
+     "archer": 8,
+     "mage": 9,
+     "griffon": 11
+    }
+   },
+   "line": "51:w:1240/1000/0:2305/0/0:41:36:6:9:2413"
+  },
+  {
+   "seed": 52,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "scout",
+    "giant",
+    "griffon",
+    "mage",
+    "griffon",
+    "mage",
+    "scout"
+   ],
+   "deckB": [
+    "archer",
+    "mage",
+    "giant",
+    "mage",
+    "griffon",
+    "archer",
+    "giant",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     1630,
+     0,
+     0
+    ],
+    [
+     2305,
+     1000,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": true,
+   "seconds": 171.85,
+   "spawnedCards": [
+    54,
+    56
+   ],
+   "merges": [
+    4,
+    12
+   ],
+   "unitsLeft": [
+    2,
+    7
+   ],
+   "steps": 3437,
+   "sig": "03035ebe",
+   "spawned": {
+    "player": {
+     "giant": 9,
+     "mage": 14,
+     "scout": 15,
+     "griffon": 16
+    },
+    "enemy": {
+     "griffon": 8,
+     "giant": 10,
+     "mage": 15,
+     "archer": 16,
+     "scout": 7
+    }
+   },
+   "line": "52:l:1630/0/0:2305/1000/0:54:56:4:12:3437"
+  },
+  {
+   "seed": 53,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "archer",
+    "archer",
+    "mage",
+    "scout",
+    "swordsman",
+    "swordsman",
+    "scout"
+   ],
+   "deckB": [
+    "griffon",
+    "scout",
+    "mage",
+    "griffon",
+    "giant",
+    "scout",
+    "swordsman",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     490,
+     1000
+    ],
+    [
+     2193,
+     678,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    36
+   ],
+   "merges": [
+    6,
+    3
+   ],
+   "unitsLeft": [
+    6,
+    2
+   ],
+   "steps": 2401,
+   "sig": "c7d22767",
+   "spawned": {
+    "player": {
+     "swordsman": 9,
+     "scout": 10,
+     "archer": 11,
+     "mage": 5,
+     "giant": 3
+    },
+    "enemy": {
+     "mage": 7,
+     "giant": 7,
+     "swordsman": 5,
+     "griffon": 10,
+     "scout": 7
+    }
+   },
+   "line": "53:w:2400/490/1000:2193/678/0:38:36:6:3:2401"
+  },
+  {
+   "seed": 54,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "swordsman",
+    "swordsman",
+    "mage",
+    "mage",
+    "scout",
+    "archer",
+    "griffon"
+   ],
+   "deckB": [
+    "swordsman",
+    "mage",
+    "swordsman",
+    "mage",
+    "giant",
+    "scout",
+    "griffon",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     652,
+     94
+    ],
+    [
+     2400,
+     0,
+     124
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    37
+   ],
+   "merges": [
+    2,
+    0
+   ],
+   "unitsLeft": [
+    4,
+    3
+   ],
+   "steps": 2401,
+   "sig": "a43837d5",
+   "spawned": {
+    "player": {
+     "archer": 6,
+     "swordsman": 6,
+     "mage": 10,
+     "scout": 9,
+     "griffon": 5
+    },
+    "enemy": {
+     "scout": 9,
+     "mage": 11,
+     "swordsman": 8,
+     "giant": 4,
+     "griffon": 5
+    }
+   },
+   "line": "54:w:2400/652/94:2400/0/124:36:37:2:0:2401"
+  },
+  {
+   "seed": 55,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "mage",
+    "mage",
+    "scout",
+    "griffon",
+    "giant",
+    "griffon",
+    "scout"
+   ],
+   "deckB": [
+    "mage",
+    "griffon",
+    "giant",
+    "griffon",
+    "mage",
+    "giant",
+    "scout",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     901,
+     0,
+     0
+    ],
+    [
+     2400,
+     554,
+     430
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    38
+   ],
+   "merges": [
+    5,
+    5
+   ],
+   "unitsLeft": [
+    4,
+    8
+   ],
+   "steps": 2401,
+   "sig": "0b3a9ad1",
+   "spawned": {
+    "player": {
+     "giant": 2,
+     "mage": 9,
+     "scout": 10,
+     "griffon": 11,
+     "archer": 5
+    },
+    "enemy": {
+     "mage": 10,
+     "swordsman": 4,
+     "griffon": 10,
+     "scout": 6,
+     "giant": 8
+    }
+   },
+   "line": "55:l:901/0/0:2400/554/430:37:38:5:5:2401"
+  },
+  {
+   "seed": 56,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "scout",
+    "swordsman",
+    "scout",
+    "archer",
+    "mage",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "scout",
+    "archer",
+    "swordsman",
+    "griffon",
+    "scout",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1319,
+     864,
+     0
+    ],
+    [
+     2400,
+     895,
+     338
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    41
+   ],
+   "merges": [
+    2,
+    5
+   ],
+   "unitsLeft": [
+    2,
+    7
+   ],
+   "steps": 2401,
+   "sig": "6378706d",
+   "spawned": {
+    "player": {
+     "scout": 8,
+     "archer": 9,
+     "mage": 6,
+     "griffon": 5,
+     "swordsman": 7
+    },
+    "enemy": {
+     "scout": 10,
+     "swordsman": 5,
+     "giant": 8,
+     "archer": 13,
+     "griffon": 5
+    }
+   },
+   "line": "56:l:1319/864/0:2400/895/338:35:41:2:5:2401"
+  },
+  {
+   "seed": 57,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "giant",
+    "scout",
+    "swordsman",
+    "archer",
+    "swordsman",
+    "archer",
+    "griffon"
+   ],
+   "deckB": [
+    "griffon",
+    "giant",
+    "griffon",
+    "scout",
+    "scout",
+    "giant",
+    "mage",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     1773,
+     0,
+     696
+    ],
+    [
+     2151,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 158.1,
+   "spawnedCards": [
+    52,
+    47
+   ],
+   "merges": [
+    10,
+    4
+   ],
+   "unitsLeft": [
+    7,
+    1
+   ],
+   "steps": 3162,
+   "sig": "1404508f",
+   "spawned": {
+    "player": {
+     "archer": 16,
+     "griffon": 15,
+     "scout": 7,
+     "swordsman": 10,
+     "giant": 4
+    },
+    "enemy": {
+     "scout": 12,
+     "swordsman": 5,
+     "griffon": 12,
+     "giant": 10,
+     "mage": 8
+    }
+   },
+   "line": "57:w:1773/0/696:2151/0/0:52:47:10:4:3162"
+  },
+  {
+   "seed": 58,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "swordsman",
+    "swordsman",
+    "scout",
+    "mage",
+    "archer",
+    "griffon",
+    "scout"
+   ],
+   "deckB": [
+    "scout",
+    "mage",
+    "mage",
+    "scout",
+    "griffon",
+    "archer",
+    "giant",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     501
+    ],
+    [
+     2400,
+     410,
+     155
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": true,
+   "seconds": 151.85,
+   "spawnedCards": [
+    45,
+    47
+   ],
+   "merges": [
+    1,
+    3
+   ],
+   "unitsLeft": [
+    1,
+    10
+   ],
+   "steps": 3037,
+   "sig": "da785282",
+   "spawned": {
+    "player": {
+     "scout": 13,
+     "archer": 10,
+     "griffon": 6,
+     "swordsman": 11,
+     "mage": 5
+    },
+    "enemy": {
+     "griffon": 6,
+     "mage": 13,
+     "archer": 8,
+     "giant": 6,
+     "scout": 10,
+     "swordsman": 4
+    }
+   },
+   "line": "58:l:2400/0/501:2400/410/155:45:47:1:3:3037"
+  },
+  {
+   "seed": 59,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "scout",
+    "griffon",
+    "mage",
+    "giant",
+    "griffon",
+    "mage",
+    "giant"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "scout",
+    "mage",
+    "swordsman",
+    "giant",
+    "swordsman",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2305,
+     0,
+     367
+    ],
+    [
+     2400,
+     583,
+     288
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    37
+   ],
+   "merges": [
+    7,
+    5
+   ],
+   "unitsLeft": [
+    5,
+    4
+   ],
+   "steps": 2401,
+   "sig": "76fe3a1d",
+   "spawned": {
+    "player": {
+     "griffon": 12,
+     "scout": 5,
+     "mage": 13,
+     "swordsman": 2,
+     "giant": 4
+    },
+    "enemy": {
+     "archer": 7,
+     "giant": 7,
+     "mage": 10,
+     "swordsman": 9,
+     "scout": 4
+    }
+   },
+   "line": "59:l:2305/0/367:2400/583/288:36:37:7:5:2401"
+  },
+  {
+   "seed": 60,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "griffon",
+    "giant",
+    "swordsman",
+    "griffon",
+    "archer",
+    "archer",
+    "giant"
+   ],
+   "deckB": [
+    "scout",
+    "mage",
+    "swordsman",
+    "giant",
+    "griffon",
+    "scout",
+    "giant",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     1996,
+     0,
+     113
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 170.4,
+   "spawnedCards": [
+    56,
+    54
+   ],
+   "merges": [
+    14,
+    5
+   ],
+   "unitsLeft": [
+    6,
+    1
+   ],
+   "steps": 3408,
+   "sig": "7b71dea4",
+   "spawned": {
+    "player": {
+     "archer": 18,
+     "griffon": 16,
+     "scout": 8,
+     "giant": 9,
+     "swordsman": 5
+    },
+    "enemy": {
+     "mage": 17,
+     "scout": 14,
+     "swordsman": 6,
+     "giant": 10,
+     "griffon": 7
+    }
+   },
+   "line": "60:w:1996/0/113:2400/0/0:56:54:14:5:3408"
+  },
+  {
+   "seed": 101,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "griffon",
+    "giant",
+    "swordsman",
+    "griffon",
+    "scout",
+    "scout",
+    "giant"
+   ],
+   "deckB": [
+    "griffon",
+    "swordsman",
+    "mage",
+    "archer",
+    "mage",
+    "archer",
+    "griffon",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     1586,
+     776,
+     0
+    ],
+    [
+     1405,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    34
+   ],
+   "merges": [
+    0,
+    1
+   ],
+   "unitsLeft": [
+    11,
+    3
+   ],
+   "steps": 2401,
+   "sig": "5cb51b05",
+   "spawned": {
+    "player": {
+     "giant": 9,
+     "griffon": 10,
+     "scout": 13,
+     "swordsman": 3,
+     "archer": 5
+    },
+    "enemy": {
+     "scout": 5,
+     "archer": 7,
+     "griffon": 9,
+     "mage": 9,
+     "swordsman": 4
+    }
+   },
+   "line": "101:w:1586/776/0:1405/0/0:40:34:0:1:2401"
+  },
+  {
+   "seed": 102,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "mage",
+    "swordsman",
+    "archer",
+    "swordsman",
+    "archer",
+    "griffon",
+    "mage"
+   ],
+   "deckB": [
+    "mage",
+    "giant",
+    "mage",
+    "archer",
+    "scout",
+    "archer",
+    "giant",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     0,
+     659
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    1
+   ],
+   "overtime": false,
+   "seconds": 114.7,
+   "spawnedCards": [
+    38,
+    32
+   ],
+   "merges": [
+    7,
+    0
+   ],
+   "unitsLeft": [
+    10,
+    1
+   ],
+   "steps": 2294,
+   "sig": "a90f7904",
+   "spawned": {
+    "player": {
+     "mage": 9,
+     "griffon": 9,
+     "swordsman": 9,
+     "archer": 11
+    },
+    "enemy": {
+     "mage": 9,
+     "archer": 8,
+     "giant": 7,
+     "swordsman": 4,
+     "scout": 4
+    }
+   },
+   "line": "102:w:2400/0/659:0/0/0:38:32:7:0:2294"
+  },
+  {
+   "seed": 103,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "giant",
+    "archer",
+    "scout",
+    "mage",
+    "archer",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "giant",
+    "mage",
+    "scout",
+    "archer",
+    "giant",
+    "griffon",
+    "swordsman",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2229,
+     0,
+     177
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 120.3,
+   "spawnedCards": [
+    40,
+    33
+   ],
+   "merges": [
+    6,
+    3
+   ],
+   "unitsLeft": [
+    9,
+    0
+   ],
+   "steps": 2406,
+   "sig": "4138b85b",
+   "spawned": {
+    "player": {
+     "mage": 5,
+     "scout": 7,
+     "giant": 6,
+     "griffon": 9,
+     "archer": 10,
+     "swordsman": 3
+    },
+    "enemy": {
+     "swordsman": 6,
+     "mage": 4,
+     "griffon": 8,
+     "scout": 4,
+     "giant": 7,
+     "archer": 4
+    }
+   },
+   "line": "103:w:2229/0/177:2400/0/0:40:33:6:3:2406"
+  },
+  {
+   "seed": 104,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "giant",
+    "scout",
+    "archer",
+    "griffon",
+    "giant",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "giant",
+    "mage",
+    "swordsman",
+    "archer",
+    "archer",
+    "mage",
+    "swordsman",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     191,
+     156
+    ],
+    [
+     2305,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    34
+   ],
+   "merges": [
+    2,
+    5
+   ],
+   "unitsLeft": [
+    8,
+    2
+   ],
+   "steps": 2401,
+   "sig": "03759884",
+   "spawned": {
+    "player": {
+     "swordsman": 5,
+     "giant": 9,
+     "archer": 9,
+     "scout": 7,
+     "griffon": 11
+    },
+    "enemy": {
+     "mage": 10,
+     "swordsman": 8,
+     "scout": 3,
+     "archer": 9,
+     "giant": 4
+    }
+   },
+   "line": "104:w:2400/191/156:2305/0/0:41:34:2:5:2401"
+  },
+  {
+   "seed": 105,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "mage",
+    "swordsman",
+    "mage",
+    "scout",
+    "giant",
+    "giant",
+    "griffon"
+   ],
+   "deckB": [
+    "griffon",
+    "mage",
+    "mage",
+    "giant",
+    "swordsman",
+    "giant",
+    "archer",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2208,
+     0,
+     0
+    ],
+    [
+     2320,
+     525,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    33
+   ],
+   "merges": [
+    1,
+    5
+   ],
+   "unitsLeft": [
+    6,
+    3
+   ],
+   "steps": 2401,
+   "sig": "47655cbf",
+   "spawned": {
+    "player": {
+     "giant": 9,
+     "scout": 11,
+     "mage": 11,
+     "griffon": 5,
+     "swordsman": 4
+    },
+    "enemy": {
+     "mage": 8,
+     "griffon": 4,
+     "giant": 9,
+     "archer": 5,
+     "swordsman": 7
+    }
+   },
+   "line": "105:l:2208/0/0:2320/525/0:40:33:1:5:2401"
+  },
+  {
+   "seed": 106,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "swordsman",
+    "mage",
+    "archer",
+    "giant",
+    "swordsman",
+    "mage",
+    "griffon"
+   ],
+   "deckB": [
+    "mage",
+    "giant",
+    "scout",
+    "swordsman",
+    "archer",
+    "griffon",
+    "scout",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     396,
+     117
+    ],
+    [
+     1237,
+     0,
+     335
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    34
+   ],
+   "merges": [
+    3,
+    0
+   ],
+   "unitsLeft": [
+    9,
+    6
+   ],
+   "steps": 2401,
+   "sig": "bfaf65aa",
+   "spawned": {
+    "player": {
+     "swordsman": 11,
+     "griffon": 4,
+     "mage": 10,
+     "archer": 6,
+     "giant": 8
+    },
+    "enemy": {
+     "giant": 4,
+     "scout": 10,
+     "griffon": 4,
+     "archer": 4,
+     "swordsman": 8,
+     "mage": 4
+    }
+   },
+   "line": "106:w:2400/396/117:1237/0/335:39:34:3:0:2401"
+  },
+  {
+   "seed": 107,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "mage",
+    "swordsman",
+    "archer",
+    "mage",
+    "giant",
+    "scout",
+    "swordsman",
+    "giant"
+   ],
+   "deckB": [
+    "mage",
+    "giant",
+    "mage",
+    "swordsman",
+    "archer",
+    "scout",
+    "griffon",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     542,
+     322
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 118.65,
+   "spawnedCards": [
+    41,
+    35
+   ],
+   "merges": [
+    5,
+    2
+   ],
+   "unitsLeft": [
+    13,
+    3
+   ],
+   "steps": 2373,
+   "sig": "d198feb8",
+   "spawned": {
+    "player": {
+     "giant": 10,
+     "mage": 12,
+     "scout": 6,
+     "swordsman": 10,
+     "archer": 3
+    },
+    "enemy": {
+     "mage": 11,
+     "scout": 8,
+     "swordsman": 3,
+     "archer": 3,
+     "griffon": 5,
+     "giant": 5
+    }
+   },
+   "line": "107:w:2400/542/322:0/0/0:41:35:5:2:2373"
+  },
+  {
+   "seed": 108,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "mage",
+    "griffon",
+    "scout",
+    "giant",
+    "mage",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "swordsman",
+    "scout",
+    "giant",
+    "mage",
+    "griffon",
+    "swordsman",
+    "scout",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     620,
+     248
+    ],
+    [
+     2156,
+     0,
+     157
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    35
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    6,
+    2
+   ],
+   "steps": 2401,
+   "sig": "246caa55",
+   "spawned": {
+    "player": {
+     "scout": 11,
+     "giant": 6,
+     "mage": 11,
+     "griffon": 6,
+     "swordsman": 3,
+     "archer": 4
+    },
+    "enemy": {
+     "giant": 6,
+     "swordsman": 9,
+     "griffon": 5,
+     "mage": 9,
+     "scout": 6
+    }
+   },
+   "line": "108:w:2400/620/248:2156/0/157:41:35:2:2:2401"
+  },
+  {
+   "seed": 109,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "mage",
+    "scout",
+    "archer",
+    "swordsman",
+    "mage",
+    "giant",
+    "archer"
+   ],
+   "deckB": [
+    "scout",
+    "swordsman",
+    "giant",
+    "griffon",
+    "swordsman",
+    "mage",
+    "scout",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     314,
+     840
+    ],
+    [
+     358,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    43,
+    34
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    10,
+    4
+   ],
+   "steps": 2401,
+   "sig": "92ef9bee",
+   "spawned": {
+    "player": {
+     "archer": 13,
+     "scout": 5,
+     "mage": 10,
+     "giant": 5,
+     "swordsman": 10
+    },
+    "enemy": {
+     "mage": 6,
+     "griffon": 9,
+     "swordsman": 8,
+     "giant": 4,
+     "scout": 7
+    }
+   },
+   "line": "109:w:2400/314/840:358/0/0:43:34:3:1:2401"
+  },
+  {
+   "seed": 110,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "scout",
+    "archer",
+    "giant",
+    "swordsman",
+    "archer",
+    "griffon",
+    "giant"
+   ],
+   "deckB": [
+    "scout",
+    "archer",
+    "griffon",
+    "mage",
+    "scout",
+    "griffon",
+    "swordsman",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2332,
+     0,
+     0
+    ],
+    [
+     2400,
+     895,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    35
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    6,
+    7
+   ],
+   "steps": 2401,
+   "sig": "601a4c19",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "griffon": 10,
+     "giant": 11,
+     "archer": 8,
+     "swordsman": 5
+    },
+    "enemy": {
+     "griffon": 9,
+     "scout": 11,
+     "mage": 3,
+     "archer": 8,
+     "swordsman": 4
+    }
+   },
+   "line": "110:l:2332/0/0:2400/895/0:40:35:2:3:2401"
+  },
+  {
+   "seed": 111,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "giant",
+    "mage",
+    "griffon",
+    "giant",
+    "griffon",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "swordsman",
+    "mage",
+    "scout",
+    "swordsman",
+    "mage",
+    "griffon",
+    "scout",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     878,
+     275
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 118.8,
+   "spawnedCards": [
+    39,
+    33
+   ],
+   "merges": [
+    4,
+    4
+   ],
+   "unitsLeft": [
+    10,
+    1
+   ],
+   "steps": 2376,
+   "sig": "714dd27f",
+   "spawned": {
+    "player": {
+     "giant": 9,
+     "mage": 9,
+     "griffon": 11,
+     "scout": 5,
+     "swordsman": 5
+    },
+    "enemy": {
+     "mage": 9,
+     "giant": 3,
+     "scout": 10,
+     "griffon": 4,
+     "swordsman": 7
+    }
+   },
+   "line": "111:w:2400/878/275:0/0/0:39:33:4:4:2376"
+  },
+  {
+   "seed": 112,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "scout",
+    "giant",
+    "archer",
+    "mage",
+    "scout",
+    "mage",
+    "griffon"
+   ],
+   "deckB": [
+    "archer",
+    "giant",
+    "griffon",
+    "scout",
+    "archer",
+    "griffon",
+    "mage",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     715
+    ],
+    [
+     2305,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 153,
+   "spawnedCards": [
+    56,
+    43
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    11,
+    1
+   ],
+   "steps": 3060,
+   "sig": "9f0c77ea",
+   "spawned": {
+    "player": {
+     "swordsman": 7,
+     "mage": 12,
+     "scout": 14,
+     "giant": 9,
+     "archer": 8,
+     "griffon": 6
+    },
+    "enemy": {
+     "griffon": 12,
+     "scout": 4,
+     "archer": 12,
+     "mage": 5,
+     "giant": 5,
+     "swordsman": 5
+    }
+   },
+   "line": "112:w:2400/0/715:2305/0/0:56:43:2:3:3060"
+  },
+  {
+   "seed": 113,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "griffon",
+    "giant",
+    "swordsman",
+    "griffon",
+    "scout",
+    "scout",
+    "mage"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "giant",
+    "scout",
+    "swordsman",
+    "griffon",
+    "archer",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     837,
+     1000
+    ],
+    [
+     645,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    32
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    13,
+    2
+   ],
+   "steps": 2401,
+   "sig": "7dae9e15",
+   "spawned": {
+    "player": {
+     "swordsman": 6,
+     "scout": 11,
+     "mage": 4,
+     "griffon": 10,
+     "giant": 10
+    },
+    "enemy": {
+     "swordsman": 8,
+     "scout": 5,
+     "archer": 8,
+     "giant": 7,
+     "griffon": 4
+    }
+   },
+   "line": "113:w:2400/837/1000:645/0/0:41:32:2:3:2401"
+  },
+  {
+   "seed": 114,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "mage",
+    "archer",
+    "giant",
+    "mage",
+    "griffon",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "scout",
+    "archer",
+    "swordsman",
+    "griffon",
+    "mage",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     476,
+     240
+    ],
+    [
+     1825,
+     76,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    35
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    8,
+    2
+   ],
+   "steps": 2401,
+   "sig": "8fd256bd",
+   "spawned": {
+    "player": {
+     "mage": 11,
+     "griffon": 5,
+     "archer": 11,
+     "scout": 3,
+     "swordsman": 5,
+     "giant": 6
+    },
+    "enemy": {
+     "griffon": 8,
+     "scout": 6,
+     "archer": 9,
+     "mage": 4,
+     "swordsman": 8
+    }
+   },
+   "line": "114:w:2400/476/240:1825/76/0:41:35:3:1:2401"
+  },
+  {
+   "seed": 115,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "giant",
+    "archer",
+    "scout",
+    "scout",
+    "swordsman",
+    "griffon",
+    "giant"
+   ],
+   "deckB": [
+    "archer",
+    "scout",
+    "scout",
+    "giant",
+    "giant",
+    "swordsman",
+    "archer",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     361,
+     0
+    ],
+    [
+     2210,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    43,
+    35
+   ],
+   "merges": [
+    3,
+    4
+   ],
+   "unitsLeft": [
+    6,
+    9
+   ],
+   "steps": 2401,
+   "sig": "37dbd601",
+   "spawned": {
+    "player": {
+     "griffon": 3,
+     "scout": 12,
+     "archer": 5,
+     "giant": 13,
+     "swordsman": 10
+    },
+    "enemy": {
+     "archer": 9,
+     "griffon": 6,
+     "swordsman": 3,
+     "scout": 9,
+     "giant": 8
+    }
+   },
+   "line": "115:w:2400/361/0:2210/0/0:43:35:3:4:2401"
+  },
+  {
+   "seed": 116,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "archer",
+    "archer",
+    "scout",
+    "mage",
+    "scout",
+    "mage",
+    "griffon"
+   ],
+   "deckB": [
+    "scout",
+    "mage",
+    "giant",
+    "griffon",
+    "archer",
+    "swordsman",
+    "griffon",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     628,
+     467
+    ],
+    [
+     1779,
+     0,
+     146
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    45,
+    35
+   ],
+   "merges": [
+    1,
+    1
+   ],
+   "unitsLeft": [
+    8,
+    1
+   ],
+   "steps": 2401,
+   "sig": "da801b20",
+   "spawned": {
+    "player": {
+     "swordsman": 8,
+     "scout": 10,
+     "griffon": 7,
+     "archer": 12,
+     "mage": 8
+    },
+    "enemy": {
+     "mage": 5,
+     "griffon": 9,
+     "archer": 5,
+     "scout": 10,
+     "giant": 3,
+     "swordsman": 3
+    }
+   },
+   "line": "116:w:2400/628/467:1779/0/146:45:35:1:1:2401"
+  },
+  {
+   "seed": 117,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "swordsman",
+    "archer",
+    "giant",
+    "mage",
+    "archer",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "mage",
+    "giant",
+    "griffon",
+    "swordsman",
+    "swordsman",
+    "griffon",
+    "mage",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2210,
+     796,
+     0
+    ],
+    [
+     1664,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    32
+   ],
+   "merges": [
+    4,
+    6
+   ],
+   "unitsLeft": [
+    8,
+    2
+   ],
+   "steps": 2401,
+   "sig": "dfd71b00",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "mage": 4,
+     "swordsman": 11,
+     "griffon": 6,
+     "giant": 5,
+     "archer": 9
+    },
+    "enemy": {
+     "griffon": 9,
+     "mage": 10,
+     "giant": 5,
+     "swordsman": 8
+    }
+   },
+   "line": "117:w:2210/796/0:1664/0/0:41:32:4:6:2401"
+  },
+  {
+   "seed": 118,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "griffon",
+    "mage",
+    "scout",
+    "griffon",
+    "giant",
+    "mage",
+    "swordsman"
+   ],
+   "deckB": [
+    "scout",
+    "swordsman",
+    "swordsman",
+    "giant",
+    "giant",
+    "griffon",
+    "mage",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     224,
+     715
+    ],
+    [
+     2027,
+     541,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    32
+   ],
+   "merges": [
+    5,
+    3
+   ],
+   "unitsLeft": [
+    7,
+    2
+   ],
+   "steps": 2401,
+   "sig": "a5adce44",
+   "spawned": {
+    "player": {
+     "mage": 13,
+     "giant": 5,
+     "scout": 7,
+     "griffon": 10,
+     "swordsman": 5
+    },
+    "enemy": {
+     "giant": 10,
+     "griffon": 7,
+     "mage": 4,
+     "swordsman": 7,
+     "scout": 4
+    }
+   },
+   "line": "118:w:2400/224/715:2027/541/0:40:32:5:3:2401"
+  },
+  {
+   "seed": 119,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "giant",
+    "swordsman",
+    "mage",
+    "scout",
+    "archer",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "giant",
+    "griffon",
+    "griffon",
+    "giant",
+    "mage",
+    "swordsman",
+    "archer",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1110,
+     0,
+     0
+    ],
+    [
+     2400,
+     0,
+     186
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    31
+   ],
+   "merges": [
+    4,
+    2
+   ],
+   "unitsLeft": [
+    6,
+    4
+   ],
+   "steps": 2401,
+   "sig": "7fe31ec8",
+   "spawned": {
+    "player": {
+     "giant": 5,
+     "swordsman": 10,
+     "mage": 3,
+     "griffon": 7,
+     "scout": 5,
+     "archer": 11
+    },
+    "enemy": {
+     "griffon": 10,
+     "mage": 8,
+     "archer": 5,
+     "giant": 6,
+     "swordsman": 2
+    }
+   },
+   "line": "119:l:1110/0/0:2400/0/186:41:31:4:2:2401"
+  },
+  {
+   "seed": 120,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "giant",
+    "archer",
+    "griffon",
+    "giant",
+    "mage",
+    "mage",
+    "swordsman"
+   ],
+   "deckB": [
+    "griffon",
+    "swordsman",
+    "griffon",
+    "giant",
+    "giant",
+    "mage",
+    "scout",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     122,
+     294
+    ],
+    [
+     91,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    33
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    12,
+    1
+   ],
+   "steps": 2401,
+   "sig": "59e18b94",
+   "spawned": {
+    "player": {
+     "mage": 11,
+     "giant": 9,
+     "swordsman": 6,
+     "archer": 5,
+     "scout": 4,
+     "griffon": 4
+    },
+    "enemy": {
+     "griffon": 9,
+     "scout": 6,
+     "swordsman": 10,
+     "giant": 5,
+     "mage": 3
+    }
+   },
+   "line": "120:w:2400/122/294:91/0/0:39:33:3:3:2401"
+  },
+  {
+   "seed": 121,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "giant",
+    "giant",
+    "griffon",
+    "swordsman",
+    "scout",
+    "griffon",
+    "scout"
+   ],
+   "deckB": [
+    "swordsman",
+    "archer",
+    "archer",
+    "scout",
+    "swordsman",
+    "giant",
+    "griffon",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2210,
+     0,
+     167
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    1
+   ],
+   "overtime": false,
+   "seconds": 112.25,
+   "spawnedCards": [
+    38,
+    31
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    15,
+    1
+   ],
+   "steps": 2245,
+   "sig": "4d3eede2",
+   "spawned": {
+    "player": {
+     "swordsman": 5,
+     "scout": 10,
+     "giant": 9,
+     "griffon": 10,
+     "archer": 4
+    },
+    "enemy": {
+     "scout": 2,
+     "swordsman": 9,
+     "archer": 8,
+     "giant": 3,
+     "griffon": 5,
+     "mage": 4
+    }
+   },
+   "line": "121:w:2210/0/167:0/0/0:38:31:2:3:2245"
+  },
+  {
+   "seed": 122,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "archer",
+    "mage",
+    "scout",
+    "mage",
+    "swordsman",
+    "giant",
+    "scout"
+   ],
+   "deckB": [
+    "scout",
+    "giant",
+    "archer",
+    "griffon",
+    "mage",
+    "griffon",
+    "scout",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     778,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    1
+   ],
+   "overtime": false,
+   "seconds": 119.7,
+   "spawnedCards": [
+    43,
+    32
+   ],
+   "merges": [
+    1,
+    2
+   ],
+   "unitsLeft": [
+    11,
+    1
+   ],
+   "steps": 2394,
+   "sig": "06c71163",
+   "spawned": {
+    "player": {
+     "giant": 5,
+     "mage": 11,
+     "scout": 11,
+     "swordsman": 6,
+     "griffon": 4,
+     "archer": 6
+    },
+    "enemy": {
+     "giant": 3,
+     "griffon": 9,
+     "swordsman": 4,
+     "scout": 9,
+     "mage": 5,
+     "archer": 2
+    }
+   },
+   "line": "122:w:2400/778/0:0/0/0:43:32:1:2:2394"
+  },
+  {
+   "seed": 123,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "griffon",
+    "swordsman",
+    "giant",
+    "scout",
+    "giant",
+    "griffon",
+    "mage"
+   ],
+   "deckB": [
+    "griffon",
+    "swordsman",
+    "swordsman",
+    "mage",
+    "griffon",
+    "mage",
+    "scout",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     439
+    ],
+    [
+     1426,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    32
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    10,
+    1
+   ],
+   "steps": 2401,
+   "sig": "ea87d1db",
+   "spawned": {
+    "player": {
+     "mage": 5,
+     "scout": 5,
+     "giant": 9,
+     "swordsman": 6,
+     "griffon": 10,
+     "archer": 6
+    },
+    "enemy": {
+     "scout": 5,
+     "griffon": 10,
+     "mage": 6,
+     "archer": 3,
+     "swordsman": 8
+    }
+   },
+   "line": "123:w:2400/0/439:1426/0/0:41:32:2:2:2401"
+  },
+  {
+   "seed": 124,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "griffon",
+    "giant",
+    "mage",
+    "archer",
+    "mage",
+    "swordsman",
+    "archer"
+   ],
+   "deckB": [
+    "giant",
+    "mage",
+    "giant",
+    "swordsman",
+    "griffon",
+    "swordsman",
+    "griffon",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1344,
+     0,
+     540
+    ],
+    [
+     2400,
+     729,
+     50
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    31
+   ],
+   "merges": [
+    3,
+    6
+   ],
+   "unitsLeft": [
+    5,
+    4
+   ],
+   "steps": 2401,
+   "sig": "2a70b598",
+   "spawned": {
+    "player": {
+     "giant": 11,
+     "mage": 10,
+     "griffon": 6,
+     "archer": 7,
+     "swordsman": 3
+    },
+    "enemy": {
+     "giant": 8,
+     "griffon": 8,
+     "mage": 7,
+     "swordsman": 8
+    }
+   },
+   "line": "124:l:1344/0/540:2400/729/50:37:31:3:6:2401"
+  },
+  {
+   "seed": 125,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "swordsman",
+    "griffon",
+    "giant",
+    "archer",
+    "swordsman",
+    "giant",
+    "griffon"
+   ],
+   "deckB": [
+    "griffon",
+    "mage",
+    "swordsman",
+    "mage",
+    "archer",
+    "scout",
+    "giant",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    2
+   ],
+   "overtime": true,
+   "seconds": 130.3,
+   "spawnedCards": [
+    44,
+    37
+   ],
+   "merges": [
+    8,
+    2
+   ],
+   "unitsLeft": [
+    9,
+    2
+   ],
+   "steps": 2606,
+   "sig": "c9fdb75e",
+   "spawned": {
+    "player": {
+     "giant": 11,
+     "griffon": 14,
+     "swordsman": 9,
+     "archer": 10
+    },
+    "enemy": {
+     "mage": 11,
+     "griffon": 6,
+     "archer": 4,
+     "scout": 4,
+     "giant": 5,
+     "swordsman": 7
+    }
+   },
+   "line": "125:w:2400/0/0:0/0/0:44:37:8:2:2606"
+  },
+  {
+   "seed": 126,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "giant",
+    "swordsman",
+    "mage",
+    "scout",
+    "mage",
+    "archer",
+    "griffon"
+   ],
+   "deckB": [
+    "giant",
+    "mage",
+    "scout",
+    "mage",
+    "archer",
+    "swordsman",
+    "swordsman",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     600,
+     467
+    ],
+    [
+     2346,
+     0,
+     525
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    33
+   ],
+   "merges": [
+    5,
+    3
+   ],
+   "unitsLeft": [
+    7,
+    1
+   ],
+   "steps": 2401,
+   "sig": "da7de989",
+   "spawned": {
+    "player": {
+     "swordsman": 11,
+     "giant": 6,
+     "mage": 12,
+     "archer": 5,
+     "griffon": 5,
+     "scout": 1
+    },
+    "enemy": {
+     "archer": 8,
+     "mage": 8,
+     "giant": 4,
+     "scout": 5,
+     "swordsman": 8
+    }
+   },
+   "line": "126:w:2400/600/467:2346/0/525:40:33:5:3:2401"
+  },
+  {
+   "seed": 127,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "mage",
+    "mage",
+    "archer",
+    "scout",
+    "griffon",
+    "griffon",
+    "archer"
+   ],
+   "deckB": [
+    "griffon",
+    "mage",
+    "swordsman",
+    "griffon",
+    "swordsman",
+    "archer",
+    "archer",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     690,
+     161
+    ],
+    [
+     2400,
+     53,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    34
+   ],
+   "merges": [
+    2,
+    4
+   ],
+   "unitsLeft": [
+    9,
+    2
+   ],
+   "steps": 2401,
+   "sig": "7529a17d",
+   "spawned": {
+    "player": {
+     "griffon": 10,
+     "archer": 12,
+     "scout": 5,
+     "giant": 7,
+     "mage": 7
+    },
+    "enemy": {
+     "archer": 8,
+     "griffon": 8,
+     "swordsman": 9,
+     "scout": 5,
+     "mage": 4
+    }
+   },
+   "line": "127:w:2400/690/161:2400/53/0:41:34:2:4:2401"
+  },
+  {
+   "seed": 128,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "archer",
+    "griffon",
+    "archer",
+    "mage",
+    "scout",
+    "mage",
+    "swordsman"
+   ],
+   "deckB": [
+    "griffon",
+    "swordsman",
+    "mage",
+    "griffon",
+    "giant",
+    "mage",
+    "scout",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     0
+    ],
+    [
+     2400,
+     171,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    42,
+    34
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    10,
+    1
+   ],
+   "steps": 2401,
+   "sig": "ee08f9f0",
+   "spawned": {
+    "player": {
+     "griffon": 12,
+     "mage": 10,
+     "archer": 9,
+     "scout": 6,
+     "swordsman": 5
+    },
+    "enemy": {
+     "giant": 5,
+     "mage": 9,
+     "griffon": 9,
+     "archer": 3,
+     "scout": 4,
+     "swordsman": 4
+    }
+   },
+   "line": "128:l:2400/0/0:2400/171/0:42:34:2:2:2401"
+  },
+  {
+   "seed": 129,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "mage",
+    "mage",
+    "swordsman",
+    "swordsman",
+    "archer",
+    "griffon",
+    "scout"
+   ],
+   "deckB": [
+    "griffon",
+    "archer",
+    "mage",
+    "griffon",
+    "swordsman",
+    "mage",
+    "giant",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     844
+    ],
+    [
+     1925,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    42,
+    33
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    10,
+    3
+   ],
+   "steps": 2401,
+   "sig": "b0a52963",
+   "spawned": {
+    "player": {
+     "swordsman": 10,
+     "giant": 6,
+     "archer": 5,
+     "griffon": 5,
+     "scout": 6,
+     "mage": 10
+    },
+    "enemy": {
+     "mage": 11,
+     "griffon": 7,
+     "archer": 6,
+     "giant": 4,
+     "swordsman": 5
+    }
+   },
+   "line": "129:w:2400/0/844:1925/0/0:42:33:3:3:2401"
+  },
+  {
+   "seed": 130,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "giant",
+    "archer",
+    "scout",
+    "griffon",
+    "giant",
+    "archer",
+    "scout"
+   ],
+   "deckB": [
+    "giant",
+    "archer",
+    "archer",
+    "griffon",
+    "griffon",
+    "scout",
+    "swordsman",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2210,
+     0,
+     688
+    ],
+    [
+     2064,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 125.75,
+   "spawnedCards": [
+    44,
+    35
+   ],
+   "merges": [
+    7,
+    4
+   ],
+   "unitsLeft": [
+    7,
+    3
+   ],
+   "steps": 2515,
+   "sig": "007eb70a",
+   "spawned": {
+    "player": {
+     "archer": 10,
+     "giant": 12,
+     "griffon": 11,
+     "scout": 11
+    },
+    "enemy": {
+     "griffon": 10,
+     "giant": 5,
+     "scout": 6,
+     "swordsman": 5,
+     "archer": 5,
+     "mage": 4
+    }
+   },
+   "line": "130:w:2210/0/688:2064/0/0:44:35:7:4:2515"
+  }
+ ],
+ "summary": {
+  "normalVsNormal": {
+   "games": 60,
+   "A_win": 31,
+   "B_win": 26,
+   "draw": 3,
+   "A_rate": 0.517
+  },
+  "naiveVsEasy": {
+   "games": 30,
+   "A_win": 25,
+   "B_win": 5,
+   "draw": 0,
+   "A_rate": 0.833
+  }
+ }
+}

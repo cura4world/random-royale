@@ -118,8 +118,9 @@ class TitleScene extends Phaser.Scene {
     this.goldChip = this.chip(520, y, 0xffc93c, '🪙');
     this.refreshChips();
     // 설정
-    const gear = this.add.text(WIDTH - 46, y, '⚙️', { fontSize: '44px' }).setOrigin(0.5).setDepth(D + 1).setInteractive({ useHandCursor: true });
-    gear.on('pointerup', () => { SOUND.play(this, 'ui_click'); this.openSettings(); });
+    // 설정 톱니: 그림 문자(⚙️)는 폰마다 폭이 달라 오른쪽 끝에서 잘려 보였다(RR-10) → 직접 그린 톱니 단추
+    const gear = gearButton(this, WIDTH - 58, y, 28).setDepth(D + 1);
+    gear.hit.on('pointerup', () => { SOUND.play(this, 'ui_click'); this.openSettings(); });
   }
 
   chip(x, y, color, icon) {
@@ -129,7 +130,7 @@ class TitleScene extends Phaser.Scene {
     g.fillRoundedRect(-70, -26, 140, 52, 26);
     g.lineStyle(3, color, 0.8);
     g.strokeRoundedRect(-70, -26, 140, 52, 26);
-    const i = this.add.text(-48, 0, icon, { fontSize: '28px' }).setOrigin(0.5);
+    const i = this.add.text(-48, 0, icon, { fontSize: '28px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
     const t = this.add.text(12, 0, '0', {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
     }).setOrigin(0.5);
@@ -174,7 +175,7 @@ class TitleScene extends Phaser.Scene {
       const x = (WIDTH / 3) * (i + 0.5);
       const c = this.add.container(x, top + 60).setDepth(D + 1);
       const g = this.add.graphics();
-      const icon = this.add.text(0, -14, defs[t][0], { fontSize: '40px' }).setOrigin(0.5);
+      const icon = this.add.text(0, -14, defs[t][0], { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
       const label = this.add.text(0, 34, defs[t][1], {
         fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#c9cfe8', stroke: '#1d1f33', strokeThickness: 4,
       }).setOrigin(0.5);
@@ -557,14 +558,15 @@ class TitleScene extends Phaser.Scene {
     let drag = null;
     this.roadMoved = 0;
     this.input.on('pointerdown', (p) => {
-      if (this.tab !== 'road' || p.worldY < viewTop || p.worldY > viewBottom || this.popups.some((b) => b.open)) return;
-      drag = { y: p.worldY, from: list.y };
+      const wy = this.cameras.main.getWorldPoint(p.x, p.y).y; // pointer.worldY 는 카메라 이동을 늦게 반영할 때가 있다
+      if (this.tab !== 'road' || wy < viewTop || wy > viewBottom || this.popups.some((b) => b.open)) return;
+      drag = { y: p.y, from: list.y };
       this.roadMoved = 0;
     });
     this.input.on('pointermove', (p) => {
       if (!drag || !p.isDown) return;
-      this.roadMoved = Math.max(this.roadMoved, Math.abs(p.worldY - drag.y));
-      this.setRoadY(drag.from + (p.worldY - drag.y));
+      this.roadMoved = Math.max(this.roadMoved, Math.abs(p.y - drag.y));
+      this.setRoadY(drag.from + (p.y - drag.y));
     });
     this.input.on('pointerup', () => { drag = null; });
     this.input.on('wheel', (p, objs, dx, dy) => { if (this.tab === 'road') this.setRoadY(list.y - dy); });
@@ -623,7 +625,7 @@ class TitleScene extends Phaser.Scene {
       icon = this.add.image(220, 0, UNITS[r.key].art);
       icon.setScale(Math.min(64 / icon.width, 64 / icon.height));
     } else {
-      icon = this.add.text(220, 0, { card: '🃏', arena: '🏟️', title: '👑', gold: '🪙' }[r.type], { fontSize: '40px' }).setOrigin(0.5);
+      icon = this.add.text(220, 0, { card: '🃏', arena: '🏟️', title: '👑', gold: '🪙' }[r.type], { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
     }
     let title = this.roadLabel(r);
     let sub = '';

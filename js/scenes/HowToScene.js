@@ -113,7 +113,7 @@ class HowToScene extends Phaser.Scene {
     this.stage.add(card);
     const unit = this.add.image(W / 2, 520, UNITS.swordsman.art).setAlpha(0);
     unit.setScale(70 / unit.width);
-    const hand = this.add.text(W / 2 + 20, 730, '👆', { fontSize: '64px' }).setOrigin(0.3, 0);
+    const hand = this.add.text(W / 2 + 20, 730, '👆', { fontSize: '64px', padding: { x: 8, y: 6 } }).setOrigin(0.3, 0);
     this.stage.add([unit, hand]);
     const loop = () => {
       hand.setPosition(W / 2 + 20, 730).setAlpha(1);
@@ -199,7 +199,7 @@ ${CONFIG.ARENAS[1].from}·${CONFIG.ARENAS[2].from}에서 새 아레나로 가요
       g.fillRoundedRect(x - 85, 290, 170, 130, 20);
       g.lineStyle(4, i === 1 ? 0xffd23f : 0x3b4270, 1);
       g.strokeRoundedRect(x - 85, 290, 170, 130, 20);
-      const t1 = this.add.text(x, 330, icon, { fontSize: '40px' }).setOrigin(0.5);
+      const t1 = this.add.text(x, 330, icon, { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
       const t2 = this.add.text(x, 378, label, { fontFamily: CONFIG.FONT, fontSize: '25px', fontStyle: 'bold', color: '#ffd23f' }).setOrigin(0.5);
       const t3 = this.add.text(x, 446, sub, { fontFamily: CONFIG.FONT, fontSize: '20px', color: '#c9cfe8' }).setOrigin(0.5);
       this.stage.add([g, t1, t2, t3]);
@@ -225,7 +225,7 @@ ${CONFIG.ARENAS[1].from}·${CONFIG.ARENAS[2].from}에서 새 아레나로 가요
       }
       steps[i].circ = circ;
     });
-    const chip = this.add.text(xs[0], 530, '🏆', { fontSize: '44px' }).setOrigin(0.5);
+    const chip = this.add.text(xs[0], 530, '🏆', { fontSize: '44px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
     this.stage.add(chip);
     let i = 0;
     const step = () => {

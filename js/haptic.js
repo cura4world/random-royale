@@ -39,7 +39,7 @@ const HAPTIC = (() => {
   function addButton(scene, x, y, depth = 3500) {
     if (!supported) return null;
     const icon = () => (SETTINGS.get('vibrate', true) ? '📳' : '📴');
-    const t = scene.add.text(x, y, icon(), { fontSize: '36px' }).setOrigin(0.5).setDepth(depth);
+    const t = scene.add.text(x, y, icon(), { fontSize: '36px', padding: { x: 8, y: 6 } }).setOrigin(0.5).setDepth(depth);
     t.setInteractive({ useHandCursor: true });
     t.on('pointerup', () => { toggle(); t.setText(icon()); });
     return t;

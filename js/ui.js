@@ -53,6 +53,37 @@ function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = 
   return box;
 }
 
+// 직접 그린 톱니 단추 (설정). r = 톱니 바깥 반지름. 누르는 곳은 둘레 원(반지름 r+14)
+function gearButton(scene, x, y, r = 30) {
+  const c = scene.add.container(x, y);
+  const g = scene.add.graphics();
+  g.fillStyle(0x0b0e1a, 0.9);
+  g.fillCircle(0, 0, r + 12);
+  g.lineStyle(3, 0x3b4270, 1);
+  g.strokeCircle(0, 0, r + 12);
+  // 톱니 8개: 바깥 원 + 사각 이빨, 가운데 구멍
+  const teeth = 8;
+  const pts = [];
+  for (let i = 0; i < teeth * 2; i++) {
+    const a0 = (i / (teeth * 2)) * Math.PI * 2;
+    const a1 = ((i + 1) / (teeth * 2)) * Math.PI * 2;
+    const rr = i % 2 === 0 ? r : r * 0.74;
+    pts.push(new Phaser.Geom.Point(Math.cos(a0) * rr, Math.sin(a0) * rr), new Phaser.Geom.Point(Math.cos(a1) * rr, Math.sin(a1) * rr));
+  }
+  g.fillStyle(0x1d1f33, 1);
+  g.fillPoints(pts.map((p) => new Phaser.Geom.Point(p.x * 1.12, p.y * 1.12)), true);
+  g.fillStyle(0xc9cfe8, 1);
+  g.fillPoints(pts, true);
+  g.fillStyle(0x0b0e1a, 1);
+  g.fillCircle(0, 0, r * 0.34);
+  g.lineStyle(3, 0x8a93b8, 1);
+  g.strokeCircle(0, 0, r * 0.34);
+  const hit = scene.add.circle(0, 0, r + 14, 0x000000, 0).setInteractive({ useHandCursor: true });
+  c.add([g, hit]);
+  c.hit = hit; // 누름은 c.hit.on('pointerup', …)
+  return c;
+}
+
 // 화면 아래쪽에 잠깐 뜨는 안내 글
 function quickToast(scene, msg, y = SCREEN.SAFE_BOTTOM - 150) {
   if (scene._quickToast) scene._quickToast.destroy();

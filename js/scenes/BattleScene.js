@@ -475,12 +475,20 @@ class BattleScene extends Phaser.Scene {
     this.input.on('pointerupoutside', (p) => this.endDrag(p, false));
   }
 
+  // 손가락 화면 위치 → 게임(전장) 좌표. Phaser 의 pointer.worldX/Y 는 카메라를 옮긴 화면(SCREEN.fit)이나
+  // 배율에서 끄는 동안 갱신되지 않을 때가 있어서, 카메라로 직접 바꾼다 (RR-10: 놓는 자리가 아래로 밀리던 원인)
+  toWorld(p) {
+    const w = this.cameras.main.getWorldPoint(p.x, p.y);
+    return { x: w.x, y: w.y };
+  }
+
   startDrag(slot, pointer) {
     if (this.phase !== 'playing' || this.drag) return;
     const card = this.cardViews[slot];
     const def = UNITS[card.key];
+    const wp = this.toWorld(pointer);
 
-    const ghost = this.add.container(pointer.worldX, pointer.worldY).setDepth(3500);
+    const ghost = this.add.container(wp.x, wp.y).setDepth(3500);
     const r = def.radius;
     if (def.projectile) {
       ghost.add(this.add.circle(0, 0, def.range + r, 0xffffff, 0.08).setStrokeStyle(3, 0xffffff, 0.5));
@@ -496,7 +504,7 @@ class BattleScene extends Phaser.Scene {
     }
     ghost.setAlpha(0.8);
 
-    this.drag = { slot, key: card.key, ghost, imgs, pointerId: pointer.id, valid: false, x: pointer.worldX, y: pointer.worldY };
+    this.drag = { slot, key: card.key, ghost, imgs, pointerId: pointer.id, valid: false, x: wp.x, y: wp.y };
     SOUND.play(this, 'card_drag');
     card.y = card.homeY - 16;
     this.zoneHint.setVisible(true);
@@ -508,8 +516,9 @@ class BattleScene extends Phaser.Scene {
     if (!d || p.id !== d.pointerId) return;
     // 손가락에 가려지지 않게 터치일 때는 조금 위에 띄운다
     const offset = p.wasTouch ? -90 : 0;
-    d.x = p.worldX;
-    d.y = p.worldY + offset;
+    const wp = this.toWorld(p);
+    d.x = wp.x;
+    d.y = wp.y + offset;
     d.ghost.setPosition(d.x, d.y);
     const enoughEnergy = this.energy >= UNITS[d.key].cost;
     d.valid = this.inZone('player', d.x, d.y) && enoughEnergy;

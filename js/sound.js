@@ -125,7 +125,7 @@ const SOUND = (() => {
 
   // 화면 오른쪽 위 소리 켜기/끄기 버튼
   function addMuteButton(scene, x, y, depth = 3500) {
-    const t = scene.add.text(x, y, muted() ? '🔇' : '🔊', { fontSize: '38px' }).setOrigin(0.5).setDepth(depth);
+    const t = scene.add.text(x, y, muted() ? '🔇' : '🔊', { fontSize: '38px', padding: { x: 8, y: 6 } }).setOrigin(0.5).setDepth(depth);
     t.setInteractive({ useHandCursor: true });
     t.on('pointerup', () => {
       const m = toggleMute(scene);

@@ -22,7 +22,8 @@ const ART = (() => {
 
   // 아직 그림이 없는 키 (불러오지도, 도형으로 만들지도 않는다 → 아래 arenaBg 가 대신 arena_bg 를 쓴다).
   // 그림을 assets/images/<키>.webp 로 넣고 여기서 키를 지우면 바로 그 그림이 쓰인다.
-  const NOT_YET = ['arena_bg_2', 'arena_bg_3'];
+  // (RR-13: 아레나 2·3 배경이 들어와서 비웠다)
+  const NOT_YET = [];
 
   // ==================================================================
   // 그림 배치표: 각 그림을 화면에 "얼마나 크게, 어디에" 그릴지.
@@ -78,8 +79,23 @@ const ART = (() => {
     // 세로로 긴 탑 그림(약 3:5, 가로 130 → 세로 약 217px)에 맞춘 값.
     //   가로 130: 바위 받침 폭이 판정 지름(TOWER.RADIUS 56 × 2 = 112)과 비슷해진다.
     //   y -5: 상대 탑 꼭대기(수정)가 상단바(70) 아래, 내 탑 바닥이 전장 끝(985) 위에 온다.
+    //   ※ shootY·hitY 는 포탄 출발·조준 높이라 판정에 쓰인다 → 아래 RR-13 탑 그림에서도 이 두 줄의 값을 그대로 쓴다.
     tower_player: { width: 130, y: -5, shootY: -45, hitY: 0, damageY: -60, boomY: 0, hpBarY: -124, hpTextY: -22 },
     tower_enemy: { width: 130, y: -5, shootY: -45, hitY: 0, damageY: -60, boomY: 0, hpBarY: 112, hpTextY: 24 },
+    // RR-13 병사가 서는 탑 (본진/날개 × 내 편/상대). 그림 크기·위치·체력 바 등 "보이는 것"만 정한다.
+    //   (탑 크기 배율 CONFIG.TOWER.SCALE 을 곱하기 전 값. 판정용 shootY·hitY 는 위 tower_player/enemy 값)
+    //   width·y     탑 그림 폭과 그림 가운데 높이 (탑 중심 기준)
+    //   shadowY     바위 받침 아래 그림자 높이
+    //   soldierX·soldierY  병사 발 위치    soldierH  병사 키
+    //   zzX·zzY     본진 탑이 잠들었을 때 "Zz" 위치
+    // 받침: 배경 그림의 돌 받침 윗면 가운데가 탑 중심(config.js LAYOUT.TOWERS)에 오도록 배경을 맞춰 두었다
+    //   (tools/prepare_images.py ARENA_FEATURES). 탑 몸통 바닥(그림 높이 76~77%)이 받침 윗면 앞쪽에 오고,
+    //   상대 본진 꼭대기(그림 5%)가 전장 위 끝(y 0) 안에 들어오는 가장 큰 크기 (본진 폭 139 = 옛 탑과 같음).
+    //   병사 발: 본진은 큰 지붕 앞끝(그림 28%), 날개는 성가퀴 위(그림 29%).
+    tower_main_player: { width: 129, y: -15, shadowY: 70, damageY: -60, boomY: -10, hpBarY: -113, hpTextY: -22, soldierX: 0, soldierY: -57, soldierH: 46, zzX: 44, zzY: -88 },
+    tower_main_enemy: { width: 129, y: -15, shadowY: 70, damageY: -60, boomY: -10, hpBarY: 81, hpTextY: 22, soldierX: 0, soldierY: -57, soldierH: 46, zzX: 44, zzY: -88 },
+    tower_wing_player: { width: 122, y: -35, shadowY: 70, damageY: -70, boomY: -20, hpBarY: -156, hpTextY: -24, soldierX: 0, soldierY: -85, soldierH: 56 },
+    tower_wing_enemy: { width: 122, y: -35, shadowY: 70, damageY: -70, boomY: -20, hpBarY: 85, hpTextY: 26, soldierX: 0, soldierY: -85, soldierH: 56 },
     // 잔해: 바위 받침의 폭(약 110px)과 바닥(탑 중심 +93)이 탑 그림과 같아지게 맞춘 값
     tower_rubble: { width: 124, y: 56 },
 
@@ -294,6 +310,22 @@ const ART = (() => {
   // ---------- 등록: 탑 ----------
   register('tower_player', 160, 180, (g) => drawTower(g, CONFIG.COLORS.player));
   register('tower_enemy', 160, 180, (g) => drawTower(g, CONFIG.COLORS.enemy));
+  // RR-13 병사가 서는 탑 (그림이 없을 때만 도형)
+  register('tower_main_player', 160, 180, (g) => drawTower(g, CONFIG.COLORS.player));
+  register('tower_main_enemy', 160, 180, (g) => drawTower(g, CONFIG.COLORS.enemy));
+  register('tower_wing_player', 160, 180, (g) => drawTower(g, CONFIG.COLORS.player));
+  register('tower_wing_enemy', 160, 180, (g) => drawTower(g, CONFIG.COLORS.enemy));
+  register('tower_soldier', 60, 100, (g) => {
+    g.fillStyle(0x8a8f9e, 1);
+    g.fillRoundedRect(14, 34, 32, 50, 8);
+    g.fillStyle(0xf2c9a0, 1);
+    g.fillCircle(30, 26, 14);
+    g.fillStyle(0xb8bfcc, 1);
+    g.fillEllipse(30, 16, 34, 16);
+    g.lineStyle(4, OUTLINE, 1);
+    g.strokeRoundedRect(14, 34, 32, 50, 8);
+    g.strokeCircle(30, 26, 14);
+  });
   register('tower_rubble', 160, 100, (g) => {
     const stones = [[30, 70, 26], [70, 60, 32], [110, 72, 24], [52, 40, 20], [92, 36, 22], [130, 50, 16]];
     stones.forEach(([x, y, r]) => {
@@ -505,6 +537,12 @@ const ART = (() => {
   // ---------- 불러오기 ----------
   const failed = new Set();
 
+  // 그림 파일 없이 도형으로 대신 그린 키인지 (예: 배경 그림이 없으면 전장의 다리를 코드로 그린다)
+  const shaped = new Set();
+  function isShape(key) {
+    return shaped.has(key);
+  }
+
   function preload(scene) {
     scene.load.on('loaderror', (file) => {
       if (fallbacks[file.key]) failed.add(file.key);
@@ -530,6 +568,7 @@ const ART = (() => {
       g.generateTexture(key, fb.w, fb.h);
       g.destroy();
       replaced.push(key);
+      shaped.add(key);
       if (SHAPE_ONLY.includes(key)) return;
       const why = failed.has(key) ? '불러오지 못해' : '찾지 못해';
       console.warn(`[art] '${key}' 이미지를 ${why} 도형으로 대체했습니다 → ${IMAGE_DIR}${key}${IMAGE_EXT}`);
@@ -599,5 +638,5 @@ const ART = (() => {
   // 잘라 낸 네모 한 변이 그림 높이의 몇 배인지 (크기 맞출 때)
   const faceSide = (img, unitKey) => img._faceRect ? img._faceRect.h / img.frame.realHeight : faceOf(unitKey).s;
 
-  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, arenaBg, faceCrop, faceSide, keys: () => Object.keys(fallbacks) };
+  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, arenaBg, isShape, faceCrop, faceSide, keys: () => Object.keys(fallbacks) };
 })();

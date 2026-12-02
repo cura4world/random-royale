@@ -20,6 +20,9 @@
 예외
     - arena_bg       배경 지우기 없이, 게임의 배경 칸 비율에 맞게 자르기만 한다(찌그러짐 방지).
                      그림의 물길이 게임의 강 경계선 높이에 오도록 자르는 위치를 고른다.
+                     ARENA_FEATURES 에 그림의 다리·받침 위치가 적힌 그림(RR-13 새 전장 그림)은
+                     다리·날개 받침 → 게임 다리 x, 강 → 게임 강 y, 본진 받침 → 본진 탑 y 에 오도록
+                     가로는 고르게, 세로는 강 위·아래를 따로 늘려 맞춘다(판정 좌표는 그대로, 그림을 맞춘다).
     - fx_spark, fx_ring  흰색 그림이라 "검은 배경"에서 만든다. 밝기를 투명도로 바꾼다.
     - 이미 투명한 PNG(ChatGPT 등)  배경 지우기는 건너뛰고 자르기만 한다.
     - 체크무늬가 그려진 그림(가짜 투명)  경고를 출력하고 저장하지 않는다.
@@ -69,6 +72,9 @@ MAX_SIDE = {
     "icon_trophy": 256, "icon_gold": 256,
     # 아레나 2·3 배경 (배경처럼 자르기만). 넣은 뒤 js/art.js 의 NOT_YET 에서 키를 지운다
     "arena_bg_2": None, "arena_bg_3": None,
+    # RR-13 병사가 서는 탑: 본진/날개 × 내 편/상대 + 탑 위 병사 (js/entities/Tower.js)
+    "tower_main_player": 640, "tower_main_enemy": 640, "tower_wing_player": 560, "tower_wing_enemy": 560,
+    "tower_soldier": 256,
 }
 # 배경(arena_bg)은 배경 지우기 없이, 게임의 배경 칸 비율에 맞게 잘라서 저장한다.
 # 게임은 배경을 칸 크기로 늘려 그리므로, 비율이 다르면 찌그러진다.
@@ -83,6 +89,20 @@ ARENA_RIVER_OVERRIDE = None
 # 1.12 = 섬 느낌(양옆 절벽, 구석 구름)을 남기면서 내 탑 받침이 풀밭 위에 오는 값. 1.17 = 절벽을 거의 다 잘라냄.
 # 물길 위치 맞추기는 확대해도 그대로 된다.
 ARENA_ZOOM = 1.12
+
+# RR-13 새 전장 그림의 실제 자리 (그림 전체를 1로 본 비율). 제미나이가 자리표(다리 23%·77%)보다
+# 다리·날개 받침을 안쪽(약 28~29%·71~72%)에, 본진 받침을 16~18%·78%에 그려서 직접 재서 적었다.
+#   river  물길 가운데 높이          lanes  왼쪽·오른쪽 다리(= 날개 받침) 가운데 x
+#   main   위·아래 본진 받침 윗면 가운데 높이
+# 여기 있는 그림은 ARENA_ZOOM 대신 이 자리를 게임 좌표(config.js LAYOUT)에 맞춰 늘린다.
+# 그림을 새로 받으면 다시 재서 고친다 (재는 법: 강은 파란 띠의 위·아래 끝 가운데,
+# 다리는 강 줄에서 물이 끊긴 곳의 가운데, 받침은 받침 윗면 색이 이어진 곳의 가운데).
+ARENA_FEATURES = {
+    "arena_bg":   {"river": 0.497, "lanes": (0.2915, 0.709), "main": (0.165, 0.780)},
+    "arena_bg_2": {"river": 0.500, "lanes": (0.2785, 0.721), "main": (0.181, 0.784)},
+    "arena_bg_3": {"river": 0.500, "lanes": (0.278, 0.722), "main": (0.177, 0.786)},
+}
+ARENA_OUT = (720, 1040)   # 맞춘 배경의 크기 (게임 전장 720x1040 과 같은 비율, 1:1)
 GLOW = {"fx_spark", "fx_ring"}      # 검은 배경 → 밝기를 투명도로
 
 MARGIN = 0.05     # 남길 여백 (그림 긴 변의 5%)
@@ -116,6 +136,14 @@ TINT_ENCLOSED_WHITE = {
     "unit_base_enemy": (0xEF, 0x44, 0x44),    # 빨강 #ef4444 (config.js COLORS.enemy)
 }
 TINT_ALPHA = 0.35   # 반투명 바닥의 불투명도 (0 = 투명, 1 = 꽉 찬 색)
+
+# 탑 전망대(기둥 사이)처럼 그림 "위쪽"에서 사방이 막힌 흰 영역은 어두운 안쪽 그늘색으로 채우고,
+# 그보다 아래의 막힌 흰 영역(깃발의 흰 날개·불꽃 문양)은 그대로 남기는 그림.  키: (그늘색 RGB, 위쪽 기준 비율)
+#   위쪽 기준 0.3 = 그림 높이의 위 30% 안에 가운데가 있는 흰 영역만 그늘로 채운다.
+INTERIOR_ENCLOSED_WHITE = {
+    "tower_main_player": ((0x3A, 0x3F, 0x58), 0.3), "tower_main_enemy": ((0x3A, 0x3F, 0x58), 0.3),
+    "tower_wing_player": ((0x3A, 0x3F, 0x58), 0.3), "tower_wing_enemy": ((0x3A, 0x3F, 0x58), 0.3),
+}
 
 # 가장자리를 더 넓게 부드럽게 처리할 그림 (원본 픽셀 수). 흰 배경으로 옅어지는 빛 번짐이
 # 불투명한 연한 테두리로 남지 않고, 반투명한 빛으로 바뀐다.
@@ -165,7 +193,7 @@ def looks_like_checkerboard(rgb):
     return hits >= 3
 
 
-def remove_white_background(rgba, notes, keep_enclosed=False, tint_color=None, edge=EDGE):
+def remove_white_background(rgba, notes, keep_enclosed=False, tint_color=None, edge=EDGE, interior=None):
     rgb = rgba[..., :3].astype(np.float32)
     h, w = rgb.shape[:2]
     bg = background_color(rgb)
@@ -188,7 +216,20 @@ def remove_white_background(rgba, notes, keep_enclosed=False, tint_color=None, e
     big_enclosed = (sizes >= h * w * HOLE_MIN_AREA) & ~np.isin(ids, edge_ids)
     pure = big_enclosed & (tint <= HOLE_MAX_TINT)
     tint_ids = ids[:0]
-    if tint_color is not None:
+    tint_alpha = TINT_ALPHA
+    if interior is not None:
+        # INTERIOR_ENCLOSED_WHITE: 위쪽의 막힌 흰 영역은 불투명한 그늘색, 나머지 막힌 흰 영역은 남긴다
+        tint_color, top = interior
+        tint_alpha = 1.0
+        cy = np.array(ndimage.center_of_mass(cand, labels, ids))[:, 0] if n else np.zeros(0)
+        # 전망대 기둥 사이 틈은 작은 조각이 여럿이라 크기 기준을 낮춘다 (넓이 0.02% 이상, 거의 흰색)
+        small_enclosed = (sizes >= h * w * 0.0002) & ~np.isin(ids, edge_ids) & (tint <= 12)
+        tint_ids = ids[small_enclosed & (cy < top * h)]
+        big_enclosed = big_enclosed & ~np.isin(ids, tint_ids)
+        hole_ids = ids[:0]
+        notes.append(f"위쪽(높이 {top:.0%} 안) 막힌 흰 영역 {tint_ids.size}개를 그늘색으로 채우고, "
+                     f"아래쪽 막힌 큰 흰 영역 {int(np.count_nonzero(big_enclosed))}개(문양)는 남겼습니다.")
+    elif tint_color is not None:
         # TINT_ENCLOSED_WHITE 목록의 그림: 막힌 큰 흰 영역은 지우는 대신 반투명한 색 바닥으로 바꾼다
         tint_ids = ids[big_enclosed]
         hole_ids = ids[:0]
@@ -235,7 +276,7 @@ def remove_white_background(rgba, notes, keep_enclosed=False, tint_color=None, e
         # (룬 글자 둘레의 섞인 픽셀도 흰 테두리 없이 색 바닥 위에 자연스럽게 얹힌다)
         zone = ndimage.binary_dilation(tintmask, iterations=edge + 1) & ~outer
         a0 = alpha[zone][:, None]
-        ta = TINT_ALPHA
+        ta = tint_alpha
         new_a = a0 + (1 - a0) * ta
         tc = np.array(tint_color, np.float32)
         color[zone] = (a0 * color[zone] + (1 - a0) * ta * tc) / np.maximum(new_a, 1e-3)
@@ -359,6 +400,77 @@ def arena_layout():
     return vals["WIDTH"] / h, (vals["RIVER_Y"] - vals["ARENA_TOP"]) / h
 
 
+def game_layout():
+    """config.js 에서 전장 크기·강·다리·본진 탑 y 를 읽는다. 못 읽으면 지금 기본값."""
+    out = {"WIDTH": 720, "ARENA_TOP": 0, "ARENA_BOTTOM": 1040, "RIVER_Y": 520,
+           "BRIDGES": (165, 555), "MAIN_Y": (118, 922)}
+    try:
+        text = (ROOT / "js" / "config.js").read_text(encoding="utf-8")
+        for name in ("WIDTH", "ARENA_TOP", "ARENA_BOTTOM", "RIVER_Y"):
+            m = re.search(rf"\b{name}\s*:\s*(\d+)", text)
+            if m:
+                out[name] = int(m.group(1))
+        m = re.search(r"BRIDGES\s*:\s*\[\s*(\d+)\s*,\s*(\d+)\s*\]", text)
+        if m:
+            out["BRIDGES"] = (int(m.group(1)), int(m.group(2)))
+        e = re.search(r"enemy:\s*\[\{\s*kind:\s*'main',\s*x:\s*\d+,\s*y:\s*(\d+)", text)
+        p = re.search(r"player:\s*\[\{\s*kind:\s*'main',\s*x:\s*\d+,\s*y:\s*(\d+)", text)
+        if e and p:
+            out["MAIN_Y"] = (int(e.group(1)), int(p.group(1)))
+    except OSError:
+        pass
+    return out
+
+
+def fit_arena(path, dest, notes, feat):
+    """그림의 다리·받침·물길을 게임의 다리·탑·강 자리에 맞춰 늘려서 저장한다.
+    가로: 왼쪽·오른쪽 다리 → 게임 다리 x (한 배율로 고르게).
+    세로: 물길 → 게임 강 y, 위 본진 받침 → 상대 본진 y, 아래 본진 받침 → 내 본진 y.
+          강 위·아래를 따로 늘린다 (그림이 살짝 위에서 본 모양이라 위쪽 받침이 강에서 더 멀다).
+          꺾이는 줄은 강 한가운데라 물결 띠에 묻혀 보이지 않는다."""
+    src = np.asarray(Image.open(path).convert("RGB")).astype(np.float32)
+    h, w = src.shape[:2]
+    L = game_layout()
+    top0, bottom0 = L["ARENA_TOP"], L["ARENA_BOTTOM"]
+    gw, gh = L["WIDTH"], bottom0 - top0
+    ow, oh = ARENA_OUT
+    # 가로: 게임 x → 그림 x
+    lx, rx = feat["lanes"][0] * w, feat["lanes"][1] * w
+    bl, br = L["BRIDGES"]
+    sx = (rx - lx) / (br - bl)                       # 그림 px / 게임 단위
+    def img_x(gx):
+        return lx + (gx - bl) * sx
+    # 세로: 게임 y → 그림 y (강 위·아래 두 조각)
+    ry = feat["river"] * h
+    ty, by = feat["main"][0] * h, feat["main"][1] * h
+    river = L["RIVER_Y"]
+    s_top = (ry - ty) / (river - L["MAIN_Y"][0])
+    s_bot = (by - ry) / (L["MAIN_Y"][1] - river)
+    def img_y(gy):
+        return np.where(gy < river, ry - (river - gy) * s_top, ry + (gy - river) * s_bot)
+    gx = (np.arange(ow) + 0.5) * gw / ow
+    gy = top0 + (np.arange(oh) + 0.5) * gh / oh
+    X = np.broadcast_to(img_x(gx)[None, :] - 0.5, (oh, ow))
+    Y = np.broadcast_to(img_y(gy)[:, None] - 0.5, (oh, ow))
+    x0, x1 = float(X.min()), float(X.max())
+    y0, y1 = float(Y.min()), float(Y.max())
+    if x0 < -1 or y0 < -1 or x1 > w or y1 > h:
+        notes.append(f"! 그림 밖까지 늘려야 해서 가장자리 색을 늘려 채웠습니다 (x {x0:.0f}~{x1:.0f}, y {y0:.0f}~{y1:.0f} / {w}x{h})")
+    out = np.zeros((oh, ow, 3), np.float32)
+    for c in range(3):
+        out[..., c] = ndimage.map_coordinates(src[..., c], [Y, X], order=3, mode="nearest")
+    im = Image.fromarray(np.clip(np.rint(out), 0, 255).astype(np.uint8), "RGB")
+    save_image(im, dest, ARENA_WEBP_QUALITY, notes)
+    ux = 1 / sx
+    notes.append(f"쓴 범위: 가로 {x0 / w * 100:.1f}%~{x1 / w * 100:.1f}%, 세로 {y0 / h * 100:.1f}%~{y1 / h * 100:.1f}%")
+    notes.append(f"배율(게임 단위/그림 px): 가로 {ux:.3f}, 세로 위 {1 / s_top:.3f} · 아래 {1 / s_bot:.3f} "
+                 f"(가로 대비 세로 위 {1 / s_top / ux * 100:.0f}% · 아래 {1 / s_bot / ux * 100:.0f}%)")
+    notes.append(f"다리 {feat['lanes'][0] * 100:.1f}%·{feat['lanes'][1] * 100:.1f}% → x {bl}·{br}, "
+                 f"물길 {feat['river'] * 100:.1f}% → y {river}, 본진 받침 {feat['main'][0] * 100:.1f}%·{feat['main'][1] * 100:.1f}% "
+                 f"→ y {L['MAIN_Y'][0]}·{L['MAIN_Y'][1]}")
+    return f"{w}x{h} → {ow}x{oh}  다리·받침·물길을 게임 자리에 맞춰 늘림"
+
+
 def find_river(rgb):
     """그림 가운데 열에서 파란 물이 가장 길게 이어지는 줄 묶음의 가운데 y. 못 찾으면 None."""
     h, w = rgb.shape[:2]
@@ -417,6 +529,8 @@ def process(path):
     notes = []
 
     if key in ARENA_KEYS:
+        if key in ARENA_FEATURES:
+            return fit_arena(path, dest, notes, ARENA_FEATURES[key]), notes
         return prepare_arena(path, dest, notes), notes
 
     src = Image.open(path)
@@ -439,7 +553,8 @@ def process(path):
     else:
         rgba = remove_white_background(rgba, notes, keep_enclosed=key in KEEP_ENCLOSED_WHITE,
                                        tint_color=TINT_ENCLOSED_WHITE.get(key),
-                                       edge=SOFT_EDGE_BY_KEY.get(key, EDGE))
+                                       edge=SOFT_EDGE_BY_KEY.get(key, EDGE),
+                                       interior=INTERIOR_ENCLOSED_WHITE.get(key))
         done = "흰 배경 지움"
 
     if key in MIRROR_FIX_WATERMARK:

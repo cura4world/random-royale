@@ -130,7 +130,9 @@ class BattleScene extends Phaser.Scene {
       driftClouds(this, { x0: v.left - 60, x1: -10, ys: [180, 520, 860], scales: [0.5, 0.4, 0.45], speed: 8, alpha: 0.7, depth: -25 });
       driftClouds(this, { x0: CONFIG.WIDTH + 10, x1: v.right + 60, ys: [320, 700], scales: [0.45, 0.5], speed: 8, alpha: 0.7, depth: -25 });
     }
-    // 다리: 나무 판자 + 난간 (강물 위에)
+    // 다리: 배경 그림에 다리가 그려져 있으면(RR-13 새 배경 3장 모두) 코드 다리는 그리지 않는다.
+    //   그림이 없어 도형 배경일 때만 나무 판자 + 난간을 강물 위에 그린다.
+    if (!ART.isShape(bgKey)) return;
     const g = this.add.graphics().setDepth(-5);
     const R = L.RIVER_Y;
     const h = L.RIVER_HALF + 16;
@@ -932,9 +934,22 @@ class BattleScene extends Phaser.Scene {
   fireProjectile(source, target, key, damage, speed, sx, sy, splash = 0, cosmetic = false) {
     const img = ART.place(this.add.image(sx, sy, key), key, 1, sy).setDepth(1500);
     const slow = source.def && source.def.slow ? source.def.slow : null; // 서리 마법사: 맞으면 느려짐
-    this.projectiles.push({ img, key, target, damage, speed, splash, slow, team: source.team, cosmetic });
+    const pr = { img, key, target, damage, speed, splash, slow, team: source.team, cosmetic };
+    // 탑 (RR-13, 연출만): 판정의 포탄(img)은 그대로 shootY 에서 날아가되 숨기고,
+    //   병사 쇠뇌 끝에서 나간 화살 그림(show)이 0.18초 동안 포탄 자리로 합쳐지며 따라간다.
+    if (source.isTower && source.muzzle) {
+      source.onShoot(target);
+      const m = source.muzzle();
+      img.setVisible(false);
+      pr.show = ART.place(this.add.image(m.x, m.y, 'proj_arrow'), 'proj_arrow', 1.15, m.y).setDepth(1500);
+      pr.off = { x: m.x - sx, y: m.y - sy };
+      pr.age = 0;
+      pr.show.rotation = Math.atan2(target.y - m.y, target.x - m.x);
+    }
+    this.projectiles.push(pr);
     if (!cosmetic) this.netEvent('a', source, target);
-    SOUND.play(this, { proj_arrow: 'arrow_shoot', proj_fireball: 'fire_cast', proj_ball: 'cannon_fire', proj_heal: 'arrow_shoot', proj_frost: 'arrow_shoot' }[key]);
+    const sfx = pr.show ? 'arrow_shoot' : { proj_arrow: 'arrow_shoot', proj_fireball: 'fire_cast', proj_ball: 'cannon_fire', proj_heal: 'arrow_shoot', proj_frost: 'arrow_shoot' }[key];
+    SOUND.play(this, sfx);
   }
 
   updateProjectiles(dt) {
@@ -956,12 +971,12 @@ class BattleScene extends Phaser.Scene {
       const step = pr.speed * dt;
       if (dist <= step + 6) {
         if (pr.cosmetic) {
-          if (!pr.splash) SOUND.play(this, pr.key === 'proj_ball' ? 'cannon_hit' : 'arrow_hit');
+          if (!pr.splash) SOUND.play(this, pr.key === 'proj_ball' && !pr.show ? 'cannon_hit' : 'arrow_hit');
         } else if (pr.splash) this.splashDamage(pr, pr.last.gx, pr.last.gy);
         else {
           pr.target.takeDamage(pr.damage);
           if (pr.slow && pr.target.applySlow) pr.target.applySlow(pr.slow.pct, pr.slow.sec);
-          SOUND.play(this, pr.key === 'proj_ball' ? 'cannon_hit' : 'arrow_hit');
+          SOUND.play(this, pr.key === 'proj_ball' && !pr.show ? 'cannon_hit' : 'arrow_hit');
         }
         pr.done = true;
         continue;
@@ -969,9 +984,19 @@ class BattleScene extends Phaser.Scene {
       pr.img.x += (dx / dist) * step;
       pr.img.y += (dy / dist) * step;
       pr.img.rotation = Math.atan2(dy, dx);
+      if (pr.show) {
+        // 보이는 화살: 쇠뇌 끝 → 0.18초 동안 진짜 포탄 자리로 합쳐진다 (판정과 상관없음)
+        pr.age += dt;
+        const f = Math.max(0, 1 - pr.age / 0.18);
+        const nx = pr.img.x + pr.off.x * f * f;
+        const ny = pr.img.y + pr.off.y * f * f;
+        pr.show.rotation = Math.atan2(ty - ny, tx - nx);
+        pr.show.x = nx;
+        pr.show.y = ny;
+      }
     }
     this.projectiles = this.projectiles.filter((pr) => {
-      if (pr.done) pr.img.destroy();
+      if (pr.done) { pr.img.destroy(); if (pr.show) pr.show.destroy(); }
       return !pr.done;
     });
   }

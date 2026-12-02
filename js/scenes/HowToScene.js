@@ -168,7 +168,7 @@ class HowToScene extends Phaser.Scene {
     this.pageTitle.setText('④ 이기는 법');
     this.pageBody.setText('가운데 본진 탑을 부수면 바로 승리!\n2분이 끝나면 탑을 많이 깬 쪽이 이기고\n같으면 연장전 1분 (먼저 탑을 깨면 승리).\n남은 30초는 에너지 2배 · 강은 다리로만 건너요.');
     const W = CONFIG.WIDTH;
-    const tower = this.add.image(W / 2 - 110, 560, 'tower_enemy');
+    const tower = this.add.image(W / 2 - 110, 560, 'tower_main_enemy');
     tower.setScale(230 / tower.height);
     const griffon = this.add.image(W / 2 + 130, 470, UNITS.griffon.art);
     griffon.setScale(110 / griffon.width);

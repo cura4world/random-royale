@@ -121,7 +121,8 @@ class EnemyAI {
       const f = this.followUp;
       this.followUp = null;
       if (f.anchor.alive && this.hand.includes(f.key) && this.energy >= UNITS[f.key].cost) {
-        this.play(f.key, f.anchor.x + Phaser.Math.Between(-40, 40), f.anchor.y + this.back * 70);
+        if (f.spell) this.play(f.key, f.anchor.x, f.anchor.y); // 회오리로 모은 자리에 주문
+        else this.play(f.key, f.anchor.x + Phaser.Math.Between(-40, 40), f.anchor.y + this.back * 70);
         return;
       }
     }
@@ -134,6 +135,12 @@ class EnemyAI {
     this.waitTimer = this.level.MIN_GAP + Math.random() * this.level.EXTRA_GAP;
     if (plan.fromQueue) this.pickNext();
 
+    // 회오리를 썼으면: 손에 화살비·불덩이가 있으면 1초 뒤 같은 자리에 이어서 (뭉친 적에게, 보통 이상)
+    const ps = UNITS[plan.key].spell;
+    if (ps && ps.kind === 'whirl' && this.level.PUSH) {
+      const combo = this.hand.find((k) => UNITS[k].spell && UNITS[k].spell.kind !== 'whirl');
+      if (combo) this.followUp = { key: combo, anchor: { alive: true, x: plan.x, y: plan.y }, delay: 1.0, spell: true };
+    }
     // 거인을 냈으면 원거리 유닛을 뒤에 붙일 예약
     if (this.level.PUSH && UNITS[plan.key].targets === 'tower') {
       const support = this.hand.find((k) => UNITS[k].projectile);
@@ -201,6 +208,7 @@ class EnemyAI {
       for (const c of cands) {
         let value = 0;
         let n = 0;
+        let tank = false;
         for (const u of foeUnits) {
           if (u.flying && !S.air) continue;
           const d = Math.hypot(u.x - c.x, u.y - c.y) - u.radius;
@@ -209,22 +217,31 @@ class EnemyAI {
           const worth = (ud.cost || 1) / (ud.count || 1) * Math.pow(CONFIG.MERGE.POWER, u.tier - 1);
           n++;
           if (S.kind === 'whirl') {
-            // 회오리: 내 강 쪽으로 넘어오는(넘어온) 땅 유닛일수록, 큰 유닛·근접 무리를 멈추는 값
-            const near = this.team === 'enemy' ? u.y < R + 120 : u.y > R - 120;
-            value += worth * (near ? 0.55 : 0.25);
+            // 회오리: 내 진영으로 넘어온 땅 유닛 무리를 내 탑 앞에 멈춰 세우는 값 (강 건너 적은 거의 0)
+            //   큰 유닛(탑만 치는 거인 등)이 내 탑 가까이 오면 더 (탑이 멈춘 동안 계속 쏜다)
+            const mine = this.team === 'enemy' ? u.y < R : u.y > R;
+            const nearTower = this.scene.towers[this.team].some((t) => t.alive && Math.hypot(t.x - u.x, t.y - u.y) < t.stats.RANGE + 60);
+            const big = ud.targets === 'tower' || ud.hp >= 800;
+            if (big && nearTower) tank = true;
+            value += worth * (mine ? (nearTower ? (big ? 1.4 : 0.9) : 0.6) : 0.1);
           } else {
             value += worth * Math.min(1, dmg / Math.max(1, u.hp + (u.shieldHp || 0)));
           }
         }
-        if (S.kind === 'whirl' && n < 2) value *= 0.4; // 한 마리 멈추기는 아깝다
+        if (S.kind === 'whirl' && n < 2 && !tank) value *= 0.6; // 작은 유닛 한 마리 멈추기는 조금 아깝다 (내 탑에 붙은 큰 유닛은 예외)
         if (S.towerPct > 0) {
+          // 끝무렵(남은 30초·연장전)에 깬 탑 수가 같거나 지고 있으면 탑 피해를 더 쳐준다 (탑을 마무리해서 이기려고)
+          const sc = this.scene;
+          const late = (sc.overtime || sc.timeLeft <= CONFIG.DOUBLE_ENERGY_AT) && sc.brokeBy(this.team) <= sc.brokeBy(this.foe);
           for (const t of towers) {
             const d = Math.hypot(t.x - c.x, t.y - c.y) - t.radius;
             if (d > S.radius) continue;
             const td = dmg * S.towerPct;
-            value += td / 120;
-            if (t.hp <= td) value += 8; // 한 방이면 깨지는 탑 (마무리)
+            value += td / (late ? 15 : 120);
+            if (t.hp <= td) value += 8;                 // 한 방이면 깨지는 탑 (마무리)
+            else if (late && t.hp <= td * 2) value += 3; // 두 방이면 깨지는 탑 (끝무렵)
           }
+          if (late && c.tower) value *= 1.4;            // 끝무렵에는 탑을 노리는 쪽을 더 쳐준다
         }
         const score = value / def.cost;
         if (score >= minValue && (!best || score > best.score)) best = { key, x: c.x, y: c.y, score };
@@ -260,14 +277,17 @@ class EnemyAI {
       const t = threats.reduce((a, b) => ((a.y - b.y) * this.back > 0 ? a : b));
       let key = this.nextKey;
       if (Math.random() < lv.COUNTER_CHANCE) {
-        const counters = this.hand.filter((k) => (UNITS[k].goodVs || []).includes(t.key) && affordable(k));
+        // 주문은 여기서 고르지 않는다 (주문은 맞힐 값을 따지는 spellPlan 에서만)
+        const counters = this.hand.filter((k) => !UNITS[k].spell && (UNITS[k].goodVs || []).includes(t.key) && affordable(k));
         if (counters.length) key = Phaser.Utils.Array.GetRandom(counters);
       }
       if (affordable(key) && UNITS[key].spell) {
-        // 맞대응 카드가 주문이면 그 적 자리에
-        return { key, x: t.x, y: t.y, fromQueue: key === this.nextKey };
+        // 예정 카드가 주문이면 맞대응도 값을 따져서 (쓸 곳이 없으면 이번엔 넘어간다)
+        const sp = this.spellPlan(key, lv.SPELL_VALUE * 0.85);
+        if (sp) return sp;
+        key = null;
       }
-      if (affordable(key)) {
+      if (key && affordable(key)) {
         const back = UNITS[key].projectile ? 200 : 120; // 원거리는 조금 뒤에서
         // 아직 강 건너에 있는 적이면 그 적이 건너올 다리 앞에
         const crossing = this.team === 'enemy' ? t.y > R : t.y < R;
@@ -293,11 +313,11 @@ class EnemyAI {
     if (def.spell) {
       // 예정 카드가 주문: 쓸 만한 곳이 있을 때만 (기준을 조금 낮춰서). 한동안 없으면 다른 카드로 바꾼다
       if (this.energy < def.cost) return null;
-      const sp = this.spellPlan(this.nextKey, lv.SPELL_VALUE * 0.7);
-      if (sp) return sp;
+      // 오래 쥐고 있을수록 기준을 낮춘다 (손 4칸 중 한 칸을 막고 있지 않게)
+      const sp = this.spellPlan(this.nextKey, lv.SPELL_VALUE * Math.max(0.3, 0.85 - 0.12 * (this.spellWait || 0)));
+      if (sp) { this.spellWait = 0; return sp; }
       this.spellWait = (this.spellWait || 0) + 1;
-      if (this.spellWait >= 4) {
-        this.spellWait = 0;
+      if (this.spellWait % 4 === 0) {
         const units = this.hand.filter((k) => !UNITS[k].spell);
         if (units.length) this.nextKey = Phaser.Utils.Array.GetRandom(units);
       }

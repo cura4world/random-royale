@@ -307,7 +307,7 @@ const UNITS = {
   arrows: {
     name: '깃털 화살비',
     cost: 3,
-    spell: { kind: 'arrows', radius: 120, damage: 110, hits: 3, time: 0.6, air: true, towerPct: 0.35 },
+    spell: { kind: 'arrows', radius: 120, damage: 135, hits: 3, time: 0.6, air: true, towerPct: 0.35 },
     art: 'spell_arrows_card',
     fx: 'spell_arrows_fx',
     shape: 'diamond',
@@ -319,7 +319,7 @@ const UNITS = {
   meteor: {
     name: '유성 불덩이',
     cost: 4,
-    spell: { kind: 'meteor', radius: 70, damage: 330, delay: 0.55, push: 25, air: true, towerPct: 0.35 },
+    spell: { kind: 'meteor', radius: 62, damage: 270, delay: 0.55, push: 25, air: true, towerPct: 0.35 },
     art: 'spell_meteor_card',
     fx: 'spell_meteor_fx',
     shape: 'circle',
@@ -331,7 +331,7 @@ const UNITS = {
   whirl: {
     name: '회오리 바람',
     cost: 3,
-    spell: { kind: 'whirl', radius: 110, damage: 30, pull: 1.2, stun: 1.0, pullSpeed: 150, air: false, towerPct: 0 },
+    spell: { kind: 'whirl', radius: 110, damage: 60, pull: 1.2, stun: 1.8, pullSpeed: 170, air: false, towerPct: 0 },
     art: 'spell_whirl_card',
     fx: 'spell_whirl_fx',
     shape: 'diamond',

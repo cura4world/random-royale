@@ -70,16 +70,16 @@ const CONFIG = {
     LEVELS: {
       easy: {
         label: '쉬움', MIN_GAP: 2.3, EXTRA_GAP: 1.8, REACT_CHANCE: 0.55,
-        COUNTER_CHANCE: 0.45, MERGE_CHANCE: 0.1, PUSH: false, SMART_DRAFT: false, LANE_SMART: 0.5, SPELL_SMART: 0.45, SPELL_VALUE: 0.8, SPELL_MISS: 30,
+        COUNTER_CHANCE: 0.45, MERGE_CHANCE: 0.1, PUSH: false, SMART_DRAFT: false, LANE_SMART: 0.5, SPELL_SMART: 0.45, SPELL_VALUE: 1.2, SPELL_MISS: 30,
       },
       normal: {
         label: '보통', MIN_GAP: 2.2, EXTRA_GAP: 1.6, REACT_CHANCE: 0.7,
-        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.8, SPELL_SMART: 0.8, SPELL_VALUE: 1.0, SPELL_MISS: 0,
+        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.8, SPELL_SMART: 0.8, SPELL_VALUE: 1.4, SPELL_MISS: 0,
       },
       // 어려움 (RR-12): 트로피 900부터 로비 "전투"의 컴퓨터, 연습에서도 고를 수 있다. 맞대응·상성·길 판단·에너지 운용을 보통보다 강하게
       hard: {
         label: '어려움', MIN_GAP: 1.7, EXTRA_GAP: 1.1, REACT_CHANCE: 0.85,
-        COUNTER_CHANCE: 0.95, MERGE_CHANCE: 0.45, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.95, SPELL_SMART: 0.95, SPELL_VALUE: 0.9, SPELL_MISS: 0,
+        COUNTER_CHANCE: 0.95, MERGE_CHANCE: 0.45, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.95, SPELL_SMART: 0.95, SPELL_VALUE: 1.3, SPELL_MISS: 0,
       },
     },
   },

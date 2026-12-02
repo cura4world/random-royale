@@ -4,10 +4,10 @@ const game = new Phaser.Game({
   parent: 'game',
   backgroundColor: '#14182b',
   scale: {
-    mode: Phaser.Scale.FIT,              // 9:16 비율을 유지한 채 화면에 맞춤
+    mode: Phaser.Scale.FIT,              // 폭 720, 세로는 폰 비율만큼 (js/screen.js) — 비율을 지킨 채 화면에 맞춤
     autoCenter: Phaser.Scale.CENTER_BOTH,
     width: CONFIG.WIDTH,
-    height: CONFIG.HEIGHT,
+    height: SCREEN.H,
   },
   input: {
     activePointers: 2,

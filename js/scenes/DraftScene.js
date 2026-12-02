@@ -26,42 +26,47 @@ class DraftScene extends Phaser.Scene {
   }
 
   create() {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     const { WIDTH, HEIGHT } = CONFIG;
     fadeInScene(this);
     this.leaveBox = null;
     const lk = this.solo && this.solo.levelKey;
     this.levelKey = lk && CONFIG.AI.LEVELS[lk] ? lk : SETTINGS.level();
-    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x14182b).setOrigin(0);
+    this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x14182b).setOrigin(0);
     const g = this.add.graphics();
-    for (let i = 0; i < 14; i++) {
+    for (let y = Math.floor(SCREEN.TOP / 100) * 100, i = 0; y < SCREEN.BOTTOM; y += 100, i++) {
       g.fillStyle(i % 2 ? 0x181d35 : 0x14182b, 1);
-      g.fillRect(0, i * 100, WIDTH, 100);
+      g.fillRect(0, y, WIDTH, 100);
     }
+    // 폰이 길면 제목 줄은 화면 위(노치 아래)로 올리고, 내 덱 칸은 조금 내린다
+    const hy = SCREEN.SAFE_TOP;
+    this.hy = hy;
+    const dy = Math.round(Math.max(0, SCREEN.EXTRA) * 0.3);
 
-    this.add.text(WIDTH / 2, 92, '카드 고르기', {
+    this.add.text(WIDTH / 2, hy + 92, '카드 고르기', {
       fontFamily: CONFIG.FONT, fontSize: '64px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 10,
     }).setOrigin(0.5);
     // 처음 화면으로 돌아가기
-    const back = this.add.text(36, 92, '‹', {
+    const back = this.add.text(36, hy + 92, '‹', {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#9fb4ff',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true });
     back.on('pointerup', () => this.askLeave());
     SOUND.ensureMusic(this);
     SOUND.music(this, 'music_menu');
-    SOUND.addMuteButton(this, WIDTH - 46, 92);
-    this.roundText = this.add.text(WIDTH / 2, 170, '', {
+    SOUND.addMuteButton(this, WIDTH - 46, hy + 92);
+    this.roundText = this.add.text(WIDTH / 2, hy + 170, '', {
       fontFamily: CONFIG.FONT, fontSize: '32px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
-    this.helpText = this.add.text(WIDTH / 2, 216, '마음에 드는 카드 1장을 누르세요 (같은 카드는 2장까지)', {
+    this.helpText = this.add.text(WIDTH / 2, hy + 216, '마음에 드는 카드 1장을 누르세요 (같은 카드는 2장까지)', {
       fontFamily: CONFIG.FONT, fontSize: '24px', color: '#9fb4ff',
     }).setOrigin(0.5);
 
     // 내 덱 칸 (아래)
-    this.add.text(WIDTH / 2, 800, '내 덱', {
+    this.add.text(WIDTH / 2, dy + 800, '내 덱', {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#c9cfe8',
     }).setOrigin(0.5);
     this.slotX = (i) => 105 + i * 170;
-    this.slotY = 930;
+    this.slotY = dy + 930;
     this.slotW = 130;
     const sg = this.add.graphics();
     for (let i = 0; i < CONFIG.DRAFT_ROUNDS; i++) {
@@ -188,7 +193,7 @@ class DraftScene extends Phaser.Scene {
     this.add.text(WIDTH / 2, 640, 'VS', {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
     }).setOrigin(0.5);
-    this.startBtn = createButton(this, WIDTH / 2, 1130, 380, 110, '전투 시작!', () => this.startBattle());
+    this.startBtn = createButton(this, WIDTH / 2, Math.min(SCREEN.SAFE_BOTTOM - 150, this.slotY + 200 + Math.round(Math.max(0, SCREEN.EXTRA) * 0.1)), 380, 110, '전투 시작!', () => this.startBattle());
   }
 
   startBattle() {

@@ -21,6 +21,7 @@ class BootScene extends Phaser.Scene {
   }
 
   create() {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     // 글꼴을 다 받은 뒤 시작 화면으로 (3초가 넘으면 그냥 시작)
     Promise.race([this.fontReady, new Promise((r) => setTimeout(r, 3000))]).then(() => this.startGame());
   }

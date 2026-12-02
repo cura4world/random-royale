@@ -21,7 +21,7 @@ const DUEL = (() => {
   function overlay(scene, depth = 4800) {
     const { WIDTH, HEIGHT } = CONFIG;
     const c = scene.add.container(0, 0).setDepth(depth).setVisible(false);
-    const bg = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.7).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
+    const bg = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.7).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
     const box = scene.add.graphics();
     box.fillStyle(0x1d2140, 1);
     box.fillRoundedRect(70, HEIGHT / 2 - 150, WIDTH - 140, 300, 28);

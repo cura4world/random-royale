@@ -8,6 +8,7 @@ class ResultScene extends Phaser.Scene {
   }
 
   create(data) {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     const { WIDTH, HEIGHT } = CONFIG;
     this.data_ = data;
     this.waitText = null;
@@ -28,7 +29,7 @@ class ResultScene extends Phaser.Scene {
       reason = `시간 종료 — 탑 체력 ${data.playerHp} : ${data.enemyHp}`;
     }
 
-    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x000000, 0.6).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
+    this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x000000, 0.6).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
 
     // 혼자 하기는 보상 줄(트로피·골드 또는 "연습")이 들어가서 글자를 조금 위로 올린다
     const solo = !data.duel && data.result !== 'void';
@@ -207,7 +208,7 @@ class ResultScene extends Phaser.Scene {
         .setTint(Phaser.Utils.Array.GetRandom(colors)).setScale(Phaser.Math.FloatBetween(0.6, 1.3), Phaser.Math.FloatBetween(0.3, 0.8));
       this.tweens.add({
         targets: p,
-        y: CONFIG.HEIGHT + 40,
+        y: SCREEN.BOTTOM + 40,
         x: p.x + Phaser.Math.Between(-80, 80),
         angle: Phaser.Math.Between(-360, 360),
         duration: Phaser.Math.Between(1800, 3200),

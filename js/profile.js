@@ -65,7 +65,7 @@ const PROFILE = (() => {
     const depth = 6000;
     const y = HEIGHT / 2 - 20;
     const c = scene.add.container(0, 0).setDepth(depth);
-    const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
+    const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
     const g = scene.add.graphics();
     g.fillStyle(0x1d2140, 1);
     g.fillRoundedRect(60, y - 230, WIDTH - 120, 430, 30);
@@ -98,7 +98,7 @@ const PROFILE = (() => {
       const s = r.width / WIDTH;
       Object.assign(el.style, {
         left: r.left + (WIDTH / 2 - 230) * s + 'px',
-        top: r.top + (y - 55) * s + 'px',
+        top: SCREEN.toPageY(y - 55, r) + 'px',
         width: 460 * s + 'px',
         height: 96 * s + 'px',
         fontSize: Math.max(16, 46 * s) + 'px',

@@ -113,6 +113,7 @@ async function inBrowser(expression) {
   const server = await serve(webPort);
   const cdpPort = await freePort();
   const profile = path.join(os.tmpdir(), 'rr-sim-' + process.pid + '-' + Date.now());
+  // --mute-audio: 시험 중 게임 음악이 PC 스피커로 나오지 않게 (꼭 유지)
   const chrome = spawn(chromePath(), ['--headless=new', `--remote-debugging-port=${cdpPort}`, `--user-data-dir=${profile}`,
     '--no-first-run', '--disable-gpu', '--mute-audio', '--window-size=450,800', 'about:blank'], { stdio: 'ignore' });
   const cleanup = () => { try { chrome.kill(); } catch {} server.close(); setTimeout(() => { try { rmSync(profile, { recursive: true, force: true }); } catch {} }, 500); };

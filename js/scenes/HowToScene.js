@@ -5,8 +5,9 @@ class HowToScene extends Phaser.Scene {
   }
 
   create() {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     const { WIDTH, HEIGHT } = CONFIG;
-    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x000000, 0.72).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
+    this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x000000, 0.72).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
 
     const g = this.add.graphics();
     g.fillStyle(0x1d1f33, 1);

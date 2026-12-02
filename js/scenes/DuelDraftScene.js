@@ -9,6 +9,7 @@ class DuelDraftScene extends DraftScene {
   }
 
   create() {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     // Phaser 는 화면 객체를 다시 쓰므로 지난 판의 값이 남지 않게 모두 처음으로
     this.startBtn = null;
     this.leaveBox = null;
@@ -29,10 +30,10 @@ class DuelDraftScene extends DraftScene {
     super.create(); // 화면을 만들고 nextRound() 를 부른다 (아래에서 바꿔 씀)
 
     const { WIDTH } = CONFIG;
-    this.oppText = this.add.text(WIDTH / 2, 262, '', {
+    this.oppText = this.add.text(WIDTH / 2, this.hy + 262, '', {
       fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ff9b9b',
     }).setOrigin(0.5);
-    this.timerText = this.add.text(WIDTH - 40, 170, '', {
+    this.timerText = this.add.text(WIDTH - 40, this.hy + 170, '', {
       fontFamily: CONFIG.FONT, fontSize: '30px', fontStyle: 'bold', color: '#ffd23f',
     }).setOrigin(1, 0.5);
     this.ov = DUEL.overlay(this);
@@ -182,7 +183,7 @@ class DuelDraftScene extends DraftScene {
     this.add.text(WIDTH / 2, 640, 'VS', {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
     }).setOrigin(0.5);
-    this.startBtn = createButton(this, WIDTH / 2, 1130, 420, 110, '준비 완료!', () => this.sendReady());
+    this.startBtn = createButton(this, WIDTH / 2, Math.min(SCREEN.SAFE_BOTTOM - 150, this.slotY + 200 + Math.round(Math.max(0, SCREEN.EXTRA) * 0.1)), 420, 110, '준비 완료!', () => this.sendReady());
     this.readyAt = performance.now() + CONFIG.NET.READY_SECONDS * 1000;
   }
 

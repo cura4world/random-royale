@@ -496,5 +496,38 @@ const ART = (() => {
     return scene.textures.exists(key) ? key : 'arena_bg';
   }
 
-  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, arenaBg, keys: () => Object.keys(fallbacks) };
+  // ==================================================================
+  // 카드 얼굴 자르기표: 전투 아래 칸의 카드·위 칸의 상대 덱은 유닛 그림에서 얼굴·상반신 네모만 잘라 크게 보여 준다.
+  //   cx  네모 가운데의 가로 위치 (그림 폭의 비율, 0 왼쪽 ~ 1 오른쪽)
+  //   y   네모 위 끝 (그림 높이의 비율)
+  //   s   네모 한 변 (그림 높이의 비율)
+  // 새 유닛 그림을 넣으면 여기에 한 줄 더한다 (없으면 DEFAULT_FACE: 가운데 위쪽 절반쯤).
+  // ==================================================================
+  const FACE = {
+    unit_swordsman: { cx: 0.55, y: 0.03, s: 0.50 },
+    unit_archer: { cx: 0.45, y: 0.04, s: 0.50 },
+    unit_giant: { cx: 0.50, y: 0.03, s: 0.66 },
+    unit_mage: { cx: 0.52, y: 0.03, s: 0.52 },
+    unit_scout: { cx: 0.56, y: 0.03, s: 0.50 },
+    unit_griffon: { cx: 0.62, y: 0.03, s: 0.66 },
+  };
+  const DEFAULT_FACE = { cx: 0.5, y: 0.03, s: 0.55 };
+  const faceOf = (unitKey) => FACE[(UNITS[unitKey] || {}).art] || DEFAULT_FACE;
+
+  // 이미지에 얼굴 네모 자르기를 건다. 잘라 낸 네모(그림 픽셀)는 img._faceRect
+  function faceCrop(img, unitKey) {
+    const f = faceOf(unitKey);
+    const W = img.frame.realWidth;
+    const H = img.frame.realHeight;
+    const side = Math.min(f.s * H, W, H);
+    const x = Phaser.Math.Clamp(f.cx * W - side / 2, 0, W - side);
+    const y = Phaser.Math.Clamp(f.y * H, 0, H - side);
+    img.setCrop(x, y, side, side);
+    img._faceRect = { x, y, w: side, h: side };
+    return img;
+  }
+  // 잘라 낸 네모 한 변이 그림 높이의 몇 배인지 (크기 맞출 때)
+  const faceSide = (img, unitKey) => img._faceRect ? img._faceRect.h / img.frame.realHeight : faceOf(unitKey).s;
+
+  return { preload, createFallbacks, fitWidth, fitHeight, place, placement, arenaBg, faceCrop, faceSide, keys: () => Object.keys(fallbacks) };
 })();

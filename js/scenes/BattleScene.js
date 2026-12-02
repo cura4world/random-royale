@@ -35,6 +35,7 @@ class BattleScene extends Phaser.Scene {
   }
 
   create() {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     const L = CONFIG.LAYOUT;
     const { WIDTH, HEIGHT } = CONFIG;
 
@@ -79,7 +80,7 @@ class BattleScene extends Phaser.Scene {
     const { WIDTH, HEIGHT } = CONFIG;
     const L = CONFIG.LAYOUT;
     const add = (o) => { this.introObjs.push(o); return o; };
-    const dim = add(this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.62).setOrigin(0).setDepth(4600));
+    const dim = add(this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.62).setOrigin(0).setDepth(4600));
     const oppName = this.mode === 'solo' ? `컴퓨터 · ${CONFIG.AI.LEVELS[this.levelKey].label}` : DUEL.oppLabel();
     const myName = this.mode === 'solo' ? '나' : DUEL.myLabel();
     const band = (y, name, deck, color, fromX) => {
@@ -162,66 +163,219 @@ class BattleScene extends Phaser.Scene {
   }
 
   // ---------------- 화면 위·아래 ----------------
+  // 위 칸: 화면 맨 위(노치 뒤)부터 경기장 위 끝(LAYOUT.TOP_BAR)까지. 폰이 길수록 넓어진다.
+  //   왼쪽 위  상대 이름 · 한 줄 정보(트로피 걸림 / 연습 / 친구와 전적) · 상대 덱 4장
+  //   오른쪽 위 "남은 시간" 상자 (그 왼쪽에 소리 버튼, 난이도·연결 상태)
+  //   남는 곳  하늘·구름·섬 절벽 장식 (경기장이 하늘섬 위에 떠 있는 모습)
   createTopBar() {
     const { WIDTH } = CONFIG;
-    this.add.rectangle(0, 0, WIDTH, CONFIG.LAYOUT.TOP_BAR, 0x1d2140).setOrigin(0).setDepth(3000);
-    this.add.text(20, 35, this.mode === 'solo' ? '● 컴퓨터' : '● ' + DUEL.oppLabel(), {
-      fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ff8a8a',
-    }).setOrigin(0, 0.5).setDepth(3001);
-    // 컴퓨터 덱 4장 (작은 그림) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
+    const L = CONFIG.LAYOUT;
+    const T = SCREEN.SAFE_TOP;
+    const bottom = L.TOP_BAR;
+    const avail = bottom - T;                    // 안전 영역 안의 위 칸 높이 (기준 화면이면 70)
+    const rows = avail >= 150 ? 3 : avail >= 104 ? 2 : 1;
+    const hudH = rows === 3 ? 140 : rows === 2 ? Math.min(avail, 110) : avail;
+    const hudBottom = T + hudH;
+    const D = 3000;
+
+    // 장식: 하늘과 구름 (HUD 와 경기장 사이가 비면)
+    if (bottom - hudBottom > 6) this.drawSkyDecor(hudBottom - 20, bottom);
+    // HUD 판 (화면 맨 위부터)
+    const g = this.add.graphics().setDepth(D);
+    g.fillStyle(0x161a33, 1);
+    g.fillRect(0, SCREEN.TOP, WIDTH, hudBottom - SCREEN.TOP);
+    g.fillStyle(0x232a55, 1);
+    g.fillRect(0, hudBottom - 6, WIDTH, 6);
+    g.fillStyle(0x0b0e1a, 1);
+    g.fillRect(0, hudBottom, WIDTH, 3);
+    // 섬 가장자리 (경기장 위 끝의 바위 턱)
+    this.drawLedge(bottom, -1);
+
+    // 오른쪽: 남은 시간 상자
+    const boxW = 158;
+    const boxH = Math.max(58, Math.min(hudH - 14, 104));
+    const boxX = WIDTH - 12 - boxW;
+    const boxY = T + (hudH - boxH) / 2;
+    const tb = this.add.graphics().setDepth(D + 1);
+    tb.fillStyle(0x0b0e1a, 0.95);
+    tb.fillRoundedRect(boxX, boxY, boxW, boxH, 16);
+    tb.lineStyle(3, 0xffd23f, 0.85);
+    tb.strokeRoundedRect(boxX, boxY, boxW, boxH, 16);
+    const big = boxH >= 84;
+    if (big) {
+      this.add.text(boxX + boxW / 2, boxY + 20, '남은 시간', {
+        fontFamily: CONFIG.FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffd23f',
+      }).setOrigin(0.5).setDepth(D + 2);
+    }
+    this.timerText = this.add.text(boxX + boxW / 2, big ? boxY + boxH / 2 + 13 : boxY + boxH / 2, '2:00', {
+      fontFamily: CONFIG.FONT, fontSize: big ? '46px' : '38px', fontStyle: 'bold', color: '#ffffff', stroke: '#0b0e1a', strokeThickness: 6,
+    }).setOrigin(0.5).setDepth(D + 2);
+
+    // 왼쪽: 상대 이름 · 한 줄 정보 · 덱
+    const name = this.mode === 'solo' ? `컴퓨터 · ${CONFIG.AI.LEVELS[this.levelKey].label}` : DUEL.oppLabel();
+    let info;
+    if (this.mode !== 'solo') info = `전적 ${PROFILE.recordText(NET.oppId)}`;
+    else if (this.ranked) info = `🏆 이기면 +${CONFIG.REWARDS.win.trophies}`;
+    else info = this.practice ? '연습 · 트로피 그대로' : '트로피 그대로';
+    const leftW = boxX - 24 - 20 - 64;           // 소리 버튼 자리를 뺀 왼쪽 폭
+    const nameY = rows === 3 ? T + 30 : rows === 2 ? T + 28 : T + avail / 2;
+    const nameText = this.add.text(20, nameY, '● ' + name, {
+      fontFamily: CONFIG.FONT, fontSize: rows === 1 ? '24px' : '28px', fontStyle: 'bold', color: '#ff8a8a', stroke: '#0b0e1a', strokeThickness: 4,
+    }).setOrigin(0, 0.5).setDepth(D + 1);
+    const maxName = rows === 1 ? 190 : leftW;
+    if (nameText.width > maxName) nameText.setScale(maxName / nameText.width);
+    let deckY;
+    let deckX0;
+    if (rows === 3) {
+      const it = this.add.text(22, T + 64, info, {
+        fontFamily: CONFIG.FONT, fontSize: '21px', fontStyle: 'bold', color: '#ffd98a',
+      }).setOrigin(0, 0.5).setDepth(D + 1);
+      if (it.width > leftW) it.setScale(leftW / it.width);
+      deckY = T + 106;
+      deckX0 = 44;
+    } else if (rows === 2) {
+      deckY = T + 76;
+      deckX0 = 44;
+      const it = this.add.text(deckX0 + 4 * 46, deckY, info, {
+        fontFamily: CONFIG.FONT, fontSize: '19px', fontStyle: 'bold', color: '#ffd98a',
+      }).setOrigin(0, 0.5).setDepth(D + 1);
+      const room = leftW - deckX0 - 4 * 46;
+      if (it.width > room) it.setScale(Math.max(0.5, room / it.width));
+    } else {
+      deckY = nameY;
+      deckX0 = 20 + nameText.displayWidth + 30;
+    }
+    // 상대 덱 4장 (작은 얼굴) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
+    const r = rows === 1 ? 17 : 21;
     this.enemyDeck.forEach((key, i) => {
-      const x = 150 + i * 38;
-      this.add.circle(x, 35, 17, 0x2a2f55).setStrokeStyle(2, 0x4a5285).setDepth(3001);
-      const img = this.add.image(x, 35, UNITS[key].art).setDepth(3002);
-      img.setScale(Math.min(30 / img.width, 30 / img.height));
+      const x = deckX0 + i * (r * 2 + 4);
+      this.add.circle(x, deckY, r, 0x2a2f55).setStrokeStyle(3, 0xef4444, 0.9).setDepth(D + 1);
+      const img = this.add.image(x, deckY, UNITS[key].art).setDepth(D + 2);
+      ART.faceCrop(img, key);
+      img.setScale((r * 1.5) / img.frame.realHeight / ART.faceSide(img, key));
+      this.faceCenter(img, x, deckY);
     });
-    // 오른쪽 끝: 혼자 하기는 난이도, 친구 대결은 연결 상태(응답 시간, 직접/중계)
-    const soloLabel = (this.practice ? '연습 · ' : '') + CONFIG.AI.LEVELS[this.levelKey].label;
-    this.topRightText = this.add.text(WIDTH - 20, 35, this.mode === 'solo' ? soloLabel : '', {
-      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8', align: 'right',
-    }).setOrigin(1, 0.5).setDepth(3001);
-    SOUND.addMuteButton(this, WIDTH - (this.mode === 'solo' && this.practice ? 150 : 110), 35, 3002).setFontSize(30); // 연습은 글자가 길어 조금 왼쪽
-    this.timerText = this.add.text(WIDTH / 2, 35, '2:00', {
-      fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#ffffff', stroke: '#0b0e1a', strokeThickness: 6,
-    }).setOrigin(0.5).setDepth(3001);
+
+    // 소리 버튼 · 난이도(혼자) 또는 연결 상태(친구 대결)
+    const midY = rows === 1 ? T + avail / 2 : T + hudH / 2;
+    SOUND.addMuteButton(this, boxX - 34, rows === 1 ? midY : boxY + 24, D + 2).setFontSize(30);
+    const soloLabel = this.practice ? '연습' : '';
+    this.topRightText = this.add.text(boxX - 14, rows === 1 ? midY : boxY + boxH - 14, this.mode === 'solo' ? soloLabel : '', {
+      fontFamily: CONFIG.FONT, fontSize: '19px', color: '#8a93b8', align: 'right',
+    }).setOrigin(1, rows === 1 ? 0.5 : 1).setDepth(D + 2);
+    if (rows === 1) this.topRightText.setX(boxX - 60);
   }
 
-  createBottomPanel() {
-    const { WIDTH, HEIGHT } = CONFIG;
-    const top = CONFIG.LAYOUT.ARENA_BOTTOM;
-    this.add.rectangle(0, top, WIDTH, HEIGHT - top, 0x232846).setOrigin(0).setDepth(3000);
-    this.add.rectangle(0, top, WIDTH, 6, 0x1d1f33).setOrigin(0).setDepth(3001);
+  // 위 칸 아래쪽의 하늘·구름 (경기장 섬이 하늘에 떠 있는 느낌). 무작위 없이 늘 같은 자리
+  drawSkyDecor(y0, y1) {
+    const { WIDTH } = CONFIG;
+    const g = this.add.graphics().setDepth(2990);
+    const h = y1 - y0;
+    const steps = 8;
+    for (let i = 0; i < steps; i++) {
+      const c = Phaser.Display.Color.Interpolate.ColorWithColor(
+        Phaser.Display.Color.ValueToColor(0x2b4c8f), Phaser.Display.Color.ValueToColor(0x7cc0ee), steps - 1, i);
+      g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), 1);
+      g.fillRect(0, y0 + (h * i) / steps, WIDTH, h / steps + 1);
+    }
+    // 구름 덩이 (흰 동그라미 겹치기)
+    const clouds = [[70, 0.55, 1], [250, 0.8, 0.8], [430, 0.5, 1.1], [610, 0.75, 0.9], [690, 0.35, 0.7], [160, 0.3, 0.6], [520, 0.25, 0.65]];
+    clouds.forEach(([x, fy, s]) => {
+      const cy = y0 + h * fy;
+      g.fillStyle(0xffffff, 0.85);
+      [[-34, 6, 26], [0, -4, 34], [34, 6, 26], [62, 12, 18], [-60, 12, 16]].forEach(([dx, dy, rr]) => g.fillCircle(x + dx * s, cy + dy * s, rr * s));
+      g.fillStyle(0xd6e9fb, 0.9);
+      g.fillRect(x - 70 * s, cy + 12 * s, 140 * s, 10 * s);
+    });
+  }
 
-    // 에너지 바
-    const barX = 110;
-    const barY = 1022;
-    const barW = 580;
-    const barH = 34;
+  // 섬 가장자리 바위 턱: dir -1 = 경기장 위 끝(바위가 아래로 걸침), +1 = 경기장 아래 끝
+  drawLedge(y, dir) {
+    const { WIDTH } = CONFIG;
+    const g = this.add.graphics().setDepth(2995);
+    const pts = [];
+    const n = 24;
+    for (let i = 0; i <= n; i++) {
+      const x = (WIDTH * i) / n;
+      const bump = [5, 9, 4, 11, 6, 8, 3, 10][i % 8];
+      pts.push(new Phaser.Geom.Point(x, y + dir * -bump));
+    }
+    pts.push(new Phaser.Geom.Point(WIDTH, y + dir * 18), new Phaser.Geom.Point(0, y + dir * 18));
+    g.fillStyle(0x6b5a48, 1);
+    g.fillPoints(pts, true);
+    g.lineStyle(4, 0x1d1f33, 1);
+    g.strokePoints(pts.slice(0, n + 1), false);
+    // 풀 줄무늬
+    g.fillStyle(0x58b947, 1);
+    for (let i = 0; i < n; i += 2) {
+      const x = (WIDTH * i) / n + 6;
+      g.fillTriangle(x, y + dir * -2, x + 8, y + dir * -2, x + 4, y + dir * -10);
+    }
+  }
+
+  // 아래 칸: 경기장 아래 끝부터 화면 맨 아래(홈 막대 뒤)까지. 에너지 바 + 카드 4장 (폰이 길수록 여유 있게)
+  createBottomPanel() {
+    const { WIDTH } = CONFIG;
+    const top = CONFIG.LAYOUT.ARENA_BOTTOM;
+    const B = SCREEN.SAFE_BOTTOM;
+    const avail = B - top;                       // 기준 화면이면 295
+    const extra = Math.max(0, avail - 295);
+    const D = 3000;
+
+    // 진한 파랑 판 + 비스듬한 무늬 + 위 끝 금색 줄
+    const g = this.add.graphics().setDepth(D);
+    g.fillStyle(0x18204a, 1);
+    g.fillRect(0, top, WIDTH, SCREEN.BOTTOM - top);
+    g.fillStyle(0x1f2a5c, 1);
+    g.fillRect(0, top, WIDTH, Math.min(120, avail * 0.4));
+    g.lineStyle(10, 0xffffff, 0.035);
+    for (let x = -SCREEN.BOTTOM; x < WIDTH; x += 46) g.lineBetween(x, SCREEN.BOTTOM, x + (SCREEN.BOTTOM - top), top);
+    g.fillStyle(0x0b0e1a, 1);
+    g.fillRect(0, top, WIDTH, 6);
+    g.fillStyle(0xffd23f, 0.85);
+    g.fillRect(0, top + 6, WIDTH, 3);
+    this.drawLedge(top, 1);
+
+    // 에너지: 큰 숫자 방울 + 10칸 바 + "최대 10"
+    const barY = top + 44 + Math.round(extra * 0.18);
+    const barX = 112;
+    const barW = 500;
+    const barH = 40;
     this.energyBar = { x: barX, w: barW };
-    const eg = this.add.graphics().setDepth(3001);
-    eg.fillStyle(0x12152a, 1);
-    eg.fillRoundedRect(barX - 4, barY - barH / 2 - 4, barW + 8, barH + 8, 12);
-    this.energyFill = this.add.rectangle(barX, barY, barW, barH, CONFIG.COLORS.energy).setOrigin(0, 0.5).setDepth(3002);
-    const dg = this.add.graphics().setDepth(3003);
-    dg.lineStyle(3, 0x12152a, 1);
+    const eg = this.add.graphics().setDepth(D + 1);
+    eg.fillStyle(0x0b0e1a, 1);
+    eg.fillRoundedRect(barX - 5, barY - barH / 2 - 5, barW + 10, barH + 10, 14);
+    this.energyFill = this.add.rectangle(barX, barY, barW, barH, CONFIG.COLORS.energy).setOrigin(0, 0.5).setDepth(D + 2);
+    const shine = this.add.rectangle(barX, barY - barH / 2 + 7, barW, 8, 0xffffff, 0.22).setOrigin(0, 0.5).setDepth(D + 3);
+    this.energyShine = shine;
+    const dg = this.add.graphics().setDepth(D + 3);
+    dg.lineStyle(4, 0x0b0e1a, 1);
     for (let i = 1; i < CONFIG.ENERGY_MAX; i++) {
       const x = barX + (barW / CONFIG.ENERGY_MAX) * i;
       dg.lineBetween(x, barY - barH / 2, x, barY + barH / 2);
     }
-    this.add.circle(58, barY, 32, CONFIG.COLORS.energy).setStrokeStyle(5, 0xffffff).setDepth(3003);
+    this.add.text(barX + barW + 46, barY, `최대\n${CONFIG.ENERGY_MAX}`, {
+      fontFamily: CONFIG.FONT, fontSize: '20px', fontStyle: 'bold', color: '#d9b8ff', align: 'center', lineSpacing: -4,
+    }).setOrigin(0.5).setDepth(D + 1);
+    this.add.circle(58, barY, 38, 0x0b0e1a).setDepth(D + 3);
+    this.add.circle(58, barY, 34, CONFIG.COLORS.energy).setStrokeStyle(5, 0xffffff).setDepth(D + 3);
     this.energyText = this.add.text(58, barY, '5', {
-      fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: 5,
-    }).setOrigin(0.5).setDepth(3004);
+      fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: 6,
+    }).setOrigin(0.5).setDepth(D + 4);
 
-    // 카드 칸 4개 (예전의 잠긴 2칸은 없앴다 → 카드를 크게: 손가락으로 끌기 쉽고, 4단계 레벨 배지 자리도 생김)
-    const cardW = 142;
-    const cardY = 1150;
-    const gap = 172;
+    // 카드 4장: 얼굴 중심 그림 + 아래 가운데 비용 배지 (끌어서 낸다)
+    const hint = extra >= 44;
+    const cardsTop = barY + barH / 2 + 18;
+    const cardsBottom = B - (hint ? 40 : 8);
+    const cardW = Math.max(120, Math.min(160, Math.floor((cardsBottom - cardsTop) / 1.26)));
+    const cardH = Math.round(cardW * 1.26);
+    const cardY = Math.round((cardsTop + cardsBottom) / 2);
+    const gap = cardW + 16;
     this.cardViews = [];
     for (let i = 0; i < CONFIG.HAND_SIZE; i++) {
       const x = WIDTH / 2 + (i - (CONFIG.HAND_SIZE - 1) / 2) * gap;
       const key = this.deck[i];
-      const card = createCardView(this, x, cardY, key, cardW).setDepth(3010);
+      const card = this.handCard(x, cardY, key, cardW, cardH).setDepth(3010);
       card.key = key;
       card.homeY = cardY;
       card.homeX = x;
@@ -230,9 +384,73 @@ class BattleScene extends Phaser.Scene {
       this.cardViews.push(card);
     }
 
-    this.add.text(WIDTH / 2, 1263, '카드를 끌어서 내 진영(아래쪽)에 놓으세요', {
-      fontFamily: CONFIG.FONT, fontSize: '20px', color: '#8a93b8',
-    }).setOrigin(0.5).setDepth(3001);
+    if (hint) {
+      this.add.text(WIDTH / 2, B - 20, '카드를 끌어서 내 진영(아래쪽)에 놓으세요', {
+        fontFamily: CONFIG.FONT, fontSize: '20px', color: '#8a93b8',
+      }).setOrigin(0.5).setDepth(D + 1);
+    }
+  }
+
+  // 손에 든 카드 한 장: 얼굴·상반신을 크게 (ART.faceCrop), 이름은 작게, 에너지 비용은 아래 가운데 둥근 배지
+  handCard(x, y, key, w, h) {
+    const def = UNITS[key];
+    const c = this.add.container(x, y);
+    const k = w / 160;
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.35);
+    g.fillRoundedRect(-w / 2 + 3, -h / 2 + 6, w, h, 18 * k);
+    g.fillStyle(0x1d1f33, 1);
+    g.fillRoundedRect(-w / 2, -h / 2, w, h, 18 * k);
+    g.fillStyle(0x3a5fc0, 1);
+    g.fillRoundedRect(-w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 15 * k);
+    // 그림 창 (위가 밝은 하늘색)
+    const pad = 9 * k;
+    const winW = w - pad * 2;
+    const winH = winW;
+    const wx = -w / 2 + pad;
+    const wy = -h / 2 + pad;
+    g.fillStyle(0x86c7f2, 1);
+    g.fillRoundedRect(wx, wy, winW, winH, 11 * k);
+    g.fillStyle(0x5f9fe0, 1);
+    g.fillRoundedRect(wx, wy + winH * 0.55, winW, winH * 0.45, { tl: 0, tr: 0, bl: 11 * k, br: 11 * k });
+    c.add(g);
+    const img = this.add.image(0, 0, def.art);
+    ART.faceCrop(img, key);
+    const side = ART.faceSide(img, key);           // 잘라 낸 네모 한 변 (그림 픽셀)
+    img.setScale(winW / (side * img.frame.realHeight));
+    this.faceCenter(img, 0, wy + winH / 2);
+    c.add(img);
+    // 이름 (작게, 그림 창 아래쪽 어두운 띠 위)
+    const strip = this.add.graphics();
+    strip.fillStyle(0x0b0e1a, 0.55);
+    strip.fillRect(wx, wy + winH - 26 * k, winW, 26 * k);
+    const name = this.add.text(0, wy + winH - 13 * k, def.name, {
+      fontFamily: CONFIG.FONT, fontSize: Math.round(19 * k) + 'px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 3,
+    }).setOrigin(0.5);
+    if (name.width > winW - 8) name.setScale((winW - 8) / name.width);
+    // 테두리 (그림 창 위에 한 번 더)
+    const rim = this.add.graphics();
+    rim.lineStyle(3 * k, 0x1d1f33, 1);
+    rim.strokeRoundedRect(wx, wy, winW, winH, 11 * k);
+    // 비용 배지 (아래 가운데)
+    const by = h / 2 - 22 * k;
+    const badge = this.add.circle(0, by, 24 * k, CONFIG.COLORS.energy).setStrokeStyle(4 * k, 0xffffff);
+    const cost = this.add.text(0, by, String(def.cost), {
+      fontFamily: CONFIG.FONT, fontSize: Math.round(32 * k) + 'px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: Math.max(3, 5 * k),
+    }).setOrigin(0.5);
+    const frame = this.add.rectangle(0, 0, w, h, 0x000000, 0);
+    c.add([strip, name, rim, badge, cost, frame]);
+    c.frame = frame;
+    c.cardW = w;
+    c.cardH = h;
+    return c;
+  }
+
+  // 얼굴 자르기를 한 그림을, 잘라 낸 네모의 가운데가 (x, y) 에 오게 놓는다
+  faceCenter(img, x, y) {
+    const cr = img._faceRect;
+    img.setOrigin(0, 0);
+    img.setPosition(x - (cr.x + cr.w / 2) * img.scaleX, y - (cr.y + cr.h / 2) * img.scaleY);
   }
 
   updateHud() {
@@ -241,6 +459,7 @@ class BattleScene extends Phaser.Scene {
     this.timerText.setColor(t <= 10 ? '#ff5a5a' : '#ffffff');
 
     this.energyFill.setScale(this.energy / CONFIG.ENERGY_MAX, 1);
+    this.energyShine.setScale(this.energy / CONFIG.ENERGY_MAX, 1);
     this.energyText.setText(String(Math.floor(this.energy)));
 
     this.cardViews.forEach((card) => {

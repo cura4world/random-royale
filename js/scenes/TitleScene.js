@@ -19,6 +19,7 @@ class TitleScene extends Phaser.Scene {
   }
 
   create() {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     const { WIDTH, HEIGHT } = CONFIG;
     fadeInScene(this);
     this.P = PROGRESS.get();
@@ -31,9 +32,14 @@ class TitleScene extends Phaser.Scene {
 
     // 배경: 지금 아레나 그림을 깔고 어둡게
     this.arenaKey = ART.arenaBg(this, PROGRESS.arena().n);
-    const bg = this.add.image(WIDTH / 2, HEIGHT / 2, this.arenaKey);
-    bg.setScale(Math.max(WIDTH / bg.width, HEIGHT / bg.height));
-    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.7).setOrigin(0);
+    const bg = this.add.image(WIDTH / 2, SCREEN.TOP + SCREEN.H / 2, this.arenaKey);
+    bg.setScale(Math.max(WIDTH / bg.width, SCREEN.H / bg.height));
+    this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.7).setOrigin(0);
+
+    // 폰이 길면 위 띠는 화면 맨 위(노치 아래), 아래 탭은 맨 아래(홈 막대 위)로 붙이고 가운데 내용을 늘린다
+    this.T = SCREEN.SAFE_TOP;             // 위 띠가 시작하는 y (기준 화면이면 0)
+    this.B = SCREEN.SAFE_BOTTOM;          // 아래 탭이 끝나는 y (기준 화면이면 1280)
+    this.EXT = this.B - this.T - HEIGHT;  // 기준보다 더 생긴 세로 (홈 내용 사이에 나눠 쓴다)
 
     this.TABS = ['cards', 'home', 'road'];
     this.pages = {};
@@ -75,14 +81,15 @@ class TitleScene extends Phaser.Scene {
       // 처음 받는 골드 동전 같은 도착 연출이 있으면 그 뒤에
       this.time.delayedCall(arrival ? 2600 : 600, () => {
         if (this.popups.some((b) => b.open) || this.tab !== 'home') return;
-        const t = this.add.text(262, 1000, '👇 여기를 누르면 폰에 앱으로 설치돼요', {
+        const iy = this.installBtn.y - 95;
+        const t = this.add.text(262, iy, '👇 여기를 누르면 폰에 앱으로 설치돼요', {
           fontFamily: CONFIG.FONT, fontSize: '26px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#6b3fa0ee',
           padding: { x: 18, y: 10 }, align: 'center',
         }).setOrigin(0.5);
         this.pages.home.add(t); // 홈 탭과 함께 움직인다
         if (t.width > 640) t.setScale(640 / t.width);
         t.setX(Math.max(t.displayWidth / 2 + 16, 262));
-        this.tweens.add({ targets: t, y: 992, duration: 500, yoyo: true, repeat: 7, ease: 'Sine.easeInOut', onComplete: () => this.tweens.add({ targets: t, alpha: 0, duration: 300, onComplete: () => t.destroy() }) });
+        this.tweens.add({ targets: t, y: iy - 8, duration: 500, yoyo: true, repeat: 7, ease: 'Sine.easeInOut', onComplete: () => this.tweens.add({ targets: t, alpha: 0, duration: 300, onComplete: () => t.destroy() }) });
         this.installBtn.once('destroy', () => t.destroy());
       });
     }
@@ -94,21 +101,24 @@ class TitleScene extends Phaser.Scene {
   buildTopBar() {
     const { WIDTH } = CONFIG;
     const D = 100;
-    this.add.rectangle(0, 0, WIDTH, 104, 0x161a33, 0.96).setOrigin(0).setDepth(D);
-    this.add.rectangle(0, 104, WIDTH, 4, 0x0b0e1a, 1).setOrigin(0).setDepth(D);
+    const T = this.T;
+    const y = T + 52;
+    // 띠는 화면 맨 위(노치 뒤)까지 칠하고, 글자·버튼은 안전 영역 안에
+    this.add.rectangle(0, SCREEN.TOP, WIDTH, T + 104 - SCREEN.TOP, 0x161a33, 0.96).setOrigin(0).setDepth(D);
+    this.add.rectangle(0, T + 104, WIDTH, 4, 0x0b0e1a, 1).setOrigin(0).setDepth(D);
     // 이름 (누르면 바꾸기)
-    this.nameText = this.add.text(18, 52, '', {
+    this.nameText = this.add.text(18, y, '', {
       fontFamily: CONFIG.FONT, fontSize: '25px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
       backgroundColor: '#2a2f5599', padding: { x: 12, y: 8 },
     }).setOrigin(0, 0.5).setDepth(D + 1).setInteractive({ useHandCursor: true });
     this.refreshName();
     this.nameText.on('pointerup', () => this.askName());
     // 트로피 · 골드 칩
-    this.trophyChip = this.chip(355, 52, 0xffd23f, '🏆');
-    this.goldChip = this.chip(520, 52, 0xffc93c, '🪙');
+    this.trophyChip = this.chip(355, y, 0xffd23f, '🏆');
+    this.goldChip = this.chip(520, y, 0xffc93c, '🪙');
     this.refreshChips();
     // 설정
-    const gear = this.add.text(WIDTH - 46, 52, '⚙️', { fontSize: '44px' }).setOrigin(0.5).setDepth(D + 1).setInteractive({ useHandCursor: true });
+    const gear = this.add.text(WIDTH - 46, y, '⚙️', { fontSize: '44px' }).setOrigin(0.5).setDepth(D + 1).setInteractive({ useHandCursor: true });
     gear.on('pointerup', () => { SOUND.play(this, 'ui_click'); this.openSettings(); });
   }
 
@@ -155,8 +165,8 @@ class TitleScene extends Phaser.Scene {
   buildTabBar() {
     const { WIDTH, HEIGHT } = CONFIG;
     const D = 100;
-    const top = 1160;
-    this.add.rectangle(0, top, WIDTH, HEIGHT - top, 0x161a33, 0.98).setOrigin(0).setDepth(D);
+    const top = this.B - 120;
+    this.add.rectangle(0, top, WIDTH, SCREEN.BOTTOM - top, 0x161a33, 0.98).setOrigin(0).setDepth(D);
     this.add.rectangle(0, top, WIDTH, 4, 0x0b0e1a, 1).setOrigin(0).setDepth(D);
     const defs = { cards: ['🃏', '카드'], home: ['⚔️', '전투'], road: ['🏆', '트로피 길'] };
     this.tabBtns = {};
@@ -231,11 +241,16 @@ class TitleScene extends Phaser.Scene {
   buildHome(page) {
     const { WIDTH } = CONFIG;
     const P = this.P;
+    // 늘어난 세로 나누기: 아레나 판 45% · 버튼 사이 15%·15%·10% · 나머지는 아래 (앱 설치 줄은 아래 탭에 붙음)
+    const e = Math.max(0, this.EXT);
+    const dy = (f) => this.T + Math.round(e * f);
     // 아레나 판
     const px = 40;
-    const py = 124;
+    const py = this.T + 124;
     const pw = WIDTH - 80;
-    const ph = 486;
+    const ph = 486 + Math.round(e * 0.45);
+    const pb = py + ph;                         // 판 아래 끝 (용병·진행 바는 아래 끝에 붙인다)
+    const hk = Math.min(1.3, 1 + (ph - 486) / 486 * 0.8); // 판이 길어지면 용병도 조금 크게
     const img = this.add.image(px, py, this.arenaKey).setOrigin(0);
     const s = pw / img.width;
     img.setScale(s);
@@ -255,17 +270,17 @@ class TitleScene extends Phaser.Scene {
     // 용병들 (거인, 궁수 뒤 / 검사 앞)
     const glow = this.add.graphics();
     glow.fillStyle(0xffd23f, 0.2);
-    glow.fillEllipse(WIDTH / 2, py + 392, 500, 70);
+    glow.fillEllipse(WIDTH / 2, pb - 94, 500 * hk, 70);
     page.add(glow);
     const hero = (key, x, y, w, delay) => {
       const h = this.add.image(x, y, UNITS[key].art).setOrigin(0.5, 1);
-      h.setScale(w / h.width);
+      h.setScale((w * hk) / h.width);
       this.tweens.add({ targets: h, y: y - 9, duration: 1100, delay, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
       page.add(h);
     };
-    hero('giant', 185, py + 396, 168, 200);
-    hero('archer', 540, py + 396, 140, 400);
-    hero('swordsman', WIDTH / 2, py + 410, 180, 0);
+    hero('giant', 185, pb - 90, 168, 200);
+    hero('archer', 540, pb - 90, 140, 400);
+    hero('swordsman', WIDTH / 2, pb - 76, 180, 0);
 
     const logo = this.add.text(WIDTH / 2, py + 66, '랜덤 로얄', {
       fontFamily: CONFIG.FONT, fontSize: '84px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 13,
@@ -287,7 +302,7 @@ class TitleScene extends Phaser.Scene {
     const next = PROGRESS.nextRoad();
     const barX = px + 40;
     const barW = pw - 80;
-    const barY = py + 446;
+    const barY = pb - 40;
     const bar = this.add.graphics();
     bar.fillStyle(0x0b0e1a, 0.85);
     bar.fillRoundedRect(barX - 4, barY - 24, barW + 8, 48, 24);
@@ -306,10 +321,10 @@ class TitleScene extends Phaser.Scene {
     page.add([bar, barText]);
 
     // 버튼
-    page.add(createButton(this, WIDTH / 2, 700, 480, 130, '전투', () => this.startBattle(), 0xf0a81c));
-    page.add(createButton(this, 255, 852, 330, 92, '친구와 대결', () => this.startDuel(), 0xe8773a));
-    page.add(createButton(this, 552, 852, 210, 92, '연습', () => this.openPractice(), 0x4c7cf0));
-    page.add(this.add.text(552, 912, '트로피 변화 없음', {
+    page.add(createButton(this, WIDTH / 2, dy(0.6) + 700, 480, 130, '전투', () => this.startBattle(), 0xf0a81c));
+    page.add(createButton(this, 255, dy(0.75) + 852, 330, 92, '친구와 대결', () => this.startDuel(), 0xe8773a));
+    page.add(createButton(this, 552, dy(0.75) + 852, 210, 92, '연습', () => this.openPractice(), 0x4c7cf0));
+    page.add(this.add.text(552, dy(0.75) + 912, '트로피 변화 없음', {
       fontFamily: CONFIG.FONT, fontSize: '19px', color: '#8a93b8',
     }).setOrigin(0.5));
 
@@ -319,7 +334,7 @@ class TitleScene extends Phaser.Scene {
     if (recent) lines.push(`최근 친구 대결: ${recent.name || '친구'} ${recent.w}승 ${recent.l}패${recent.d ? ` ${recent.d}무` : ''}`);
     else lines.push('친구에게 방 코드를 보내 함께 대결해 보세요');
     lines.push(`연 카드 ${PROGRESS.cardCount()} / ${CONFIG.CARD_UNLOCKS.length}장 · 혼자 하기 ${P.solo.w}승 ${P.solo.l}패 · 최고 🏆 ${P.best}`);
-    const note = this.add.text(WIDTH / 2, 1005, lines.join('\n'), {
+    const note = this.add.text(WIDTH / 2, dy(0.85) + 1005, lines.join('\n'), {
       fontFamily: CONFIG.FONT, fontSize: '23px', color: '#c9cfe8', align: 'center', lineSpacing: 10,
     }).setOrigin(0.5);
     if (note.width > 600) note.setScale(600 / note.width);
@@ -327,11 +342,12 @@ class TitleScene extends Phaser.Scene {
     this.homeNote = note;
 
     // 앱 설치 (크고 눈에 띄게, 설치한 앱 안에서는 숨김) · 나가기 (오른쪽 아래)
+    const iy = this.B - 185; // 아래 탭 바로 위 (기준 화면이면 1095)
     this.installGlow = this.add.graphics();
     this.installGlow.lineStyle(8, 0xd8a8ff, 1);
-    this.installGlow.strokeRoundedRect(262 - 222, 1095 - 46, 444, 96, 26);
+    this.installGlow.strokeRoundedRect(262 - 222, iy - 46, 444, 96, 26);
     this.tweens.add({ targets: this.installGlow, alpha: 0.15, duration: 850, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
-    this.installBtn = createButton(this, 262, 1095, 420, 80, '앱 설치', () => this.installApp(), 0x9b59d0);
+    this.installBtn = createButton(this, 262, iy, 420, 80, '앱 설치', () => this.installApp(), 0x9b59d0);
     this.installBtn.label.setX(24);
     // 폰 + 아래 화살표 그림 (이모지는 폰마다 모양이 달라서 직접 그린다)
     const ic = this.add.graphics();
@@ -348,7 +364,7 @@ class TitleScene extends Phaser.Scene {
     this.installBtn.addAt(ic, 2);
     page.add([this.installGlow, this.installBtn]);
     this.refreshInstall();
-    page.add(createButton(this, WIDTH - 82, 1095, 132, 62, '나가기', () => this.exitApp(), 0x5a5f8a));
+    page.add(createButton(this, WIDTH - 82, iy, 132, 62, '나가기', () => this.exitApp(), 0x5a5f8a));
   }
 
   refreshInstall() {
@@ -377,16 +393,19 @@ class TitleScene extends Phaser.Scene {
   buildCards(page) {
     const { WIDTH } = CONFIG;
     const all = CONFIG.CARD_UNLOCKS;
-    page.add(this.add.text(WIDTH / 2, 150, `카드 모음  ${PROGRESS.cardCount()} / ${all.length}`, {
+    const T = this.T;
+    const rows = Math.ceil(all.length / 3);
+    const rowGap = 232 + Math.min(60, Math.max(0, this.EXT) / rows);
+    page.add(this.add.text(WIDTH / 2, T + 150, `카드 모음  ${PROGRESS.cardCount()} / ${all.length}`, {
       fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
     }).setOrigin(0.5));
-    page.add(this.add.text(WIDTH / 2, 196, '카드를 누르면 자세히 볼 수 있어요. 덱은 매판 새로 뽑아요!', {
+    page.add(this.add.text(WIDTH / 2, T + 196, '카드를 누르면 자세히 볼 수 있어요. 덱은 매판 새로 뽑아요!', {
       fontFamily: CONFIG.FONT, fontSize: '21px', color: '#9aa3cc',
     }).setOrigin(0.5));
     const w = 140;
     all.forEach((u, i) => {
       const x = WIDTH / 2 + ((i % 3) - 1) * 215;
-      const y = 322 + Math.floor(i / 3) * 232;
+      const y = T + 322 + Math.floor(i / 3) * rowGap;
       page.add(this.cardCell(u, x, y, w));
     });
   }
@@ -484,17 +503,17 @@ class TitleScene extends Phaser.Scene {
   buildRoad(page) {
     const { WIDTH } = CONFIG;
     const P = this.P;
-    page.add(this.add.text(WIDTH / 2, 150, '트로피 길', {
+    page.add(this.add.text(WIDTH / 2, this.T + 150, '트로피 길', {
       fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
     }).setOrigin(0.5));
     const a = PROGRESS.arena();
-    page.add(this.add.text(WIDTH / 2, 196, `지금 🏆 ${P.trophies} · 아레나 ${a.n} ${a.name}`, {
+    page.add(this.add.text(WIDTH / 2, this.T + 196, `지금 🏆 ${P.trophies} · 아레나 ${a.n} ${a.name}`, {
       fontFamily: CONFIG.FONT, fontSize: '23px', color: '#c9cfe8',
     }).setOrigin(0.5));
 
     // 길 (끌어서 위아래로)
-    const viewTop = 226;
-    const viewBottom = 1150;
+    const viewTop = this.T + 226;
+    const viewBottom = this.B - 130;
     this.roadView = { top: viewTop, bottom: viewBottom };
     const list = this.add.container(0, viewTop);
     page.add(list);
@@ -538,14 +557,14 @@ class TitleScene extends Phaser.Scene {
     let drag = null;
     this.roadMoved = 0;
     this.input.on('pointerdown', (p) => {
-      if (this.tab !== 'road' || p.y < viewTop || p.y > viewBottom || this.popups.some((b) => b.open)) return;
-      drag = { y: p.y, from: list.y };
+      if (this.tab !== 'road' || p.worldY < viewTop || p.worldY > viewBottom || this.popups.some((b) => b.open)) return;
+      drag = { y: p.worldY, from: list.y };
       this.roadMoved = 0;
     });
     this.input.on('pointermove', (p) => {
       if (!drag || !p.isDown) return;
-      this.roadMoved = Math.max(this.roadMoved, Math.abs(p.y - drag.y));
-      this.setRoadY(drag.from + (p.y - drag.y));
+      this.roadMoved = Math.max(this.roadMoved, Math.abs(p.worldY - drag.y));
+      this.setRoadY(drag.from + (p.worldY - drag.y));
     });
     this.input.on('pointerup', () => { drag = null; });
     this.input.on('wheel', (p, objs, dx, dy) => { if (this.tab === 'road') this.setRoadY(list.y - dy); });
@@ -792,7 +811,7 @@ class TitleScene extends Phaser.Scene {
   overlay(alpha = 0.9) {
     const { WIDTH, HEIGHT } = CONFIG;
     const c = this.add.container(0, 0).setDepth(6400);
-    const dim = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, alpha).setOrigin(0).setInteractive();
+    const dim = this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, alpha).setOrigin(0).setInteractive();
     c.add(dim);
     c.dim = dim;
     let closed = false;
@@ -974,7 +993,7 @@ class TitleScene extends Phaser.Scene {
     shape.setScale(0.01);
     bg.setMask(shape.createGeometryMask());
     this.tweens.add({ targets: shape, scale: 9, duration: 900, ease: 'Cubic.easeInOut' });
-    const shade = this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.35).setOrigin(0);
+    const shade = this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.35).setOrigin(0);
     box.c.add(shade);
     SOUND.play(this, 'deck_reveal');
     const big = this.add.text(WIDTH / 2, 330, '새 아레나!', {

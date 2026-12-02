@@ -6,6 +6,7 @@ class LobbyScene extends Phaser.Scene {
   }
 
   create(data = {}) {
+    SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
     const { WIDTH, HEIGHT } = CONFIG;
     fadeInScene(this);
     PWA.check(); // 대결 전에 새 버전이 있는지 한 번 더 (있으면 받아 두었다가 로비로 돌아갈 때 바뀐다)
@@ -17,9 +18,9 @@ class LobbyScene extends Phaser.Scene {
     this.dotsTimer = null;
     this.toastText = null;
 
-    const bg = this.add.image(WIDTH / 2, HEIGHT / 2, 'arena_bg');
-    bg.setScale(Math.max(WIDTH / bg.width, HEIGHT / bg.height));
-    this.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.78).setOrigin(0);
+    const bg = this.add.image(WIDTH / 2, SCREEN.TOP + SCREEN.H / 2, 'arena_bg');
+    bg.setScale(Math.max(WIDTH / bg.width, SCREEN.H / bg.height));
+    this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.78).setOrigin(0);
 
     this.add.text(WIDTH / 2, 120, '친구와 대결', {
       fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 12,
@@ -243,7 +244,7 @@ class LobbyScene extends Phaser.Scene {
       const s = r.width / CONFIG.WIDTH;
       Object.assign(el.style, {
         left: r.left + (CONFIG.WIDTH / 2 - 230) * s + 'px',
-        top: r.top + (y - 60) * s + 'px',
+        top: SCREEN.toPageY(y - 60, r) + 'px',
         width: 460 * s + 'px',
         height: 120 * s + 'px',
         fontSize: Math.max(16, 64 * s) + 'px',

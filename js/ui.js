@@ -24,7 +24,7 @@ function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = 
   const depth = 6500;
   const y = HEIGHT / 2;
   const c = scene.add.container(0, 0).setDepth(depth);
-  const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
+  const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
   const g = scene.add.graphics();
   g.fillStyle(0x1d2140, 1);
   g.fillRoundedRect(70, y - 190, WIDTH - 140, 360, 30);
@@ -54,7 +54,7 @@ function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = 
 }
 
 // 화면 아래쪽에 잠깐 뜨는 안내 글
-function quickToast(scene, msg, y = CONFIG.HEIGHT - 150) {
+function quickToast(scene, msg, y = SCREEN.SAFE_BOTTOM - 150) {
   if (scene._quickToast) scene._quickToast.destroy();
   const t = scene.add.text(CONFIG.WIDTH / 2, y, msg, {
     fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#1d2140ee',
@@ -242,7 +242,7 @@ function panelBox(scene, { w = 620, h = 800, title = '', depth = 6000, onClose, 
   const { WIDTH, HEIGHT } = CONFIG;
   const top = HEIGHT / 2 - h / 2;
   const c = scene.add.container(0, 0).setDepth(depth);
-  const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
+  const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
   const g = scene.add.graphics();
   g.fillStyle(color, 1);
   g.fillRoundedRect(WIDTH / 2 - w / 2, top, w, h, 30);
@@ -285,7 +285,7 @@ function textInputBox(scene, { title, sub = '', placeholder = '', value = '', ma
   const { WIDTH, HEIGHT } = CONFIG;
   const y = HEIGHT / 2 - 20;
   const c = scene.add.container(0, 0).setDepth(depth);
-  const dim = scene.add.rectangle(0, 0, WIDTH, HEIGHT, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
+  const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
   const g = scene.add.graphics();
   g.fillStyle(0x1d2140, 1);
   g.fillRoundedRect(50, y - 240, WIDTH - 100, 450, 30);
@@ -318,7 +318,7 @@ function textInputBox(scene, { title, sub = '', placeholder = '', value = '', ma
     const s = r.width / WIDTH;
     Object.assign(el.style, {
       left: r.left + (WIDTH / 2 - 270) * s + 'px',
-      top: r.top + (y - 50) * s + 'px',
+      top: SCREEN.toPageY(y - 50, r) + 'px',
       width: 540 * s + 'px',
       height: 84 * s + 'px',
       fontSize: Math.max(13, 26 * s) + 'px',

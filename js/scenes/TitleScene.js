@@ -455,49 +455,173 @@ class TitleScene extends Phaser.Scene {
     return c;
   }
 
+  // 카드 레벨이 적용된 체력·공격
+  static levelStats(def, lv) {
+    const m = 1 + CONFIG.LEVEL_STEP * ((lv || 1) - 1);
+    return { hp: Math.round(def.hp * m), damage: Math.round(def.damage * m) };
+  }
+
   openCard(u) {
     const { WIDTH } = CONFIG;
     const lv = PROGRESS.level(u.key);
     const def = UNITS[u.key];
-    const box = this.track(panelBox(this, { w: 620, h: 860, title: PROGRESS.cardName(u.key) }));
+    const box = this.track(panelBox(this, { w: 620, h: 900, title: PROGRESS.cardName(u.key) }));
     const top = box.top;
     if (def) {
-      const card = createCardView(this, WIDTH / 2, top + 290, u.key, 250, true);
+      const card = createCardView(this, WIDTH / 2, top + 280, u.key, 240, true);
       if (!lv) card.setAlpha(0.55);
       box.c.add(card);
+      const st = TitleScene.levelStats(def, lv || 1);
       const range = def.projectile ? `사거리 ${def.range}` : '근접';
       const tags = [def.flying ? '하늘을 날아요' : '', def.splash ? '범위 공격' : '', def.count ? `${def.count}마리` : '', def.targets === 'tower' ? '탑만 공격' : ''].filter(Boolean).join(' · ');
       const lines = [
         lv ? `레벨 ${lv} / ${CONFIG.LEVEL_MAX}` : `🏆 ${u.at}에서 열려요`,
-        `체력 ${def.hp} · 공격 ${def.damage} · 에너지 ${def.cost}`,
+        `체력 ${st.hp} · 공격 ${st.damage} · 에너지 ${def.cost}`,
         `공격 간격 ${def.attackInterval}초 · ${range}`,
       ];
       if (tags) lines.push(tags);
-      box.c.add(this.add.text(WIDTH / 2, top + 560, lines.join('\n'), {
+      box.c.add(this.add.text(WIDTH / 2, top + 530, lines.join('\n'), {
         fontFamily: CONFIG.FONT, fontSize: '26px', color: '#ffffff', align: 'center', lineSpacing: 10,
       }).setOrigin(0.5, 0));
     } else {
       const arena = CONFIG.ARENAS.slice().reverse().find((a) => u.at >= a.from);
       if (lv) {
-        box.c.add(soonCardView(this, WIDTH / 2, top + 290, u.key, 250));
+        box.c.add(soonCardView(this, WIDTH / 2, top + 280, u.key, 240));
       } else {
         const LL = ART.placement('card_locked');
-        box.c.add(ART.fitWidth(this.add.image(WIDTH / 2, top + 290, 'card_locked'), 250 * LL.width));
+        box.c.add(ART.fitWidth(this.add.image(WIDTH / 2, top + 280, 'card_locked'), 240 * LL.width));
       }
       const msg = lv
         ? `🏆 ${u.at}을 넘어서 열었어요!\n싸울 준비 중인 새 카드예요.\n다음 업데이트부터 카드 고르기에 나와요.`
         : `아레나 ${arena.n}(${arena.name})에서 만날 새 카드예요\n🏆 ${u.at}에서 열려요`;
-      box.c.add(this.add.text(WIDTH / 2, top + 560, msg, {
+      box.c.add(this.add.text(WIDTH / 2, top + 530, msg, {
         fontFamily: CONFIG.FONT, fontSize: '26px', color: '#ffffff', align: 'center', lineSpacing: 10,
       }).setOrigin(0.5, 0));
     }
-    // 업그레이드 자리 (4단계에서 열림)
-    const up = createButton(this, WIDTH / 2, box.bottom - 80, 420, 86, '업그레이드', () => {}, 0x2fbf71);
-    up.setEnabled(false);
+    // 레벨 올리기: 연 카드 · 레벨 5 미만 · 골드가 있으면
+    const cost = PROGRESS.upgradeCost(u.key);
+    const gold = this.P.gold;
+    let note;
+    let label = '레벨 올리기';
+    let can = false;
+    if (!lv) note = '카드를 열면 레벨을 올릴 수 있어요';
+    else if (!def) note = '새 카드가 들어오면 레벨을 올릴 수 있어요';
+    else if (cost === null) { note = '최고 레벨이에요!'; label = `레벨 ${CONFIG.LEVEL_MAX} (최고)`; }
+    else {
+      const nx = TitleScene.levelStats(def, lv + 1);
+      const now = TitleScene.levelStats(def, lv);
+      label = `레벨 ${lv + 1}로 올리기  🪙 ${cost}`;
+      can = gold >= cost;
+      note = can ? `체력 ${now.hp} → ${nx.hp} · 공격 ${now.damage} → ${nx.damage}` : `골드가 ${cost - gold} 더 필요해요 (지금 🪙 ${gold})`;
+    }
+    const up = createButton(this, WIDTH / 2, box.bottom - 78, 460, 90, label, () => {
+      const r = PROGRESS.upgrade(u.key);
+      if (!r) return;
+      box.close();
+      this.P = PROGRESS.get();
+      this.shownGold = this.P.gold;
+      this.refreshChips();
+      this.rebuildCards();
+      this.levelUpFx(u.key, r.from, r.to);
+    }, 0x2fbf71);
+    up.setEnabled(can);
     box.c.add(up);
-    box.c.add(this.add.text(WIDTH / 2, box.bottom - 140, '카드 레벨 올리기는 다음 업데이트에서 열려요', {
-      fontFamily: CONFIG.FONT, fontSize: '21px', color: '#8a93b8',
+    box.c.add(this.add.text(WIDTH / 2, box.bottom - 146, note, {
+      fontFamily: CONFIG.FONT, fontSize: '22px', fontStyle: 'bold', color: can ? '#7ee08a' : '#8a93b8',
     }).setOrigin(0.5));
+  }
+
+  // 카드 탭을 다시 그린다 (레벨을 올린 뒤)
+  rebuildCards() {
+    const page = this.pages.cards;
+    page.removeAll(true);
+    this.buildCards(page);
+  }
+
+  // 레벨업 연출: 카드가 가운데로 커짐 → 뒤에서 빛줄기가 돌고 → 테두리가 새 레벨 색으로 → "Lv.N" 도장 → 숫자가 굴러 올라감.
+  //   화면을 누르면 닫힌다 (무작위 없이 늘 같은 모양)
+  levelUpFx(key, from, to) {
+    const { WIDTH } = CONFIG;
+    const def = UNITS[key];
+    const cy = SCREEN.TOP + SCREEN.H / 2 - 60;
+    const c = this.add.container(0, 0).setDepth(7000);
+    const dim = SCREEN.cover(this, 0x0b0e1a, 0.86).setInteractive();
+    c.add(dim);
+    const col = CONFIG.LEVEL_COLORS[to - 1];
+    // 빛줄기 (돌아가는 부채꼴)
+    const rays = this.add.graphics();
+    rays.fillStyle(col, 0.22);
+    for (let i = 0; i < 12; i++) {
+      const a0 = (i / 12) * Math.PI * 2;
+      rays.slice(0, 0, 420, a0, a0 + Math.PI / 18, false);
+      rays.fillPath();
+    }
+    rays.setPosition(WIDTH / 2, cy);
+    c.add(rays);
+    this.tweens.add({ targets: rays, angle: 360, duration: 9000, repeat: -1 });
+    const card = createCardView(this, WIDTH / 2, cy, key, 300, true);
+    c.add(card);
+    const border = this.add.graphics();
+    const drawBorder = (color) => {
+      border.clear();
+      border.lineStyle(10, color, 1);
+      border.strokeRoundedRect(WIDTH / 2 - 160, cy - card.cardH / 2 - 10, 320, card.cardH + 20, 22);
+    };
+    drawBorder(CONFIG.LEVEL_COLORS[from - 1]);
+    c.add(border);
+    card.setScale(0.3);
+    border.setAlpha(0);
+    this.tweens.add({ targets: card, scale: 1, duration: 360, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: border, alpha: 1, delay: 250, duration: 200 });
+    const title = this.add.text(WIDTH / 2, cy - card.cardH / 2 - 80, '레벨 업!', {
+      fontFamily: CONFIG.FONT, fontSize: '68px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 12,
+    }).setOrigin(0.5).setAlpha(0);
+    c.add(title);
+    this.tweens.add({ targets: title, alpha: 1, y: title.y + 10, duration: 300, delay: 150, ease: 'Back.easeOut' });
+    // 도장 "Lv.N"
+    const stamp = this.add.text(WIDTH / 2 + 110, cy - card.cardH / 2 + 30, `Lv.${to}`, {
+      fontFamily: CONFIG.FONT, fontSize: '54px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
+      backgroundColor: Phaser.Display.Color.IntegerToColor(col).rgba, padding: { x: 14, y: 4 },
+    }).setOrigin(0.5).setAngle(-12).setScale(2.4).setAlpha(0);
+    c.add(stamp);
+    this.time.delayedCall(700, () => {
+      if (!open) return;
+      drawBorder(col);
+      this.tweens.add({ targets: stamp, scale: 1, alpha: 1, duration: 220, ease: 'Quad.easeIn', onComplete: () => this.cameras.main.shake(140, 0.006) });
+      SOUND.play(this, 'merge_max');
+      HAPTIC.buzz('merge');
+      // 반짝이 (정해진 자리)
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const sp = this.add.image(WIDTH / 2, cy, 'fx_spark').setTint(i % 2 ? col : 0xffffff).setScale(1.2);
+        c.add(sp);
+        this.tweens.add({ targets: sp, x: WIDTH / 2 + Math.cos(a) * 230, y: cy + Math.sin(a) * 260, alpha: 0, scale: 0.2, duration: 700, ease: 'Cubic.easeOut' });
+      }
+    });
+    // 숫자가 굴러 올라감
+    const a0 = TitleScene.levelStats(def, from);
+    const a1 = TitleScene.levelStats(def, to);
+    const nums = this.add.text(WIDTH / 2, cy + card.cardH / 2 + 60, '', {
+      fontFamily: CONFIG.FONT, fontSize: '32px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 6, align: 'center',
+    }).setOrigin(0.5);
+    c.add(nums);
+    const roll = { k: 0 };
+    const show = () => {
+      const hp = Math.round(a0.hp + (a1.hp - a0.hp) * roll.k);
+      const dmg = Math.round(a0.damage + (a1.damage - a0.damage) * roll.k);
+      nums.setText(`체력 ${hp}   공격 ${dmg}`);
+    };
+    show();
+    this.tweens.add({ targets: roll, k: 1, delay: 800, duration: 700, ease: 'Cubic.easeOut', onUpdate: show, onComplete: () => { if (nums.active) nums.setColor('#7ee08a'); } });
+    const hint = this.add.text(WIDTH / 2, SCREEN.SAFE_BOTTOM - 70, '화면을 누르면 닫혀요', {
+      fontFamily: CONFIG.FONT, fontSize: '22px', color: '#8a93b8',
+    }).setOrigin(0.5).setAlpha(0);
+    c.add(hint);
+    this.tweens.add({ targets: hint, alpha: 1, delay: 1400, duration: 300 });
+    let open = true;
+    const close = () => { if (!open) return; open = false; this.tweens.killTweensOf([rays, roll]); c.destroy(); };
+    this.time.delayedCall(600, () => { if (open) dim.on('pointerup', close); });
+    this.track({ close, get open() { return open; } });
   }
 
   // ================= 트로피 길 =================

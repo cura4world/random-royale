@@ -44,13 +44,14 @@ function approach(v, to, rate) {
 }
 
 class Unit {
-  constructor(scene, key, team, x, y, tier = 1) {
+  constructor(scene, key, team, x, y, tier = 1, level = 1) {
     this.scene = scene;
     this.id = Unit.nextId = (Unit.nextId || 0) + 1; // 친구 대결에서 두 폰이 같은 유닛을 가리킬 때 쓰는 번호
     this.key = key;
     this.def = UNITS[key];
     this.team = team;
     this.tier = tier;
+    this.level = level;              // 카드 레벨 (혼자 하기만, 친구 대결·자동 대전은 1)
     this.alive = true;
     this.flying = !!this.def.flying; // 하늘 유닛: 땅 유닛과 부딪히지 않고, 하늘을 때릴 수 있는 적만 공격 가능
     this.deployTimer = 0.5;          // 막 나온 뒤 잠깐은 움직이지 않음
@@ -112,8 +113,10 @@ class Unit {
     // radius 는 판정용 몸 크기(부딪힘·사거리·합체). 보이는 그림 크기는 art.js 배치표 × artR 이 정한다.
     this.radius = unitRadius(this.def, this.tier);
     this.artR = unitArtR(this.def, this.tier);
-    this.maxHp = Math.round(this.def.hp * Math.pow(m.POWER, step));
-    this.damage = Math.round(this.def.damage * Math.pow(m.POWER, step));
+    // 체력·공격 = 기본 × 레벨 배율(1 + 0.08 × (레벨−1)) × 합체 배율(1.8^(단계−1))
+    const lv = 1 + CONFIG.LEVEL_STEP * ((this.level || 1) - 1);
+    this.maxHp = Math.round(this.def.hp * lv * Math.pow(m.POWER, step));
+    this.damage = Math.round(this.def.damage * lv * Math.pow(m.POWER, step));
     this.hp = Math.max(1, Math.round(this.maxHp * hpFrac));
 
     const r = this.artR;

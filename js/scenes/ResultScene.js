@@ -230,7 +230,7 @@ class ResultScene extends Phaser.Scene {
     const d = this.data_;
     const solo = { levelKey: d.levelKey, practice: !!d.practice, ranked: !!d.ranked }; // 전투/연습 그대로 이어서
     if (solo.ranked) solo.levelKey = CONFIG.ARENA_AI[PROGRESS.arena().n] || d.levelKey; // 새 아레나에 들어갔으면 컴퓨터도 따라감
-    if (sameDeck) goScene(this, 'Battle', { deck: d.deck, enemyDeck: d.enemyDeck, ...solo }, ['Battle']);
+    if (sameDeck) goScene(this, 'Battle', { deck: d.deck, enemyDeck: d.enemyDeck, ...solo, levels: PROGRESS.battleLevels() }, ['Battle']);
     else goScene(this, 'Draft', solo, ['Battle']);
   }
 }

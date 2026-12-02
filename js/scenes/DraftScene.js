@@ -265,6 +265,9 @@ class DraftScene extends Phaser.Scene {
 
   startBattle() {
     const solo = this.solo || {};
-    goScene(this, 'Battle', { deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice(), levelKey: this.levelKey, practice: !!solo.practice, ranked: !!solo.ranked });
+    goScene(this, 'Battle', {
+      deck: this.deck.slice(), enemyDeck: this.enemyDeck.slice(), levelKey: this.levelKey, practice: !!solo.practice, ranked: !!solo.ranked,
+      levels: PROGRESS.battleLevels(), // 내 카드 레벨 · 컴퓨터 카드 레벨(아레나)
+    });
   }
 }

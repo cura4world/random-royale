@@ -2,7 +2,7 @@
 //
 //   node tools/sim/run.mjs seeded [--out 파일] [--twice]
 //       고정 씨앗 90판 (보통 대 보통 60 + 초보 흉내 대 쉬움 30). --twice 는 같은 창에서 한 번 더 돌려 똑같은지 확인
-//   node tools/sim/run.mjs rates [--pairs 250] [--seed 1] [--sides normal:normal] [--out 파일]
+//   node tools/sim/run.mjs rates [--pairs 250] [--seed 1] [--sides normal:normal] [--levels 1:1] [--out 파일]
 //       유닛별 승률표: 덱 쌍을 뽑아 자리를 바꿔 두 번씩 (pairs 250 = 500판)
 //   node tools/sim/run.mjs compare <기준.json> <새것.json>
 //       두 결과 파일을 판마다 비교 (브라우저 없이)
@@ -192,9 +192,10 @@ async function main() {
     const pairs = +opt('pairs', 250);
     const seed = +opt('seed', 1);
     const [sideA, sideB] = String(opt('sides', 'normal:normal')).split(':');
+    const [lvA, lvB] = String(opt('levels', '1:1')).split(':').map(Number); // 카드 레벨 (아래:위)
     const t0 = Date.now();
     const v = JSON.parse(await inBrowser(`
-      const games = await SIM.ratesBatch({ n: ${pairs}, seed: ${seed}, sideA: '${sideA}', sideB: '${sideB}' });
+      const games = await SIM.ratesBatch({ n: ${pairs}, seed: ${seed}, sideA: '${sideA}', sideB: '${sideB}', lvA: ${lvA}, lvB: ${lvB} });
       return JSON.stringify({ games, rates: SIM.unitRates(games), summary: SIM.summarize(games) });`));
     const commit = gitHead();
     const out = opt('out', path.join(RESULTS, `rates-${commit}-${stamp()}.json`));

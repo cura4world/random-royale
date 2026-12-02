@@ -118,6 +118,11 @@ const CONFIG = {
   // 로비 "전투"의 컴퓨터 난이도 (아레나 번호 → CONFIG.AI.LEVELS 키). 'hard' 가 생기면 여기만 고친다
   ARENA_AI: { 1: 'easy', 2: 'normal', 3: 'normal' },
   LEVEL_MAX: 5,
+  // 카드 레벨: 레벨마다 체력·공격 +8% (합체 배율과 곱함). 올리는 골드: 1→2, 2→3, 3→4, 4→5
+  //   친구 대결은 모든 카드가 레벨 1. 컴퓨터 카드 레벨은 아레나 번호(트로피 900부터 4)
+  LEVEL_STEP: 0.08,
+  LEVEL_COST: [80, 160, 320, 640],
+  AI_CARD_LEVEL_900: 4,
   // 카드 레벨 테두리 색: 1 쇠색, 2 초록, 3 파랑, 4 보라, 5 금색
   LEVEL_COLORS: [0x9aa3b5, 0x2fbf71, 0x3b82f6, 0x9b59d0, 0xffd23f],
   ARENAS: [

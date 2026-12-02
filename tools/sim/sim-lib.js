@@ -90,7 +90,8 @@
   }
 
   // 한 판. seed 가 있으면 고정 씨앗, decks 가 없으면 씨앗으로 덱도 뽑는다.
-  async function playGame({ seed = null, sideA = 'normal', sideB = 'normal', deckA = null, deckB = null }) {
+  // lvA·lvB = 카드 레벨 (아래·위 편, 기본 1 = 레벨 없는 판과 똑같은 계산)
+  async function playGame({ seed = null, sideA = 'normal', sideB = 'normal', deckA = null, deckB = null, lvA = 1, lvB = 1 }) {
     const b = await freshBattle();
     // 여기부터 끝까지 끊김 없이 한 번에 진행한다 (Phaser 화면 갱신이 끼어들지 않음)
     if (seed !== null) Math.random = mulberry32(seed);
@@ -100,6 +101,7 @@
       b.deck = deckA;
       b.enemyDeck = deckB;
       b.cycle = new CardCycle(deckA);
+      b.levels = (lvA !== 1 || lvB !== 1) ? { player: Object.fromEntries(KEYS.map((k) => [k, lvA])), enemy: lvB } : null;
       b.timeLeft = CONFIG.MATCH_SECONDS;
       b.energy = CONFIG.ENERGY_START;
       b.towerList.forEach((t) => { t.cooldown = 0.5; });
@@ -147,7 +149,7 @@
   }
 
   // 유닛별 승률용: n 쌍의 덱을 씨앗으로 뽑고, 자리를 바꿔 한 번 더 (아래·위 자리 유불리 상쇄) → 2n 판
-  async function ratesBatch({ n = 250, seed = 1, sideA = 'normal', sideB = 'normal' } = {}) {
+  async function ratesBatch({ n = 250, seed = 1, sideA = 'normal', sideB = 'normal', lvA = 1, lvB = 1 } = {}) {
     const games = [];
     for (let i = 0; i < n; i++) {
       const s = seed * 100000 + i;
@@ -155,8 +157,8 @@
       const deckA = randomDeck();
       const deckB = randomDeck();
       Math.random = realRandom;
-      games.push(await playGame({ seed: s, sideA, sideB, deckA, deckB }));
-      const g = await playGame({ seed: s + 50000, sideA: sideB, sideB: sideA, deckA: deckB, deckB: deckA });
+      games.push(await playGame({ seed: s, sideA, sideB, deckA, deckB, lvA, lvB }));
+      const g = await playGame({ seed: s + 50000, sideA: sideB, sideB: sideA, deckA: deckB, deckB: deckA, lvA: lvB, lvB: lvA });
       games.push({ ...g, swapped: true });
     }
     return games;

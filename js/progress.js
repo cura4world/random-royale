@@ -212,6 +212,35 @@ const PROGRESS = (() => {
     return c;
   }
 
+  // 카드 올리기 비용 (골드). 안 연 카드·최고 레벨이면 null
+  function upgradeCost(key) {
+    const lv = level(key);
+    if (!lv || lv >= CONFIG.LEVEL_MAX) return null;
+    return CONFIG.LEVEL_COST[lv - 1];
+  }
+
+  // 카드 한 레벨 올리기 (골드가 있으면). 올렸으면 { key, from, to, cost }, 아니면 null
+  function upgrade(key) {
+    const cost = upgradeCost(key);
+    const s = get();
+    if (cost === null || s.gold < cost) return null;
+    const from = s.cards[key];
+    s.gold -= cost;
+    s.cards[key] = from + 1;
+    save();
+    return { key, from, to: from + 1, cost };
+  }
+
+  // 컴퓨터 카드 레벨 (로비 "전투"·연습): 아레나 번호, 트로피 900부터 4
+  function aiLevel(trophies = get().trophies) {
+    return trophies >= 900 ? CONFIG.AI_CARD_LEVEL_900 : arena(trophies).n;
+  }
+
+  // 전투에 넘길 레벨 { player: {카드: 레벨}, enemy: 숫자 }
+  function battleLevels() {
+    return { player: { ...get().cards }, enemy: aiLevel() };
+  }
+
   // 트로피 길: 받을 수 있는 칸 (최고 트로피로 넘었는데 아직 안 받은 골드·칭호 칸)
   function claimable() {
     const s = get();
@@ -330,7 +359,7 @@ const PROGRESS = (() => {
 
   return {
     get, load, save, unlocked, level, cardCount, soon, pool, arena, nextRoad, cardName, encode, decode, importCode, persist, takeNotes, today,
-    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain,
+    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain, upgradeCost, upgrade, aiLevel, battleLevels,
     VETERAN_GOLD, KEY, BAK,
   };
 })();

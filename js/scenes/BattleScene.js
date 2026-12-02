@@ -22,6 +22,8 @@ class BattleScene extends Phaser.Scene {
     this.deck = data.deck || EnemyAI.buildDeck('easy');
     // 컴퓨터 덱: 카드 고르기 화면에서 만든 것(상대 덱 공개)을 받고, 없으면 같은 규칙으로 만든다
     this.enemyDeck = data.enemyDeck || EnemyAI.buildDeck(this.levelKey);
+    // 카드 레벨 (혼자 하기만): { player: {카드: 레벨}, enemy: 숫자 }. 없으면 모두 레벨 1 (친구 대결·자동 대전)
+    this.levels = data.levels || null;
     this.units = [];
     this.projectiles = [];
     this.energy = CONFIG.ENERGY_START;
@@ -185,6 +187,15 @@ class BattleScene extends Phaser.Scene {
     };
     const top = band(L.RIVER_Y - 240, oppName, this.enemyDeck, CONFIG.COLORS.enemy, -WIDTH);
     const bottom = band(L.RIVER_Y + 240, myName, this.deck, CONFIG.COLORS.player, WIDTH * 2);
+    if (this.mode !== 'solo') {
+      add(this.add.text(WIDTH / 2, L.RIVER_Y + 96, '친구 대결은 모든 카드가 같은 레벨이에요', {
+        fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
+      }).setOrigin(0.5).setDepth(4620));
+    } else if (this.levels) {
+      add(this.add.text(WIDTH / 2, L.RIVER_Y + 96, `컴퓨터 카드 레벨 ${this.levels.enemy}`, {
+        fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#ffd98a', stroke: '#1d1f33', strokeThickness: 5,
+      }).setOrigin(0.5).setDepth(4620));
+    }
     const vs = add(this.add.text(WIDTH / 2, L.RIVER_Y, 'VS', {
       fontFamily: CONFIG.FONT, fontSize: '130px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 14,
     }).setOrigin(0.5).setDepth(4620).setScale(3).setAlpha(0));
@@ -588,7 +599,22 @@ class BattleScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: Math.round(32 * k) + 'px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: Math.max(3, 5 * k),
     }).setOrigin(0.5);
     const frame = this.add.rectangle(0, 0, w, h, 0x000000, 0);
-    c.add([strip, name, rim, badge, cost, frame]);
+    c.add([strip, name, rim, badge, cost]);
+    // 카드 레벨 배지 (혼자 하기, 레벨 2 이상이면 색으로)
+    if (this.levels) {
+      const lv = this.levelOf('player', key);
+      const col = CONFIG.LEVEL_COLORS[lv - 1];
+      const lb = this.add.graphics();
+      lb.fillStyle(col, 1);
+      lb.fillRoundedRect(wx - 2, wy - 2, 44 * k, 24 * k, 10 * k);
+      lb.lineStyle(2, 0x1d1f33, 1);
+      lb.strokeRoundedRect(wx - 2, wy - 2, 44 * k, 24 * k, 10 * k);
+      const lt = this.add.text(wx - 2 + 22 * k, wy - 2 + 12 * k, `Lv${lv}`, {
+        fontFamily: CONFIG.FONT, fontSize: Math.round(15 * k) + 'px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 3,
+      }).setOrigin(0.5);
+      c.add([lb, lt]);
+    }
+    c.add(frame);
     c.frame = frame;
     c.cardW = w;
     c.cardH = h;
@@ -771,12 +797,19 @@ class BattleScene extends Phaser.Scene {
     });
   }
 
+  // 카드 레벨 (레벨이 없는 판은 1)
+  levelOf(team, key) {
+    if (!this.levels) return 1;
+    return team === 'player' ? (this.levels.player[key] || 1) : (this.levels.enemy || 1);
+  }
+
   spawnUnit(key, team, x, y) {
     const def = UNITS[key];
     if (!def || this.phase !== 'playing' || !this.inZone(team, x, y)) return null;
     let first = null;
+    const lv = this.levelOf(team, key);
     for (const o of BattleScene.spawnOffsets(def)) {
-      const u = new Unit(this, key, team, x + o.x, y + o.y);
+      const u = new Unit(this, key, team, x + o.x, y + o.y, 1, lv);
       this.units.push(u);
       first = first || u;
     }

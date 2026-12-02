@@ -17,6 +17,9 @@ const ART = (() => {
     'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow', 'fx_shadow',
     'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
     'chest_closed', 'chest_open', // 승리 상자 (그림을 만들면 여기서 지운다. 배치표 chest_* 크기)
+    // RR-15: 옛 탑 그림(tower_player/enemy.webp)은 RR-13 새 탑 그림이 들어온 뒤 화면에 쓰지 않아 불러오지 않는다.
+    //   배치표의 tower_player / tower_enemy 줄은 그대로 둔다 — 판정에 쓰는 shootY·hitY 가 거기 있다 (Tower.js)
+    'tower_player', 'tower_enemy',
     // (RR-11: 새 카드 6장 + 아기 거북 + 발사체 2개 + 트로피·골드 아이콘은 그림이 들어와서 여기서 뺐다)
   ];
 

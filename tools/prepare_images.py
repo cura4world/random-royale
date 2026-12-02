@@ -157,6 +157,43 @@ SOFT_EDGE_BY_KEY = {"proj_ball": 48, "proj_heal": 48, "proj_frost": 40}
 #   소용돌이 팔 사이 흰 틈은 바깥까지 이어져 있어서 "막힌 흰 영역 남기기"로는 가운데가 지워진다 (RR-14)
 CENTER_WHITE_GLOW = {"spell_whirl_fx": (0.45, 0.75, 0.6)}
 
+# 다른 카드보다 연하고 가늘어 보이는 그림 보강 (RR-15): 채도·대비를 올리고, 진한 외곽선을 굵게,
+# 그림 뒤에 은은한 색 빛 원을 깐다. 키: {sat 채도 배율, con 대비 배율, line 외곽선을 굵게 할 px, glow 빛 색 RGB, glowA 빛 불투명도}
+CARD_BOOST = {"spell_arrows_card": {"sat": 1.6, "con": 1.2, "line": 3, "glow": (70, 120, 235), "glowA": 0.75}}
+
+
+def card_boost(rgba, spec, notes):
+    out = rgba.copy()
+    a = out[..., 3] / 255.0
+    rgb = out[..., :3]
+    # 채도: 회색(밝기)에서 멀어지게
+    lum = (0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2])[..., None]
+    rgb = lum + (rgb - lum) * spec["sat"]
+    # 대비: 128 둘레로 벌리기
+    rgb = (rgb - 128.0) * spec["con"] + 128.0
+    rgb = np.clip(rgb, 0, 255)
+    # 외곽선 굵게: 진한 선(보이는 곳의 어두운 색)을 line px 넓혀 남색으로 칠한다
+    dark = (a > 0.5) & (rgb.max(axis=2) < 85)
+    grow = ndimage.binary_dilation(dark, iterations=spec["line"]) & ~dark
+    navy = np.array([29.0, 31.0, 51.0], np.float32)
+    rgb[grow] = navy * 0.9 + rgb[grow] * 0.1
+    a = np.where(grow, 1.0, a)
+    # 뒤에 깔 빛 원 (그림 덩어리 가운데, 멀수록 옅게)
+    h, w = a.shape
+    ys, xs = np.nonzero(a > 0.5)
+    cy, cx = (ys.min() + ys.max()) / 2, (xs.min() + xs.max()) / 2
+    rad = max(ys.max() - ys.min(), xs.max() - xs.min()) / 2
+    yy, xx = np.mgrid[0:h, 0:w]
+    r = np.hypot(yy - cy, xx - cx) / max(rad, 1)
+    ga = np.clip(1 - r / 1.1, 0, 1) ** 1.1 * spec["glowA"]  # 그림보다 조금 넓게 퍼지는 빛
+    gc = np.array(spec["glow"], np.float32)
+    na = a + ga * (1 - a)
+    col = (rgb * a[..., None] + gc * (ga * (1 - a))[..., None]) / np.maximum(na[..., None], 1e-3)
+    out[..., :3] = col
+    out[..., 3] = na * 255.0
+    notes.append(f"그림 보강: 채도 ×{spec['sat']}, 대비 ×{spec['con']}, 외곽선 +{spec['line']}px, 뒤에 빛 원 (불투명도 {spec['glowA']})")
+    return out
+
 
 def center_white_glow(rgba, src_rgb, spec, notes):
     """그림 덩어리의 가운데에서 멀수록 옅게, 지워진(투명해진) 흰 부분에 밝은 반투명 흰색을 깐다."""
@@ -588,6 +625,8 @@ def process(path):
                                        interior=INTERIOR_ENCLOSED_WHITE.get(key))
         done = "흰 배경 지움"
 
+    if key in CARD_BOOST:
+        rgba = card_boost(rgba, CARD_BOOST[key], notes)
     if key in CENTER_WHITE_GLOW:
         rgba = center_white_glow(rgba, np.asarray(src.convert("RGB")).astype(np.float32), CENTER_WHITE_GLOW[key], notes)
     if key in MIRROR_FIX_WATERMARK:

@@ -61,12 +61,22 @@ MAX_SIDE = {
     "fx_spark": 64, "fx_ring": 256,
     # 새 유닛 3종과 불덩이
     "unit_mage": 512, "unit_scout": 512, "unit_griffon": 512, "proj_fireball": 128,
+    # RR-10 새 카드 6장 + 아기 거북 + 발사체 2개 + 아이콘 (그림-제작-가이드-새카드.md 20~31번)
+    #   넣은 뒤 js/art.js 의 SHAPE_ONLY 에서 그 키를 지우면 도형 대신 그림이 나온다
+    "unit_shield": 512, "unit_healer": 512, "unit_kite": 512, "unit_frost": 512,
+    "unit_charger": 512, "unit_turtle": 512, "unit_turtle_baby": 512,
+    "proj_heal": 128, "proj_frost": 256,
+    "icon_trophy": 256, "icon_gold": 256,
+    # 아레나 2·3 배경 (배경처럼 자르기만). 넣은 뒤 js/art.js 의 NOT_YET 에서 키를 지운다
+    "arena_bg_2": None, "arena_bg_3": None,
 }
 # 배경(arena_bg)은 배경 지우기 없이, 게임의 배경 칸 비율에 맞게 잘라서 저장한다.
 # 게임은 배경을 칸 크기로 늘려 그리므로, 비율이 다르면 찌그러진다.
 # 자를 때 그림의 물길(가운데 파란 띠)이 게임의 강 경계선 높이에 오도록 위아래 위치를 고른다.
 # 칸 크기와 강 위치는 js/config.js 의 WIDTH, LAYOUT.ARENA_TOP / ARENA_BOTTOM / RIVER_Y 에서 읽는다.
 ARENA_KEY = "arena_bg"
+# 배경처럼 다루는 그림 (배경 지우기 없이 비율에 맞게 자르기)
+ARENA_KEYS = {"arena_bg", "arena_bg_2", "arena_bg_3"}
 # 물길 위치를 자동으로 못 찾거나 잘못 찾으면, 그림 세로 몇 %에 물길 가운데가 있는지 직접 적는다 (예: 0.49).
 ARENA_RIVER_OVERRIDE = None
 # 배경 확대 배율. 1.0 = 비율만 맞추고 최대한 넓게, 클수록 가운데만 남기고 양옆 절벽·구름을 더 잘라낸다.
@@ -336,7 +346,7 @@ def save_image(im, dest, quality, notes):
 
 def arena_layout():
     """config.js 에서 배경 칸 크기와 강 위치를 읽는다. 못 읽으면 지금 기본값."""
-    vals = {"WIDTH": 720, "ARENA_TOP": 70, "ARENA_BOTTOM": 985, "RIVER_Y": 528}
+    vals = {"WIDTH": 720, "ARENA_TOP": 0, "ARENA_BOTTOM": 1040, "RIVER_Y": 520}
     try:
         text = (ROOT / "js" / "config.js").read_text(encoding="utf-8")
         for name in vals:
@@ -406,7 +416,7 @@ def process(path):
     dest = OUT_DIR / f"{key}{OUT_EXT}"
     notes = []
 
-    if key == ARENA_KEY:
+    if key in ARENA_KEYS:
         return prepare_arena(path, dest, notes), notes
 
     src = Image.open(path)

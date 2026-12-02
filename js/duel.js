@@ -154,6 +154,9 @@ const DUEL = (() => {
       else if (type === 'd') ev.push(['d', a.id]);
       else if (type === 'm') ev.push(['m', a.id, b.id]);
       else if (type === 'x') ev.push(['x', Math.round(a), Math.round(b), c]);
+      else if (type === 'hl') ev.push(['hl', a.id, Math.round(b)]);   // 회복 받음 (치유사)
+      else if (type === 'hs') ev.push(['hs', a.id]);                  // 치유사의 회복 고리
+      else if (type === 'c') ev.push(['c', a.id]);                    // 돌격 시작 (망치 돌격병)
     }
 
     // false 를 돌려주면 이번 프레임은 전투를 진행하지 않는다 (멈춤)
@@ -196,7 +199,9 @@ const DUEL = (() => {
       const u = [];
       for (const x of s.units) {
         if (!x.alive) continue;
-        u.push([x.id, KEYIDX[x.key], x.team === 'player' ? 0 : 1, Math.round(x.x), Math.round(x.y), Math.ceil(x.hp), x.tier]);
+        // 상태 비트: 1 방패 있음 · 2 느려짐 · 4 돌격 중, 그리고 방패 체력
+        const st = (x.shieldHp > 0 ? 1 : 0) | (x.slowT > 0 ? 2 : 0) | (x.charging ? 4 : 0);
+        u.push([x.id, KEYIDX[x.key], x.team === 'player' ? 0 : 1, Math.round(x.x), Math.round(x.y), Math.ceil(x.hp), x.tier, st, Math.ceil(x.shieldHp || 0)]);
       }
       NET.send({
         t: 's',
@@ -394,7 +399,7 @@ const DUEL = (() => {
       // 1) 새로 나온 유닛
       const seen = new Set();
       for (const e of m.u) {
-        const [id, ki, tb, hx, hy, hp, tier] = e;
+        const [id, ki, tb, hx, hy, hp, tier, st, sh] = e;
         seen.add(id);
         const [x, y] = flip(hx, hy);
         let u = this.byId.get(id);
@@ -418,6 +423,8 @@ const DUEL = (() => {
         u.py = y;
         u.snapHp = hp;
         u.snapTier = tier;
+        u.netSt = st || 0;
+        u.snapSh = sh || 0;
       }
       // 2) 그 사이 일어난 일
       if (!quiet) {
@@ -426,7 +433,10 @@ const DUEL = (() => {
           else if (ev[0] === 'h') { const t = this.resolve(ev[1]); if (t && (t.isTower || t.alive)) t.hitFx(ev[2]); }
           else if (ev[0] === 'd') { const u = this.byId.get(ev[1]); if (u && u.alive) u.die(); this.byId.delete(ev[1]); }
           else if (ev[0] === 'm') this.mergeFx(this.byId.get(ev[1]), this.byId.get(ev[2]));
-          else if (ev[0] === 'x') { const [x, y] = flip(ev[1], ev[2]); s.splashFx(x, y, ev[3]); }
+          else if (ev[0] === 'x') { const [x, y] = flip(ev[1], ev[2]); s.splashFx(x, y, ev[3], ev[3] === (UNITS.turtle && UNITS.turtle.splash)); }
+          else if (ev[0] === 'hl') s.healFx(this.byId.get(ev[1]), ev[2]);
+          else if (ev[0] === 'hs') s.healPulseFx(this.byId.get(ev[1]));
+          else if (ev[0] === 'c') { const u = this.byId.get(ev[1]); if (u) u.chargeFx(); }
         }
       }
       // 3) 체력·단계 맞추기, 없어진 유닛 지우기
@@ -441,6 +451,8 @@ const DUEL = (() => {
           u.applyTier(1);
         }
         u.hp = u.snapHp;
+        if (u.shieldHp > 0 && u.snapSh <= 0) u.shieldBreakFx();
+        u.shieldHp = u.snapSh;
         u.refreshBar();
       }
       s.units = Array.from(this.byId.values());

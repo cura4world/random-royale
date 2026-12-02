@@ -17,6 +17,10 @@ const ART = (() => {
     'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow',
     'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
     'chest_closed', 'chest_open', // 승리 상자 (그림을 만들면 여기서 지운다. 배치표 chest_* 크기)
+    // 새 카드 6장 + 아기 거북 + 발사체 2개: Arga 가 그림을 만들기 전까지 도형 (RR-09 그림 안내서).
+    //   그림을 assets/raw/ 에 넣고 tools/prepare_images.py 를 돌린 뒤, 여기서 그 키를 지우면 바로 그림이 쓰인다.
+    'unit_shield', 'unit_healer', 'unit_kite', 'unit_frost', 'unit_charger', 'unit_turtle', 'unit_turtle_baby',
+    'proj_heal', 'proj_frost',
   ];
 
   // 아직 그림이 없는 키 (불러오지도, 도형으로 만들지도 않는다 → 아래 arenaBg 가 대신 arena_bg 를 쓴다).
@@ -54,6 +58,10 @@ const ART = (() => {
     // 그리폰은 날개를 펼친 가로로 넓은 그림이라 폭을 넉넉히(3.4배) 줘야 몸이 다른 유닛만큼 보인다.
     // 발밑 고리(그림자)와 발 사이가 떠 보이도록 lift 를 크게.
     unit_griffon: { ...UNIT_DEFAULT, width: 3.4, lift: 1.5, hpBarY: -2.0 },
+    // 새 카드 (그림이 들어오면 크기를 다시 맞춘다)
+    unit_kite: { ...UNIT_DEFAULT, width: 3.0, lift: 1.6, hpBarY: -2.0 },
+    unit_turtle: { ...UNIT_DEFAULT, width: 2.5 },
+    unit_turtle_baby: { ...UNIT_DEFAULT, width: 2.6, hpBarY: -1.9 },
     // 유닛 발밑 팀 고리 (숫자 × radius, 유닛 중심 기준)
     unit_base_player: { width: 2.6, y: 0.75 },
     unit_base_enemy: { width: 2.6, y: 0.75 },
@@ -75,6 +83,8 @@ const ART = (() => {
     proj_arrow: { width: 40 },
     proj_ball: { width: 22 },
     proj_fireball: { width: 30 },
+    proj_heal: { width: 26 },
+    proj_frost: { width: 42 },
 
     // ---- 카드 (가로 200px 카드 기준 픽셀. 전투 화면의 작은 카드는 비율대로 줄어든다) ----
     //   icon*  카드 안 유닛 그림 위치와 들어갈 상자 크기(가로·세로 중 먼저 닿는 쪽에 맞춤)
@@ -318,6 +328,26 @@ const ART = (() => {
     g.fillCircle(16, 16, 10);
     g.fillStyle(0xffe066, 1);
     g.fillCircle(14, 14, 5);
+  });
+  // 치유사의 빛 구슬 (초록·금빛)
+  register('proj_heal', 28, 28, (g) => {
+    g.fillStyle(0x3f9e3a, 1);
+    g.fillCircle(14, 14, 13);
+    g.fillStyle(0x9cf27a, 1);
+    g.fillCircle(14, 14, 9);
+    g.fillStyle(0xfff3a8, 1);
+    g.fillCircle(12, 12, 4);
+  });
+  // 서리 마법사의 얼음 조각 (오른쪽을 향함)
+  register('proj_frost', 48, 14, (g) => {
+    g.fillStyle(0xd8f1ff, 0.5);
+    g.fillRect(0, 5, 16, 4);
+    g.fillStyle(OUTLINE, 1);
+    g.fillTriangle(10, 0, 48, 7, 10, 14);
+    g.fillStyle(0x9ad8ff, 1);
+    g.fillTriangle(13, 2, 44, 7, 13, 12);
+    g.fillStyle(0xffffff, 1);
+    g.fillTriangle(16, 4, 34, 7, 16, 8);
   });
   register('proj_ball', 24, 24, (g) => {
     g.fillStyle(OUTLINE, 1);

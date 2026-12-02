@@ -17,6 +17,13 @@ const UNIT_MOTION = {
   mage: { gait: 'float', rate: 3.2, bob: 0.06, squash: 1, tilt: 5, attack: 'cast' },
   scout: { gait: 'hop', rate: 17, bob: 0.12, squash: 0.95, tilt: 6, attack: 'melee' },
   griffon: { gait: 'fly', rate: 7, bob: 0.12, squash: 1, tilt: 9, attack: 'melee' },
+  shield: { gait: 'stomp', rate: 8, bob: 0.1, squash: 0.92, tilt: 3, attack: 'melee' },
+  healer: { gait: 'float', rate: 3.4, bob: 0.06, squash: 1, tilt: 5, attack: 'cast', castTint: 0x9cf27a },
+  kite: { gait: 'fly', rate: 5, bob: 0.14, squash: 1, tilt: 10, attack: 'shoot' },
+  frost: { gait: 'float', rate: 3, bob: 0.06, squash: 1, tilt: 5, attack: 'cast', castTint: 0x9ad8ff },
+  charger: { gait: 'hop', rate: 12, bob: 0.16, squash: 0.92, tilt: 5, attack: 'slam' },
+  turtle: { gait: 'stomp', rate: 4.5, bob: 0.08, squash: 0.9, tilt: 2, attack: 'slam' },
+  turtle_baby: { gait: 'hop', rate: 15, bob: 0.14, squash: 0.94, tilt: 6, attack: 'melee' },
 };
 
 // 판정 몸 크기 (전장이 커진 만큼 CONFIG.UNIT_SIZE.RADIUS 배). 카드를 끄는 그림·친구 대결 표시도 이 값을 쓴다
@@ -57,6 +64,13 @@ class Unit {
     this.deployTimer = 0.5;          // 막 나온 뒤 잠깐은 움직이지 않음
     this.attackTimer = 0.3;          // 첫 공격까지 준비 시간
     this.target = null;
+    // 특수 규칙 상태 (판정). 친구 폰은 방장이 보내 준 상태 비트로 모양만 맞춘다
+    this.shieldHp = 0;               // 방패 체력 (방패병)
+    this.slowT = 0;                  // 느려진 남은 시간 (서리 마법사에게 맞음)
+    this.slowPct = 0;
+    this.walkRun = 0;                // 쉬지 않고 걸은 시간 (망치 돌격병)
+    this.charging = false;           // 돌격 중
+    this.healTimer = this.def.heal ? this.def.heal.every : 0;
 
     // ---- 모양 (판정과 상관없음) ----
     this.motion = unitMotion(key, this.def);
@@ -85,7 +99,9 @@ class Unit {
     this.tierText = scene.add.text(0, 0, '', {
       fontFamily: CONFIG.FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffe066', stroke: '#1d1f33', strokeThickness: 4,
     }).setOrigin(0.5);
-    this.container.add([this.base, this.sprite, this.hpBg, this.hpFill, this.tierText]);
+    // 방패 체력 바 (체력 바 위 하늘색 줄)
+    this.shBar = scene.add.rectangle(0, 0, 10, 4, 0x8fe3ff).setOrigin(0, 0.5).setVisible(false);
+    this.container.add([this.base, this.sprite, this.hpBg, this.hpFill, this.shBar, this.tierText]);
 
     this.applyTier(1);
     this.spawnFx();
@@ -107,7 +123,7 @@ class Unit {
   }
 
   // 단계(tier)에 맞게 크기·체력·공격력을 다시 계산한다.
-  applyTier(hpFrac) {
+  applyTier(hpFrac, shieldFrac = 1) {
     const m = CONFIG.MERGE;
     const step = this.tier - 1;
     // radius 는 판정용 몸 크기(부딪힘·사거리·합체). 보이는 그림 크기는 art.js 배치표 × artR 이 정한다.
@@ -118,6 +134,8 @@ class Unit {
     this.maxHp = Math.round(this.def.hp * lv * Math.pow(m.POWER, step));
     this.damage = Math.round(this.def.damage * lv * Math.pow(m.POWER, step));
     this.hp = Math.max(1, Math.round(this.maxHp * hpFrac));
+    this.shieldMax = this.def.shield ? Math.round(this.def.shield * lv * Math.pow(m.POWER, step)) : 0;
+    this.shieldHp = Math.round(this.shieldMax * shieldFrac);
 
     const r = this.artR;
     ART.place(this.sprite, this.def.art, r);
@@ -135,6 +153,7 @@ class Unit {
     const barY = this.look.hpBarY * r - this.lift;
     this.hpBg.setPosition(-this.barW / 2, barY).setSize(this.barW, 9);
     this.hpFill.setPosition(-this.barW / 2 + 1.5, barY).setSize(this.barW - 3, 5);
+    this.shBar.setPosition(-this.barW / 2 + 1.5, barY - 6).setSize(this.barW - 3, 4);
     this.tierText.setPosition(0, barY - 16).setText(this.tier > 1 ? '★'.repeat(this.tier) : '');
     this.refreshBar();
     this.renderPose();
@@ -142,6 +161,25 @@ class Unit {
 
   refreshBar() {
     this.hpFill.setScale(Math.max(0, this.hp / this.maxHp), 1);
+    const sh = this.shieldMax > 0 && this.shieldHp > 0;
+    this.shBar.setVisible(sh);
+    if (sh) this.shBar.setScale(this.shieldHp / this.shieldMax, 1);
+  }
+
+  // 지금 이동 속도 (돌격·느려짐 반영)
+  get moveSpeed() {
+    let v = this.charging ? this.def.charge.speed : this.def.speed;
+    if (this.slowT > 0) v *= 1 - this.slowPct;
+    return v;
+  }
+
+  // 느려지게 하기 (서리 마법사의 얼음 조각에 맞음)
+  applySlow(pct, sec) {
+    if (!this.alive) return;
+    this.slowPct = Math.max(this.slowT > 0 ? this.slowPct : 0, pct);
+    this.slowT = Math.max(this.slowT, sec);
+    this.charging = false;
+    this.walkRun = 0;
   }
 
   get isRanged() {
@@ -197,7 +235,17 @@ class Unit {
 
   // 전투 계산 한 걸음. 움직였으면 true.
   step(dt) {
-    if (this.attackTimer > 0) this.attackTimer -= dt;
+    const slowF = this.slowT > 0 ? 1 - this.slowPct : 1;
+    if (this.slowT > 0) this.slowT = Math.max(0, this.slowT - dt);
+    if (this.attackTimer > 0) this.attackTimer -= dt * slowF; // 느려지면 공격도 느리게
+    // 치유사: every 초마다 둘레 아군 회복 (나온 직후에도 시계는 돈다)
+    if (this.def.heal) {
+      this.healTimer -= dt;
+      if (this.healTimer <= 0) {
+        this.healTimer += this.def.heal.every;
+        this.scene.healAround(this);
+      }
+    }
     if (this.deployTimer > 0) {
       this.deployTimer -= dt;
       return false;
@@ -212,12 +260,20 @@ class Unit {
       const way = this.flying ? null : this.bridgeWaypoint(this.target);
       const tx = way ? way.x : this.target.x;
       const ty = way ? way.y : this.target.y;
-      const step = way ? this.def.speed * dt : Math.min(this.def.speed * dt, d - this.def.range + 1);
+      // 망치 돌격병: 쉬지 않고 after 초 걸으면 돌격(빨라짐)
+      if (this.def.charge && !this.charging) {
+        this.walkRun += dt;
+        if (this.walkRun >= this.def.charge.after && this.slowT <= 0) { this.charging = true; this.scene.netEvent('c', this); this.chargeFx(); }
+      }
+      const speed = this.moveSpeed;
+      const step = way ? speed * dt : Math.min(speed * dt, d - this.def.range + 1);
       const ang = Phaser.Math.Angle.Between(this.x, this.y, tx, ty);
       this.x += Math.cos(ang) * step;
       this.y += Math.sin(ang) * step;
       return true;
     }
+    // 멈춰 섰다 (공격 거리): 돌격 걷기는 끊긴다 (돌격 중이면 첫 타격까지 유지)
+    if (!this.charging) this.walkRun = 0;
     if (this.attackTimer <= 0) {
       this.attackTimer = this.def.attackInterval;
       this.attack(this.target);
@@ -319,6 +375,11 @@ class Unit {
       p.barX = t < 0.14 ? Math.sin((t / 0.07) * Math.PI * 2) * (Math.abs(this.hitAmp) > this.radius * 0.15 ? 3 : 2) : 0;
       if (t >= 0.18) this.hitT = -1;
     }
+    // 느려짐: 하늘색으로 (친구 폰은 상태 비트로)
+    const slowed = this.slowT > 0 || !!(this.netSt & 2);
+    if (slowed) { if (!this.sprite.tintFill) this.sprite.setTint(0xa8dcff); }
+    else if (this.slowLook) this.sprite.clearTint();
+    this.slowLook = slowed;
     this.renderPose();
   }
 
@@ -377,10 +438,26 @@ class Unit {
         this.x, this.y + this.look.shootY * this.artR - this.lift, this.def.splash || 0);
       this.attackFx(target);
     } else {
+      let dmg = this.damage;
+      if (this.charging) {               // 돌격 중 첫 타격은 mult 배
+        dmg = Math.round(dmg * this.def.charge.mult);
+        this.charging = false;
+        this.walkRun = 0;
+      }
       this.attackFx(target);
-      target.takeDamage(this.damage, this);
+      if (this.def.splash) this.scene.meleeSplash(this, target, dmg); // 바위 거북: 맞은 자리 둘레 땅의 적 모두
+      else target.takeDamage(dmg, this);
       this.scene.netEvent('a', this, target);
     }
+  }
+
+  // 돌격 시작 모양: 빨간 번쩍 + 먼지 (친구 폰도 같은 함수)
+  chargeFx() {
+    if (!this.alive) return;
+    const s = this.sprite;
+    s.setTint(0xff8a6a);
+    this.scene.time.delayedCall(220, () => { if (s.active && this.alive) s.clearTint(); });
+    this.scene.stepDust(this.x, this.y + this.radius * 0.5, this.radius * 1.2);
   }
 
   // 공격 모양과 소리. 준비 동작(뒤로 빼기)은 넣지 않는다: 친구 폰은 공격하는 순간에야 알게 되므로 두 폰이 같게 보이려면.
@@ -403,7 +480,7 @@ class Unit {
       // 마법사: 몸이 주황빛으로 번쩍 + 크기 맥박
       this.poseTween({ ax: 1.14, ay: 1.14, duration: 90, yoyo: true, ease: 'Sine.easeOut' });
       const s = this.sprite;
-      s.setTint(0xffb35c);
+      s.setTint(this.motion.castTint || 0xffb35c);
       this.scene.time.delayedCall(160, () => { if (s.active && this.alive) s.clearTint(); });
       return;
     }
@@ -432,11 +509,26 @@ class Unit {
 
   takeDamage(amount) {
     if (!this.alive) return;
-    this.hp -= amount;
+    let left = amount;
+    if (this.shieldHp > 0) {             // 방패가 먼저 받는다
+      const a = Math.min(this.shieldHp, left);
+      this.shieldHp -= a;
+      left -= a;
+      if (this.shieldHp <= 0) this.shieldBreakFx();
+    }
+    this.hp -= left;
     this.scene.netEvent('h', this, amount);
     this.hitFx(amount);
     this.refreshBar();
     if (this.hp <= 0) this.die();
+  }
+
+  // 방패가 깨질 때: 하늘색 반짝 (친구 폰도 같은 함수)
+  shieldBreakFx() {
+    const s = this.scene;
+    if (!this.alive) return;
+    s.ring(this.x, this.y - this.radius, 0x8fe3ff, this.radius, this.radius * 3.2, 320, 2500);
+    s.flash(this.sprite);
   }
 
   // 맞았을 때 모양: 피해 숫자, 하얗게 번쩍, 자기 탑 쪽으로 살짝 밀림, 체력 바 흔들림
@@ -463,11 +555,12 @@ class Unit {
   // other 를 흡수해서 한 단계 위 유닛이 된다.
   absorb(other) {
     const frac = (this.hp / this.maxHp + other.hp / other.maxHp) / 2;
+    const sfrac = this.shieldMax > 0 ? (this.shieldHp / this.shieldMax + other.shieldHp / Math.max(1, other.shieldMax)) / 2 : 1;
     this.x = (this.x + other.x) / 2;
     this.y = (this.y + other.y) / 2;
     other.remove();
     this.tier += 1;
-    this.applyTier(frac);
+    this.applyTier(frac, sfrac);
     this.deployTimer = Math.max(this.deployTimer, 0.25);
     this.mergePose();
   }
@@ -491,6 +584,8 @@ class Unit {
   die() {
     this.alive = false;
     this.scene.netEvent('d', this);
+    // 바위 거북: 쓰러진 자리에 아기 거북 (계산하는 폰만. 친구 폰은 방장이 보낸 상태로 나타난다)
+    if (this.def.deathSpawn && this.scene.mode !== 'guest' && this.scene.spawnTokens) this.scene.spawnTokens(this);
     SOUND.play(this.scene, 'unit_die');
     this.scene.puff(this.x, this.y, this.def.color || 0xffffff);
     this.deathFx();

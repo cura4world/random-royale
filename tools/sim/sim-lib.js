@@ -55,9 +55,10 @@
   // 카드 고르기 화면과 같은 규칙으로 덱 8장: 라운드마다 4장 중 2장을 무작위로
   function randomDeck() {
     const d = [];
-    const max = deckMaxCopies(null);
+    const pool = SIM.pool || null; // --pool 로 나올 카드를 줄일 수 있다 (예: 예전 6장만으로 기준 비교)
+    const max = deckMaxCopies(pool);
     while (d.length < CONFIG.DECK_SIZE) {
-      const offer = DraftScene.offer(d);
+      const offer = DraftScene.offer(d, pool);
       for (let p = 0; p < CONFIG.DRAFT_PICKS && d.length < CONFIG.DECK_SIZE; p++) {
         const ok = offer.filter((k) => d.filter((x) => x === k).length < max);
         if (!ok.length) break;
@@ -210,5 +211,5 @@
     };
   }
 
-  window.SIM = { playGame, seededBatch, ratesBatch, unitRates, summarize, normalize, randomDeck, mulberry32, NaiveBot };
+  window.SIM = { pool: null, playGame, seededBatch, ratesBatch, unitRates, summarize, normalize, randomDeck, mulberry32, NaiveBot };
 })();

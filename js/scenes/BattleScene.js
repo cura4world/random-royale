@@ -824,9 +824,10 @@ class BattleScene extends Phaser.Scene {
   // cosmetic = 모양만 (친구 대결 상대 폰: 피해는 방장 폰이 계산해서 알려 준다)
   fireProjectile(source, target, key, damage, speed, sx, sy, splash = 0, cosmetic = false) {
     const img = ART.place(this.add.image(sx, sy, key), key, 1, sy).setDepth(1500);
-    this.projectiles.push({ img, key, target, damage, speed, splash, team: source.team, cosmetic });
+    const slow = source.def && source.def.slow ? source.def.slow : null; // 서리 마법사: 맞으면 느려짐
+    this.projectiles.push({ img, key, target, damage, speed, splash, slow, team: source.team, cosmetic });
     if (!cosmetic) this.netEvent('a', source, target);
-    SOUND.play(this, { proj_arrow: 'arrow_shoot', proj_fireball: 'fire_cast', proj_ball: 'cannon_fire' }[key]);
+    SOUND.play(this, { proj_arrow: 'arrow_shoot', proj_fireball: 'fire_cast', proj_ball: 'cannon_fire', proj_heal: 'arrow_shoot', proj_frost: 'arrow_shoot' }[key]);
   }
 
   updateProjectiles(dt) {
@@ -852,6 +853,7 @@ class BattleScene extends Phaser.Scene {
         } else if (pr.splash) this.splashDamage(pr, pr.last.gx, pr.last.gy);
         else {
           pr.target.takeDamage(pr.damage);
+          if (pr.slow && pr.target.applySlow) pr.target.applySlow(pr.slow.pct, pr.slow.sec);
           SOUND.play(this, pr.key === 'proj_ball' ? 'cannon_hit' : 'arrow_hit');
         }
         pr.done = true;
@@ -879,11 +881,77 @@ class BattleScene extends Phaser.Scene {
     this.splashFx(gx, gy, pr.splash);
   }
 
-  splashFx(gx, gy, splash) {
+  splashFx(gx, gy, splash, ground = false) {
+    if (ground) {
+      // 바위 거북의 내려찍기: 흙먼지 고리 (무작위 없이)
+      SOUND.play(this, 'deploy_giant', 0.8);
+      this.ring(gx, gy, 0xc9b48a, 20, splash * 2.4, 360, 1600);
+      this.stepDust(gx, gy, splash);
+      return;
+    }
     SOUND.play(this, 'fire_boom');
     this.impact(0.003, 90);
     this.ring(gx, gy, 0xff7b29, 20, splash * 2.4, 380, 1600);
     this.sparks(gx, gy, 10, [0xffd23f, 0xff7b29, 0xff4a2e], splash, 360, 1600);
+  }
+
+  // 바위 거북의 근접 범위 공격: 표적과 그 둘레 splash 안의 땅의 적 유닛 모두 (표적이 탑이면 탑 + 둘레 유닛)
+  meleeSplash(src, target, dmg) {
+    const foe = src.team === 'player' ? 'enemy' : 'player';
+    target.takeDamage(dmg, src);
+    const tx = target.x;
+    const ty = target.y;
+    for (const u of this.units) {
+      if (!u.alive || u === target || u.team !== foe || u.flying) continue;
+      if (Phaser.Math.Distance.Between(tx, ty, u.x, u.y) - u.radius <= src.def.splash) u.takeDamage(dmg, src);
+    }
+    this.netEvent('x', tx, ty, src.def.splash);
+    this.splashFx(tx, ty, src.def.splash, true);
+  }
+
+  // 치유사: 둘레 아군(자기 제외)을 회복. 회복한 유닛이 있으면 초록 고리
+  healAround(src) {
+    const h = src.def.heal;
+    const amt = Math.round(h.amount * (1 + CONFIG.LEVEL_STEP * ((src.level || 1) - 1)));
+    let any = false;
+    for (const u of this.units) {
+      if (!u.alive || u === src || u.team !== src.team || u.hp >= u.maxHp) continue;
+      if (Phaser.Math.Distance.Between(src.x, src.y, u.x, u.y) - u.radius > h.radius) continue;
+      const add = Math.min(amt, u.maxHp - u.hp);
+      u.hp += add;
+      u.refreshBar();
+      this.netEvent('hl', u, add);
+      this.healFx(u, add);
+      any = true;
+    }
+    if (any) this.netEvent('hs', src), this.healPulseFx(src);
+  }
+
+  healFx(u, amount) {
+    if (!u || !u.alive) return;
+    const t = this.add.text(u.x, u.y - u.radius - u.lift - 6, '+' + Math.round(amount), {
+      fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#9cf27a', stroke: '#1d1f33', strokeThickness: 5,
+    }).setOrigin(0.5).setDepth(2600);
+    this.tweens.add({ targets: t, y: t.y - 36, alpha: 0, duration: 650, ease: 'Cubic.easeOut', onComplete: () => t.destroy() });
+  }
+
+  healPulseFx(src) {
+    if (!src || !src.alive) return;
+    this.ring(src.x, src.y, 0x9cf27a, 20, src.def.heal.radius * 2, 420, 900);
+  }
+
+  // 바위 거북이 쓰러지면: 그 자리에 딸림 유닛 (계산하는 폰만, 카드 수에는 안 셈)
+  spawnTokens(src) {
+    const ds = src.def.deathSpawn;
+    const def = UNITS[ds.key];
+    if (!def || this.phase === 'intro') return;
+    const lv = this.levelOf(src.team, src.key);
+    for (let i = 0; i < ds.count; i++) {
+      const a = (i / ds.count) * Math.PI * 2 + Math.PI / 2;
+      const d = unitRadius(def) * 1.6;
+      const u = new Unit(this, ds.key, src.team, src.x + Math.cos(a) * d, src.y + Math.sin(a) * d * 0.6, 1, lv);
+      this.units.push(u);
+    }
   }
 
   // 친구 대결 방장 폰: 상대 폰에 보여 줄 일(공격, 피해, 쓰러짐, 합체, 범위 폭발)을 모은다. 혼자 하기에서는 아무것도 안 함

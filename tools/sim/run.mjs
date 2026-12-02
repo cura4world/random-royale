@@ -4,6 +4,7 @@
 //       고정 씨앗 90판 (보통 대 보통 60 + 초보 흉내 대 쉬움 30). --twice 는 같은 창에서 한 번 더 돌려 똑같은지 확인
 //   node tools/sim/run.mjs rates [--pairs 250] [--seed 1] [--sides normal:normal] [--levels 1:1] [--out 파일]
 //       유닛별 승률표: 덱 쌍을 뽑아 자리를 바꿔 두 번씩 (pairs 250 = 500판)
+//   (seeded · rates 공통) --pool 키,키,…  나올 카드를 줄인다 (예: 예전 6장만으로 옛 기준과 비교)
 //   node tools/sim/run.mjs compare <기준.json> <새것.json>
 //       두 결과 파일을 판마다 비교 (브라우저 없이)
 //
@@ -152,6 +153,8 @@ async function inBrowser(expression) {
       if (i === 149) throw new Error('게임이 열리지 않았습니다 (인터넷 연결·Phaser CDN 확인)');
     }
     await evaluate(readFileSync(path.join(HERE, 'sim-lib.js'), 'utf8') + '\nreturn 1;');
+    const pool = opt('pool', null);
+    if (pool) await evaluate(`SIM.pool = ${JSON.stringify(String(pool).split(','))}; return 1;`);
     const value = await evaluate(expression);
     if (errors.length) console.log('브라우저 오류:', errors.slice(0, 5));
     ws.close();

@@ -10,6 +10,9 @@ class BattleScene extends Phaser.Scene {
     super(key);
   }
 
+  // 감정 표현 4가지 (번호로 주고받는다: 0 엄지 · 1 웃음 · 2 화남 · 3 박수)
+  static get EMOTES() { return ['👍', '😆', '😠', '👏']; }
+
   init(data) {
     this.mode = data.mode || 'solo';
     this.duel = null;
@@ -31,6 +34,9 @@ class BattleScene extends Phaser.Scene {
     this.phase = 'intro'; // intro(VS·3·2·1) → playing → ending → (결과 화면)
     this.overtime = false; // 연장전 중인가
     this.hudState = '';    // 위 칸 시간 상자 모양 (보통 / 에너지 2배 / 연장전)
+    this.emotePicker = null;
+    this.emoteBubble = null;
+    this.emoteBtn = null;
     this.introObjs = [];
     this.drag = null;
     this.speed = 1;
@@ -164,6 +170,98 @@ class BattleScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(2700);
     this.tweens.add({ targets: txt, y: txt.y - 40, alpha: 0, duration: 1100, ease: 'Cubic.easeOut', onComplete: () => txt.destroy() });
     SOUND.play(this, 'tower_wake');
+  }
+
+  // ---------------- 감정 표현 (RR-12) ----------------
+  // 친구 대결: 위 칸 말풍선 단추 → 4개 중 하나 → 내 화면과 친구 화면 모두 "보낸 사람 쪽" 본진 탑 옆에 1.5초 말풍선.
+  //   3초에 한 번까지. 설정 "상대 감정 표현 숨기기"를 켜면 친구가 보낸 것은 안 보인다.
+  // 혼자 하기: 컴퓨터가 탑을 깨거나 잃거나 이길 때 정해진 반응 (무작위 없음 → 고정 씨앗 자동 대전과 상관없음)
+  createEmoteButton(x, y) {
+    const D = 3005;
+    const c = this.add.container(x, y).setDepth(D);
+    const g = this.add.graphics();
+    g.fillStyle(0x0b0e1a, 0.95);
+    g.fillCircle(0, 0, 26);
+    g.lineStyle(3, 0xffd23f, 0.85);
+    g.strokeCircle(0, 0, 26);
+    const t = this.add.text(0, 1, '😆', { fontSize: '28px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+    const hit = this.add.circle(0, 0, 30, 0x000000, 0).setInteractive({ useHandCursor: true });
+    c.add([g, t, hit]);
+    this.emoteBtn = c;
+    this.emoteReadyAt = 0;
+    hit.on('pointerup', () => this.toggleEmotePicker());
+  }
+
+  toggleEmotePicker() {
+    if (this.emotePicker) { this.emotePicker.destroy(); this.emotePicker = null; return; }
+    if (performance.now() < this.emoteReadyAt || this.phase === 'ending') return;
+    SOUND.play(this, 'ui_soft');
+    const b = this.emoteBtn;
+    const c = this.add.container(b.x, b.y + 70).setDepth(3600);
+    const w = 4 * 70 + 16;
+    const g = this.add.graphics();
+    drawPanel(g, -w + 30, -36, w, 72, { r: 20, gold: null, shadow: 0.3 });
+    c.add(g);
+    BattleScene.EMOTES.forEach((e, i) => {
+      const x = -w + 30 + 16 + 35 + i * 70;
+      const t = this.add.text(x, 0, e, { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+      const hit = this.add.circle(x, 0, 32, 0x000000, 0).setInteractive({ useHandCursor: true });
+      hit.on('pointerup', () => this.sendEmote(i));
+      c.add([t, hit]);
+    });
+    c.setScale(0.6).setAlpha(0);
+    this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 140, ease: 'Back.easeOut' });
+    this.emotePicker = c;
+  }
+
+  sendEmote(i) {
+    if (this.emotePicker) { this.emotePicker.destroy(); this.emotePicker = null; }
+    if (performance.now() < this.emoteReadyAt) return;
+    this.emoteReadyAt = performance.now() + 3000;
+    this.showEmote('player', i);
+    if (this.duel) NET.send({ t: 'emo', e: i });
+    // 단추를 3초 동안 흐리게
+    this.emoteBtn.setAlpha(0.4);
+    this.time.delayedCall(3000, () => { if (this.emoteBtn && this.emoteBtn.active) this.emoteBtn.setAlpha(1); });
+  }
+
+  // team 쪽 본진 탑 옆에 말풍선 (player = 내 쪽 아래, enemy = 상대 쪽 위)
+  showEmote(team, i) {
+    const e = BattleScene.EMOTES[i];
+    if (!e) return;
+    if (team === 'enemy' && SETTINGS.get('hideEmotes', false)) return;
+    const t0 = this.towers[team][0];
+    const x = t0.x + (team === 'player' ? 120 : -120);
+    const y = team === 'player' ? t0.y - 120 : t0.y + 110;
+    if (this.emoteBubble && this.emoteBubble[team]) { this.emoteBubble[team].destroy(); }
+    this.emoteBubble = this.emoteBubble || {};
+    const c = this.add.container(x, y).setDepth(3400);
+    const g = this.add.graphics();
+    g.fillStyle(0x000000, 0.3);
+    g.fillRoundedRect(-46, -40, 92, 80, 26);
+    g.fillStyle(0xffffff, 1);
+    g.fillRoundedRect(-48, -46, 96, 80, 26);
+    // 꼬리 (탑 쪽)
+    const tx = team === 'player' ? -30 : 30;
+    const ty = team === 'player' ? 30 : -42;
+    g.fillTriangle(tx - 10, ty, tx + 10, ty, tx + (team === 'player' ? -16 : 16), ty + (team === 'player' ? 22 : -22));
+    g.lineStyle(4, 0x1d1f33, 1);
+    g.strokeRoundedRect(-48, -46, 96, 80, 26);
+    const t = this.add.text(0, -6, e, { fontSize: '46px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+    c.add([g, t]);
+    c.setScale(0.3);
+    this.tweens.add({ targets: c, scale: 1, duration: 200, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: c, alpha: 0, y: y - 16, delay: 1500, duration: 260, onComplete: () => c.destroy() });
+    this.emoteBubble[team] = c;
+    SOUND.play(this, 'ui_soft', team === 'enemy' ? 0.7 : 1);
+  }
+
+  // 혼자 하기: 컴퓨터의 반응 (정해진 규칙)
+  aiReact(kind) {
+    if (this.mode !== 'solo') return;
+    const pick = { brokeMine: 1, lostTower: 2, win: 3, lose: 0 }[kind];
+    if (pick === undefined) return;
+    this.time.delayedCall(450, () => { if (this.sys.isActive()) this.showEmote('enemy', pick); });
   }
 
   // ---------------- 전투 시작 연출: 두 덱 VS → 3·2·1 → 시작! (약 3초) ----------------
@@ -318,7 +416,7 @@ class BattleScene extends Phaser.Scene {
     if (this.mode !== 'solo') info = `전적 ${PROFILE.recordText(NET.oppId)}`;
     else if (this.ranked) info = `🏆 이기면 +${CONFIG.REWARDS.win.trophies}`;
     else info = this.practice ? '연습 · 트로피 그대로' : '트로피 그대로';
-    const leftW = boxX - 24 - 20 - 64;           // 소리 버튼 자리를 뺀 왼쪽 폭
+    const leftW = boxX - 24 - 20 - 64 - (this.mode !== 'solo' ? 60 : 0); // 소리 버튼(·감정 표현 단추) 자리를 뺀 왼쪽 폭
     const nameY = rows === 3 ? T + 30 : rows === 2 ? T + 28 : T + avail / 2;
     const nameText = this.add.text(20, nameY, '● ' + name, {
       fontFamily: CONFIG.FONT, fontSize: rows === 1 ? '24px' : '28px', fontStyle: 'bold', color: '#ff8a8a', stroke: '#0b0e1a', strokeThickness: 4,
@@ -362,6 +460,7 @@ class BattleScene extends Phaser.Scene {
     // 소리 버튼 · 난이도(혼자) 또는 연결 상태(친구 대결)
     const midY = rows === 1 ? T + avail / 2 : T + hudH / 2;
     SOUND.addMuteButton(this, boxX - 34, rows === 1 ? midY : boxY + 24, D + 2).setFontSize(30);
+    if (this.mode !== 'solo') this.createEmoteButton(boxX - 96, rows === 1 ? midY : boxY + 28);
     const soloLabel = this.practice ? '연습' : '';
     this.topRightText = this.add.text(boxX - 14, rows === 1 ? midY : boxY + boxH - 14, this.mode === 'solo' ? soloLabel : '', {
       fontFamily: CONFIG.FONT, fontSize: '19px', color: '#8a93b8', align: 'right',
@@ -1184,6 +1283,7 @@ class BattleScene extends Phaser.Scene {
     const by = tower.team === 'enemy' ? 'player' : 'enemy';
     const res = by === 'player' ? 'win' : 'lose';
     if (tower.kind === 'main') { this.endMatch(res, 'tower'); return; }
+    this.aiReact(by === 'enemy' ? 'brokeMine' : 'lostTower');
     this.towers[tower.team][0].wake();
     if (this.overtime) { this.endMatch(res, 'overtime'); return; }
     this.toast(by === 'player' ? '상대 탑을 깼어요!' : '내 탑이 깨졌어요!', by === 'player' ? '#ffd23f' : '#ffb0b0', 40);
@@ -1198,6 +1298,8 @@ class BattleScene extends Phaser.Scene {
 
   endMatch(result, reason) {
     this.phase = 'ending';
+    if (this.emotePicker) { this.emotePicker.destroy(); this.emotePicker = null; }
+    if (result === 'win' || result === 'lose') this.aiReact(result === 'win' ? 'lose' : 'win'); // 컴퓨터 쪽에서 본 결과
     SOUND.stopMusic(this);
     this.cancelDrag(); // 끌던 카드는 놓지 않고 취소 (손을 떼도 아무 일 없음)
     const data = {

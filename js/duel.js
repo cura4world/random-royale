@@ -103,7 +103,7 @@ const DUEL = (() => {
       this.queue = [];      // 늦춰서 소환할 내 카드
       this.labelTimer = 0;
       this.ov = overlay(scene);
-      NET.handle(scene, { dep: (m) => this.onDeploy(m) });
+      NET.handle(scene, { dep: (m) => this.onDeploy(m), emo: (m) => scene.showEmote('enemy', m.e | 0) });
       NET.onStatus(scene, (st) => this.onStatus(st));
     }
 
@@ -250,6 +250,7 @@ const DUEL = (() => {
         s: (m) => this.onSnap(m),
         nak: (m) => this.onNak(m),
         end: (m) => this.onEndMsg(m),
+        emo: (m) => scene.showEmote('enemy', m.e | 0),
       });
       NET.onStatus(scene, (st) => this.onStatus(st));
     }

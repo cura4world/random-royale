@@ -810,7 +810,7 @@ class TitleScene extends Phaser.Scene {
   // ================= 설정 =================
   openSettings() {
     const { WIDTH } = CONFIG;
-    const box = this.track(panelBox(this, { w: 640, h: 1000, title: '설정' }));
+    const box = this.track(panelBox(this, { w: 640, h: 1090, title: '설정' }));
     this.settingsBox = box;
     let y = box.top + 140;
     const row = (label, btnLabel, onClick, color) => {
@@ -836,6 +836,13 @@ class TitleScene extends Phaser.Scene {
         b.setColor(on ? 0x2fbf71 : 0x5a5f72);
       }, HAPTIC.enabled() ? 0x2fbf71 : 0x5a5f72);
     }
+    // 친구 대결에서 친구가 보낸 감정 표현 보기 (RR-12)
+    const emoOn = () => !SETTINGS.get('hideEmotes', false);
+    row('친구 감정 표현', emoOn() ? '보기' : '숨김', (b) => {
+      SETTINGS.set('hideEmotes', emoOn());
+      b.label.setText(emoOn() ? '보기' : '숨김');
+      b.setColor(emoOn() ? 0x2fbf71 : 0x5a5f72);
+    }, emoOn() ? 0x2fbf71 : 0x5a5f72);
     row('사용법', '보기', () => { box.close(); this.openHowTo(); }, 0x4c7cf0);
     // 앱으로 설치 (로비의 큰 버튼과 같다)
     const I = window.RR_INSTALL;

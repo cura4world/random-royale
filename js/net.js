@@ -25,7 +25,7 @@ const NET = (() => {
   const PREFIX = 'randomroyale-v1-';
   const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // 헷갈리는 0·O·1·I·L 은 뺐다
   const CODE_LEN = 5;
-  const PROTO = 3; // 주고받는 데이터 모양이 바뀌면 올린다 (2: 이름·전적, 시작 연출 / 3: 탑 3개·연장전·덱 8장 순환·새 카드 상태)
+  const PROTO = 4; // 주고받는 데이터 모양이 바뀌면 올린다 (2: 이름·전적, 시작 연출 / 3: 탑 3개·연장전·덱 8장 순환·새 카드 상태 / 4: 감정 표현 emo)
   const PING_MS = 500;
   const WAIT_MS = 3000;
   const LOST_MS = 20000;

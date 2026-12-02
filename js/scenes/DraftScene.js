@@ -1,5 +1,5 @@
 // 카드 고르기 (4라운드 드래프트).
-// 라운드마다 무작위 카드 3장 중 1장을 골라 덱 4장을 만든다. 같은 카드는 최대 2장.
+// 라운드마다 무작위 카드 4장 중 2장을 골라 덱 8장을 만든다. 같은 카드는 최대 2장(연 카드가 적으면 더, deckMaxCopies).
 // 컴퓨터도 같은 규칙으로 덱을 만들고, 다 고르면 서로의 덱을 보여 준 뒤 전투를 시작한다.
 class DraftScene extends Phaser.Scene {
   constructor(key = 'Draft') {
@@ -7,10 +7,11 @@ class DraftScene extends Phaser.Scene {
   }
 
   // 한 라운드에 보여 줄 카드: 서로 다른 종류 DRAFT_CHOICES 장. 덱에 이미 최대 장수만큼 있는 카드는 빼고.
-  //   pool = 나올 수 있는 카드 (혼자 하기 = 연 카드 PROGRESS.pool()). 없으면 UNITS 전부 (친구 대결·자동 대전 도구)
-  //   ※ pool 이 없을 때의 계산(키 순서·섞기)은 예전과 똑같아야 한다: 자동 대전 도구 고정 씨앗 비교
+  //   pool = 나올 수 있는 카드 (혼자 하기 = 연 카드 PROGRESS.pool()). 없으면 드래프트에 나오는 UNITS 전부 (친구 대결·자동 대전 도구)
   static offer(deck = [], pool = null) {
-    const keys = (pool || Object.keys(UNITS)).filter((k) => deck.filter((x) => x === k).length < CONFIG.DECK_MAX_COPIES);
+    const all = pool || Object.keys(UNITS).filter((k) => !UNITS[k].token);
+    const max = deckMaxCopies(pool);
+    const keys = all.filter((k) => deck.filter((x) => x === k).length < max);
     return Phaser.Utils.Array.Shuffle(keys.slice()).slice(0, CONFIG.DRAFT_CHOICES);
   }
 
@@ -25,9 +26,14 @@ class DraftScene extends Phaser.Scene {
     return this.scene.key === 'Draft' ? PROGRESS.pool() : null;
   }
 
+  // 덱 칸 8개: 4장씩 두 줄
+  slotPos(i) {
+    return { x: 105 + (i % 4) * 170, y: this.slotTop + Math.floor(i / 4) * this.slotGap };
+  }
+
   create() {
     SCREEN.fit(this); // 폰 비율만큼 늘어난 화면에서 기준 화면(720x1280)을 가운데로 (js/screen.js)
-    const { WIDTH, HEIGHT } = CONFIG;
+    const { WIDTH } = CONFIG;
     fadeInScene(this);
     this.leaveBox = null;
     const lk = this.solo && this.solo.levelKey;
@@ -57,32 +63,34 @@ class DraftScene extends Phaser.Scene {
     this.roundText = this.add.text(WIDTH / 2, hy + 170, '', {
       fontFamily: CONFIG.FONT, fontSize: '32px', fontStyle: 'bold', color: '#ffffff',
     }).setOrigin(0.5);
-    this.helpText = this.add.text(WIDTH / 2, hy + 216, '마음에 드는 카드 1장을 누르세요 (같은 카드는 2장까지)', {
+    this.helpText = this.add.text(WIDTH / 2, hy + 216, '', {
       fontFamily: CONFIG.FONT, fontSize: '24px', color: '#9fb4ff',
     }).setOrigin(0.5);
 
-    // 내 덱 칸 (아래)
-    this.add.text(WIDTH / 2, dy + 800, '내 덱', {
+    // 내 덱 칸 8개 (아래, 두 줄)
+    this.add.text(WIDTH / 2, dy + 660, '내 덱', {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#c9cfe8',
     }).setOrigin(0.5);
-    this.slotX = (i) => 105 + i * 170;
-    this.slotY = dy + 930;
-    this.slotW = 130;
+    this.slotW = 112;
+    this.slotTop = dy + 772;
+    this.slotGap = 168;
     const sg = this.add.graphics();
-    for (let i = 0; i < CONFIG.DRAFT_ROUNDS; i++) {
+    for (let i = 0; i < CONFIG.DECK_SIZE; i++) {
+      const p = this.slotPos(i);
       sg.lineStyle(4, 0x3b4270, 1);
       sg.fillStyle(0x1b2040, 1);
       const h = this.slotW * 1.37;
-      sg.fillRoundedRect(this.slotX(i) - this.slotW / 2, this.slotY - h / 2, this.slotW, h, 14);
-      sg.strokeRoundedRect(this.slotX(i) - this.slotW / 2, this.slotY - h / 2, this.slotW, h, 14);
-      this.add.text(this.slotX(i), this.slotY, String(i + 1), {
-        fontFamily: CONFIG.FONT, fontSize: '40px', fontStyle: 'bold', color: '#3b4270',
+      sg.fillRoundedRect(p.x - this.slotW / 2, p.y - h / 2, this.slotW, h, 14);
+      sg.strokeRoundedRect(p.x - this.slotW / 2, p.y - h / 2, this.slotW, h, 14);
+      this.add.text(p.x, p.y, String(i + 1), {
+        fontFamily: CONFIG.FONT, fontSize: '36px', fontStyle: 'bold', color: '#3b4270',
       }).setOrigin(0.5);
     }
 
     this.deck = [];
     this.enemyDeck = [];
     this.offerCards = [];
+    this.roundPicks = 0;   // 이번 라운드에 고른 수
     this.busy = false;
     this.nextRound();
   }
@@ -108,45 +116,89 @@ class DraftScene extends Phaser.Scene {
     });
   }
 
+  // 같은 카드가 덱에 이미 최대 장수면 고를 수 없다
+  canTake(key) {
+    return this.deck.filter((k) => k === key).length < deckMaxCopies(this.cardPool());
+  }
+
+  pickHelp() {
+    const left = CONFIG.DRAFT_PICKS - this.roundPicks;
+    return `마음에 드는 카드 ${left}장을 더 누르세요`;
+  }
+
   nextRound() {
-    const r = this.deck.length;
-    if (r >= CONFIG.DRAFT_ROUNDS) {
+    const r = Math.floor(this.deck.length / CONFIG.DRAFT_PICKS);
+    if (this.deck.length >= CONFIG.DECK_SIZE) {
       this.showDecks();
       return;
     }
+    this.roundPicks = 0;
     this.roundText.setText(`${r + 1} / ${CONFIG.DRAFT_ROUNDS} 라운드`);
+    this.helpText.setText(`4장 중 ${CONFIG.DRAFT_PICKS}장을 고르세요 (같은 카드는 ${deckMaxCopies(this.cardPool())}장까지)`);
     const pool = this.cardPool();
     this.offer = DraftScene.offer(this.deck, pool);
-    // 컴퓨터도 같은 라운드에 자기 카드를 고른다 (보이지 않게, 같은 풀에서)
-    this.enemyDeck.push(EnemyAI.draftPick(DraftScene.offer(this.enemyDeck, pool), this.enemyDeck, this.levelKey));
+    // 컴퓨터도 같은 라운드에 자기 카드 2장을 고른다 (보이지 않게, 같은 풀에서)
+    EnemyAI.draftRound(this.enemyDeck, pool, this.levelKey);
+    this.showOfferCards(this.offer);
+  }
 
-    // 연 카드가 3장뿐이면 같은 카드를 2장 고른 뒤에는 2장만 나온다 → 가운데로 모아 보여 준다
-    const xs = this.offer.length >= 3 ? [125, 360, 595] : this.offer.length === 2 ? [242, 478] : [360];
-    this.offerCards = this.offer.map((key, i) => {
-      const card = createCardView(this, xs[i], 500, key, 200, true);
-      card.frame.setInteractive({ useHandCursor: true });
-      card.frame.on('pointerup', () => this.pick(i));
+  // 보여 줄 카드 늘어놓기 (4장이면 한 줄에 172 간격, 적으면 가운데로)
+  showOfferCards(offer) {
+    const n = offer.length;
+    const w = 160;
+    this.offerCards = offer.map((key, i) => {
+      const x = CONFIG.WIDTH / 2 + (i - (n - 1) / 2) * 172;
+      const card = createCardView(this, x, 470, key, w, true);
+      card.key = key;
+      card.homeX = x;
+      if (this.canTake(key)) {
+        card.frame.setInteractive({ useHandCursor: true });
+        card.frame.on('pointerup', () => this.pick(this.offerCards.indexOf(card)));
+      } else {
+        card.setAlpha(0.35);
+        card.add(this.add.text(0, 100, '덱에 다 있음', {
+          fontFamily: CONFIG.FONT, fontSize: '20px', fontStyle: 'bold', color: '#ffb0b0', stroke: '#1d1f33', strokeThickness: 5,
+        }).setOrigin(0.5));
+      }
+      const a = card.alpha;
       card.setScale(0.2).setAlpha(0);
-      this.tweens.add({ targets: card, scale: 1, alpha: 1, duration: 260, delay: i * 70, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: card, scale: 1, alpha: a, duration: 260, delay: i * 70, ease: 'Back.easeOut' });
       return card;
     });
   }
 
   // i 번째 카드를 고른다. instant = 연출 없이 바로 (테스트 도우미용)
   pick(i, instant = false) {
-    if (this.busy || !this.offer || i < 0 || i >= this.offer.length) return;
-    const key = this.offer[i];
+    if (this.busy || !this.offer || i < 0 || i >= this.offerCards.length) return;
+    const chosen = this.offerCards[i];
+    const key = chosen.key;
+    if (!this.canTake(key)) return;
     const slot = this.deck.length;
     if (!instant) { SOUND.play(this, 'card_pick'); HAPTIC.buzz('pick'); }
     this.deck.push(key);
-    const chosen = this.offerCards[i];
-    const others = this.offerCards.filter((_, j) => j !== i);
-    this.offerCards = [];
-    this.offer = null;
+    this.roundPicks += 1;
+    this.offerCards.splice(i, 1);
+    // 이번 라운드를 다 골랐거나, 남은 카드 중 고를 수 있는 것이 없으면 라운드 끝
+    const done = this.roundPicks >= CONFIG.DRAFT_PICKS || !this.offerCards.some((c) => this.canTake(c.key));
+    const others = done ? this.offerCards : [];
+    if (done) { this.offerCards = []; this.offer = null; }
+    else {
+      // 남은 카드 중 이제 덱에 다 찬 카드는 흐리게
+      this.offerCards.forEach((c) => { if (!this.canTake(c.key)) { c.setAlpha(0.35); c.frame.disableInteractive(); } });
+      this.helpText.setText(this.pickHelp());
+      // 남은 카드를 가운데로 다시 모은다
+      const n = this.offerCards.length;
+      this.offerCards.forEach((c, j) => {
+        c.homeX = CONFIG.WIDTH / 2 + (j - (n - 1) / 2) * 172;
+        if (instant) c.x = c.homeX;
+        else this.tweens.add({ targets: c, x: c.homeX, duration: 220, ease: 'Cubic.easeOut' });
+      });
+    }
+    const sp = this.slotPos(slot);
 
     const placeInSlot = () => {
       chosen.destroy();
-      const mini = createCardView(this, this.slotX(slot), this.slotY, key, this.slotW);
+      const mini = createCardView(this, sp.x, sp.y, key, this.slotW);
       if (!instant) {
         mini.setScale(1.25);
         this.tweens.add({ targets: mini, scale: 1, duration: 180, ease: 'Back.easeOut' });
@@ -156,24 +208,49 @@ class DraftScene extends Phaser.Scene {
     if (instant) {
       others.forEach((c) => c.destroy());
       placeInSlot();
-      this.nextRound();
+      this.afterPick(done);
       return;
     }
     this.busy = true;
     others.forEach((c) => this.tweens.add({ targets: c, alpha: 0, scale: 0.8, duration: 180, onComplete: () => c.destroy() }));
     this.tweens.add({
       targets: chosen,
-      x: this.slotX(slot),
-      y: this.slotY,
-      scale: this.slotW / 200,
-      duration: 320,
+      x: sp.x,
+      y: sp.y,
+      scale: this.slotW / 160,
+      duration: 300,
       ease: 'Cubic.easeInOut',
       onComplete: () => {
         placeInSlot();
         this.busy = false;
-        this.nextRound();
+        this.afterPick(done);
       },
     });
+  }
+
+  // 한 장을 덱 칸에 넣은 뒤 (라운드가 끝났으면 다음 라운드)
+  afterPick(roundDone) {
+    if (roundDone) this.nextRound();
+  }
+
+  // 상대 덱 8장 (위쪽, 4장씩 두 줄)
+  showEnemyDeck(label) {
+    const { WIDTH } = CONFIG;
+    this.add.text(WIDTH / 2, 272, label, {
+      fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ff9b9b',
+    }).setOrigin(0.5);
+    this.enemyDeck.forEach((key, i) => {
+      const c = createCardView(this, 105 + (i % 4) * 170, 375 + Math.floor(i / 4) * 150, key, 96);
+      c.setScale(0.2).setAlpha(0);
+      this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 260, delay: i * 60, ease: 'Back.easeOut' });
+    });
+    this.add.text(WIDTH / 2, 600, 'VS', {
+      fontFamily: CONFIG.FONT, fontSize: '64px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
+    }).setOrigin(0.5);
+  }
+
+  startBtnY() {
+    return Math.min(SCREEN.SAFE_BOTTOM - 80, this.slotPos(CONFIG.DECK_SIZE - 1).y + 160 + Math.round(Math.max(0, SCREEN.EXTRA) * 0.1));
   }
 
   // 다 골랐으면: 컴퓨터 덱을 공개하고 전투 시작 버튼
@@ -182,18 +259,8 @@ class DraftScene extends Phaser.Scene {
     this.roundText.setText('덱 완성!');
     SOUND.play(this, 'deck_reveal');
     this.helpText.setText(`상대(컴퓨터 · ${CONFIG.AI.LEVELS[this.levelKey].label})의 덱이에요. 작전을 세워 보세요`);
-    this.add.text(WIDTH / 2, 300, '컴퓨터 덱', {
-      fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ff9b9b',
-    }).setOrigin(0.5);
-    this.enemyDeck.forEach((key, i) => {
-      const c = createCardView(this, this.slotX(i), 470, key, this.slotW);
-      c.setScale(0.2).setAlpha(0);
-      this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 260, delay: i * 90, ease: 'Back.easeOut' });
-    });
-    this.add.text(WIDTH / 2, 640, 'VS', {
-      fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
-    }).setOrigin(0.5);
-    this.startBtn = createButton(this, WIDTH / 2, Math.min(SCREEN.SAFE_BOTTOM - 150, this.slotY + 200 + Math.round(Math.max(0, SCREEN.EXTRA) * 0.1)), 380, 110, '전투 시작!', () => this.startBattle());
+    this.showEnemyDeck('컴퓨터 덱');
+    this.startBtn = createButton(this, WIDTH / 2, this.startBtnY(), 380, 104, '전투 시작!', () => this.startBattle());
   }
 
   startBattle() {

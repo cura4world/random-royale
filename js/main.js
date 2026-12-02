@@ -40,7 +40,7 @@ if (CONFIG.DEBUG) {
     setSpeed(n) { battle().setSpeed(n); },
     spawn(key, team, x, y) { return !!battle().spawnUnit(key, team, x, y); },
     damageTower(team, amount, idx = 0) { battle().towers[team][idx].takeDamage(amount); },
-    // 카드 고르기를 건너뛰고 전투 시작: 라운드마다 picks[i] 번째 카드를 고른다 (await 해서 쓴다)
+    // 카드 고르기를 건너뛰고 전투 시작: 고를 때마다 picks[n] 번째(남은 카드 안에서) 카드를 고른다 (await 해서 쓴다)
     async pickDraft(picks = [0, 0, 0, 0]) {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
       const d = game.scene.getScene('Draft');
@@ -51,7 +51,12 @@ if (CONFIG.DEBUG) {
       }
       for (let i = 0; i < 60 && !(game.scene.isActive('Draft') && d.offer); i++) await wait(50);
       d.busy = false;
-      picks.forEach((i) => d.pick(i, true));
+      for (let n = 0; d.deck.length < CONFIG.DECK_SIZE && n < 40; n++) {
+        const can = d.offerCards.map((c, j) => (d.canTake(c.key) ? j : -1)).filter((j) => j >= 0);
+        if (!can.length) break;
+        const want = picks[n % picks.length] || 0;
+        d.pick(can.includes(want) ? want : can[0], true);
+      }
       d.startBattle();
       for (let i = 0; i < 60 && !(game.scene.isActive('Battle') && battle().phase === 'intro'); i++) await wait(50);
       battle().skipIntro(); // 시작 연출(VS·3·2·1)도 건너뜀

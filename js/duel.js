@@ -114,10 +114,11 @@ const DUEL = (() => {
       return Math.min(CONFIG.NET.DEPLOY_DELAY_MAX, NET.rtt / 2);
     }
 
-    localDeploy(key, x, y) {
+    localDeploy(key, x, y, slot) {
       const s = this.s;
       s.energy -= UNITS[key].cost;
       this.queue.push({ key, x, y, at: performance.now() + this.delayMs, marker: marker(s, key, 'player', x, y) });
+      if (slot >= 0) s.playSlot(slot); // 카드는 바로 손에서 빠지고 다음 카드가 들어온다
     }
 
     // 친구 폰이 낸 카드 (좌표는 이미 방장 화면 기준)
@@ -251,7 +252,7 @@ const DUEL = (() => {
       NET.onStatus(scene, (st) => this.onStatus(st));
     }
 
-    localDeploy(key, x, y) {
+    localDeploy(key, x, y, slot) {
       const s = this.s;
       if (NET.status !== 'ok') {
         s.toast('연결을 기다리는 중이에요', '#ffb0b0', 30);
@@ -260,7 +261,10 @@ const DUEL = (() => {
       const [hx, hy] = flip(x, y);
       const q = ++this.seq;
       NET.send({ t: 'dep', q, k: key, x: Math.round(hx), y: Math.round(hy) });
-      this.pending.push({ q, cost: UNITS[key].cost, marker: marker(s, key, 'player', x, y), acked: false });
+      // 카드는 바로 손에서 빼고(다음 카드가 들어옴), 방장이 거절하면 되돌린다
+      const snap = s.cycle.snapshot();
+      if (slot >= 0) s.playSlot(slot);
+      this.pending.push({ q, cost: UNITS[key].cost, marker: marker(s, key, 'player', x, y), acked: false, snap });
     }
 
     onSnap(m) {
@@ -285,7 +289,11 @@ const DUEL = (() => {
 
     onNak(m) {
       const p = this.pending.find((x) => x.q === m.q);
-      if (p) p.marker.destroy();
+      if (p) {
+        p.marker.destroy();
+        // 거절된 카드는 손으로 되돌린다 (그 뒤에 낸 카드가 없을 때만: 있으면 순서가 꼬이므로 그대로 둔다)
+        if (this.pending[this.pending.length - 1] === p && p.snap) { this.s.cycle.restore(p.snap); this.s.rebuildHand(); }
+      }
       this.pending = this.pending.filter((x) => x.q !== m.q);
       const msg = { energy: '에너지가 부족해요', zone: '내 진영(아래쪽)에만 놓을 수 있어요', end: '', card: '' }[m.why];
       if (msg) {

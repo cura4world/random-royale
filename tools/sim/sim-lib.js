@@ -33,7 +33,8 @@
     constructor(scene, deck, team) {
       this.s = scene; this.deck = deck; this.team = team;
       this.energy = CONFIG.ENERGY_START; this.wait = 2;
-      this.next = Phaser.Utils.Array.GetRandom(deck);
+      this.cycle = new CardCycle(deck);   // 손 4장 + 다음 카드 (플레이어와 같은 규칙)
+      this.next = Phaser.Utils.Array.GetRandom(this.cycle.hand);
     }
     update(dt) {
       this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * this.s.energyRate() * dt);
@@ -44,16 +45,27 @@
       const y = Phaser.Math.Between(z.y + 40, z.y + z.h - 40);
       if (this.s.spawnUnit(this.next, this.team, x, y)) {
         this.energy -= UNITS[this.next].cost;
-        this.next = Phaser.Utils.Array.GetRandom(this.deck);
+        this.cycle.play(this.cycle.slotOf(this.next));
+        this.next = Phaser.Utils.Array.GetRandom(this.cycle.hand);
         this.wait = 1 + Math.random() * 2;
       }
     }
   }
 
-  // 카드 고르기 화면과 같은 규칙으로 덱 4장
+  // 카드 고르기 화면과 같은 규칙으로 덱 8장: 라운드마다 4장 중 2장을 무작위로
   function randomDeck() {
     const d = [];
-    for (let r = 0; r < 4; r++) d.push(Phaser.Utils.Array.GetRandom(DraftScene.offer(d)));
+    const max = deckMaxCopies(null);
+    while (d.length < CONFIG.DECK_SIZE) {
+      const offer = DraftScene.offer(d);
+      for (let p = 0; p < CONFIG.DRAFT_PICKS && d.length < CONFIG.DECK_SIZE; p++) {
+        const ok = offer.filter((k) => d.filter((x) => x === k).length < max);
+        if (!ok.length) break;
+        const k = Phaser.Utils.Array.GetRandom(ok);
+        d.push(k);
+        offer.splice(offer.indexOf(k), 1);
+      }
+    }
     return d;
   }
 
@@ -87,6 +99,7 @@
       deckB = deckB ? deckB.slice() : randomDeck();
       b.deck = deckA;
       b.enemyDeck = deckB;
+      b.cycle = new CardCycle(deckA);
       b.timeLeft = CONFIG.MATCH_SECONDS;
       b.energy = CONFIG.ENERGY_START;
       b.towerList.forEach((t) => { t.cooldown = 0.5; });

@@ -12,7 +12,8 @@ const CONFIG = {
   ENERGY_START: 5,
   ENERGY_PER_SECOND: 1,      // 약 1초에 1씩
 
-  HAND_SIZE: 4,              // 카드 칸 수
+  HAND_SIZE: 4,              // 손에 든 카드 수 (덱 8장 중 4장, 낸 카드는 덱 맨 뒤로 가고 "다음" 카드가 들어온다)
+  DECK_SIZE: 8,              // 덱 카드 수
 
   MERGE: {
     MAX_TIER: 3,             // 합체 최대 단계
@@ -75,9 +76,10 @@ const CONFIG = {
     },
   },
 
-  DRAFT_ROUNDS: 4,           // 카드 고르기 라운드 수 (= 덱 카드 수)
-  DRAFT_CHOICES: 3,          // 라운드마다 보여 줄 카드 수
-  DECK_MAX_COPIES: 2,        // 같은 카드는 덱에 최대 몇 장
+  DRAFT_ROUNDS: 4,           // 카드 고르기 라운드 수
+  DRAFT_CHOICES: 4,          // 라운드마다 보여 줄 카드 수
+  DRAFT_PICKS: 2,            // 라운드마다 고르는 카드 수 (4라운드 × 2장 = 덱 8장)
+  DECK_MAX_COPIES: 2,        // 같은 카드는 덱에 최대 몇 장 (연 카드가 적어 8장을 못 채우면 채울 수 있을 만큼 늘어남)
   RESULT_LOCK_MS: 800,       // 결과 화면이 뜬 뒤 버튼이 눌리지 않는 시간 (잘못 눌림 막기)
 
   // 친구 대결 (js/net.js 연결, js/duel.js 전투 맞추기)
@@ -94,7 +96,7 @@ const CONFIG = {
     SNAPSHOT_HZ_RELAY: 10,   // 중계로 연결됐을 때는 덜 자주 보내서 중계 사용량을 줄인다 (한 판 약 0.2MB 덜 씀)
     INTERP_MS_RELAY: 170,    // 그만큼 조금 더 늦게 보여 주며 부드럽게
     DEPLOY_DELAY_MAX: 150,   // 방장 폰 카드 소환 지연의 최대값(ms). 상대 폰 카드가 늦게 도착하는 만큼 똑같이 늦춘다
-    DRAFT_SECONDS: 15,       // 카드 고르기 한 라운드 제한 시간 (지나면 자동으로 고름)
+    DRAFT_SECONDS: 20,       // 카드 고르기 한 라운드(2장) 제한 시간 (지나면 자동으로 고름)
     READY_SECONDS: 20,       // 덱 공개 뒤 자동으로 "준비 완료"가 되는 시간
   },
 

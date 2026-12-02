@@ -65,8 +65,8 @@ class HowToScene extends Phaser.Scene {
 
   // ---- 1. 카드 고르기 ----
   page1() {
-    this.pageTitle.setText('① 카드 4장 고르기');
-    this.pageBody.setText('라운드마다 3장 중 1장을 골라\n덱 4장을 만들어요.\n컴퓨터 덱도 미리 볼 수 있어요.');
+    this.pageTitle.setText('① 카드 8장 고르기');
+    this.pageBody.setText('라운드마다 4장 중 2장을 골라\n덱 8장을 만들어요. 전투에서는 4장을 들고\n낸 카드 자리에 "다음" 카드가 들어와요.');
     const keys = ['archer', 'griffon', 'giant'];
     keys.forEach((k, i) => {
       const c = createCardView(this, 190 + i * 170, 450, k, 150);
@@ -169,7 +169,7 @@ class HowToScene extends Phaser.Scene {
   // ---- 4. 이기는 법 ----
   page4() {
     this.pageTitle.setText('④ 이기는 법');
-    this.pageBody.setText('상대 탑을 먼저 부수면 승리!\n2분이 지나면 탑 체력이 많은 쪽이 이겨요.\n그리폰은 하늘을 날아서\n궁수·마법사·탑만 때릴 수 있어요.');
+    this.pageBody.setText('가운데 본진 탑을 부수면 바로 승리!\n2분이 끝나면 탑을 많이 깬 쪽이 이기고\n같으면 연장전 1분 (먼저 탑을 깨면 승리).\n남은 30초는 에너지 2배 · 강은 다리로만 건너요.');
     const W = CONFIG.WIDTH;
     const tower = this.add.image(W / 2 - 110, 560, 'tower_enemy');
     tower.setScale(230 / tower.height);

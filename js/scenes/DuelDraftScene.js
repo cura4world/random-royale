@@ -1,8 +1,9 @@
-// 친구 대결 카드 고르기: "같은 3장을 동시에 고르기".
-// 라운드마다 방장 폰이 3장을 정해 두 폰에 똑같이 보여 주고, 둘이 동시에 1장씩 고른다.
-// 둘 다 고르면 다음 라운드. 15초 안에 안 고르면 자동으로 고른다. 같은 카드는 덱에 2장까지(이미 2장이면 그 카드는 흐리게).
-// 4라운드가 끝나면 서로의 덱을 보여 주고, 둘 다 "준비 완료"를 누르면 방장 폰이 전투를 시작한다.
+// 친구 대결 카드 고르기: "같은 4장에서 동시에 2장씩 고르기".
+// 라운드마다 방장 폰이 4장을 정해 두 폰에 똑같이 보여 주고, 둘이 동시에 2장씩 고른다.
+// 둘 다 고르면 다음 라운드. 20초 안에 다 안 고르면 자동으로 고른다. 같은 카드는 덱에 2장까지(이미 2장이면 그 카드는 흐리게).
+// 4라운드(덱 8장)가 끝나면 서로의 덱을 보여 주고, 둘 다 "준비 완료"를 누르면 방장 폰이 전투를 시작한다.
 // 화면 모양은 혼자 하기 카드 고르기(DraftScene)를 그대로 이어받는다.
+//   주고받는 것: offer {r, c:[4장]} · pick {r, k, n(라운드 안 몇 번째), last(라운드 끝이면 1)} · ready · start
 class DuelDraftScene extends DraftScene {
   constructor() {
     super('DuelDraft');
@@ -19,8 +20,9 @@ class DuelDraftScene extends DraftScene {
     this.readyAt = 0;
     this.offer = null;
     this.round = 0;
-    this.sent = 0;            // 내가 보낸 고르기 수
-    this.oppPicks = [];
+    this.myDone = [];         // 라운드마다 내가 다 골랐나
+    this.oppPicks = [];       // 라운드마다 친구가 고른 카드들
+    this.oppDone = [];
     this.offers = {};
     this.deadline = 0;
     this.readySent = false;
@@ -57,18 +59,8 @@ class DuelDraftScene extends DraftScene {
     DUEL.leave(this);
   }
 
-  // DraftScene 이 처음에 한 번, 그리고 내가 1장을 고를 때마다(카드가 덱 칸에 들어간 뒤) 부른다
+  // 처음 한 번 (DraftScene.create 가 부른다): 방장은 4장을 정해 보내고, 친구는 기다린다
   nextRound() {
-    if (this.deck.length > this.sent) {
-      const key = this.deck[this.deck.length - 1];
-      NET.send({ t: 'pick', r: this.round, k: key });
-      this.sent += 1;
-      this.deadline = 0;
-      this.timerText.setText('');
-      this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '이', '가')} 고르는 중…`);
-      this.tryAdvance();
-      return;
-    }
     if (NET.role === 'host') this.sendOffer();
     else {
       this.roundText.setText(`${this.round + 1} / ${CONFIG.DRAFT_ROUNDS} 라운드`);
@@ -77,7 +69,8 @@ class DuelDraftScene extends DraftScene {
   }
 
   sendOffer() {
-    const offer = Phaser.Utils.Array.Shuffle(Object.keys(UNITS).slice()).slice(0, CONFIG.DRAFT_CHOICES);
+    const all = Object.keys(UNITS).filter((k) => !UNITS[k].token);
+    const offer = Phaser.Utils.Array.Shuffle(all.slice()).slice(0, CONFIG.DRAFT_CHOICES);
     this.offers[this.round] = offer;
     NET.send({ t: 'offer', r: this.round, c: offer });
     this.showOffer();
@@ -85,12 +78,7 @@ class DuelDraftScene extends DraftScene {
 
   onOffer(m) {
     this.offers[m.r] = m.c;
-    if (m.r === this.round && this.sent === this.round) this.showOffer();
-  }
-
-  // 같은 카드가 덱에 이미 2장이면 고를 수 없다
-  canTake(key) {
-    return this.deck.filter((k) => k === key).length < CONFIG.DECK_MAX_COPIES;
+    if (m.r === this.round && !this.myDone[this.round]) this.showOffer();
   }
 
   showOffer() {
@@ -98,43 +86,50 @@ class DuelDraftScene extends DraftScene {
     const offer = this.offers[r];
     if (!offer || this.offerCards.length || this.busy) return;
     this.offer = offer;
+    this.roundPicks = 0;
     this.roundText.setText(`${r + 1} / ${CONFIG.DRAFT_ROUNDS} 라운드`);
-    this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '과', '와')} 같은 카드예요. 1장을 누르세요 (같은 카드는 2장까지)`);
+    this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '과', '와')} 같은 카드예요. ${CONFIG.DRAFT_PICKS}장을 누르세요 (같은 카드는 2장까지)`);
     this.refreshOpp();
-    const xs = [125, 360, 595];
-    this.offerCards = offer.map((key, i) => {
-      const card = createCardView(this, xs[i], 500, key, 200, true);
-      if (this.canTake(key)) {
-        card.frame.setInteractive({ useHandCursor: true });
-        card.frame.on('pointerup', () => this.pick(i));
-      } else {
-        card.setAlpha(0.35);
-        card.add(this.add.text(0, 120, '2장 다 있음', {
-          fontFamily: CONFIG.FONT, fontSize: '22px', fontStyle: 'bold', color: '#ffb0b0', stroke: '#1d1f33', strokeThickness: 5,
-        }).setOrigin(0.5));
-      }
-      const a = card.alpha;
-      card.setScale(0.2).setAlpha(0);
-      this.tweens.add({ targets: card, scale: 1, alpha: a, duration: 260, delay: i * 70, ease: 'Back.easeOut' });
-      return card;
-    });
+    this.showOfferCards(offer);
+    // 고를 수 있는 카드가 하나도 없으면 바로 이번 라운드 끝
+    if (!this.offerCards.some((c) => this.canTake(c.key))) {
+      this.offerCards.forEach((c) => c.destroy());
+      this.offerCards = [];
+      this.offer = null;
+      this.finishRound();
+      return;
+    }
     this.deadline = performance.now() + CONFIG.NET.DRAFT_SECONDS * 1000;
   }
 
-  // 시간이 다 되면 고를 수 있는 카드 중 아무거나
+  // 시간이 다 되면 고를 수 있는 카드 중 아무거나 (남은 수만큼)
   autoPick() {
     if (!this.offer || this.busy) return;
-    const ok = this.offer.map((k, i) => (this.canTake(k) ? i : -1)).filter((i) => i >= 0);
+    const ok = this.offerCards.map((c, i) => (this.canTake(c.key) ? i : -1)).filter((i) => i >= 0);
     if (ok.length) this.pick(Phaser.Utils.Array.GetRandom(ok));
   }
 
-  pick(i, instant = false) {
-    if (this.offer && !this.canTake(this.offer[i])) return;
-    super.pick(i, instant);
+  // 한 장을 덱 칸에 넣은 뒤: 친구 폰에 알리고, 라운드를 다 골랐으면 친구를 기다린다
+  afterPick(roundDone) {
+    const key = this.deck[this.deck.length - 1];
+    NET.send({ t: 'pick', r: this.round, k: key, n: this.roundPicks - 1, last: roundDone ? 1 : 0 });
+    if (roundDone) this.finishRound();
+  }
+
+  finishRound() {
+    this.myDone[this.round] = true;
+    this.deadline = 0;
+    this.timerText.setText('');
+    this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '이', '가')} 고르는 중…`);
+    // 고를 카드가 없어서 한 장도 안 고르고 끝난 라운드도 친구 폰이 알 수 있게
+    if (this.roundPicks === 0) NET.send({ t: 'pick', r: this.round, k: null, n: -1, last: 1 });
+    this.tryAdvance();
   }
 
   onPick(m) {
-    this.oppPicks[m.r] = m.k;
+    if (!this.oppPicks[m.r]) this.oppPicks[m.r] = [];
+    if (m.k) this.oppPicks[m.r].push(m.k);
+    if (m.last) this.oppDone[m.r] = true;
     this.refreshOpp();
     this.tryAdvance();
   }
@@ -142,17 +137,18 @@ class DuelDraftScene extends DraftScene {
   refreshOpp() {
     if (!this.oppText) return; // 화면을 만드는 중
     if (this.round >= CONFIG.DRAFT_ROUNDS) { this.oppText.setText(''); return; }
-    const done = this.oppPicks[this.round] !== undefined;
-    this.oppText.setText(done ? `${DUEL.oppLabel()}: ✓ 골랐어요` : `${DUEL.oppLabel()}: 고르는 중…`);
+    const n = (this.oppPicks[this.round] || []).length;
+    const done = !!this.oppDone[this.round];
+    this.oppText.setText(done ? `${DUEL.oppLabel()}: ✓ 다 골랐어요` : `${DUEL.oppLabel()}: 고르는 중… (${n}/${CONFIG.DRAFT_PICKS})`);
     this.oppText.setColor(done ? '#7ee08a' : '#ff9b9b');
   }
 
   tryAdvance() {
     const r = this.round;
-    if (this.sent <= r || this.oppPicks[r] === undefined) return;
+    if (!this.myDone[r] || !this.oppDone[r]) return;
     this.round += 1;
     if (this.round >= CONFIG.DRAFT_ROUNDS) {
-      this.enemyDeck = this.oppPicks.slice(0, CONFIG.DRAFT_ROUNDS);
+      this.enemyDeck = [].concat(...this.oppPicks.slice(0, CONFIG.DRAFT_ROUNDS).map((x) => x || []));
       this.oppText.setText('');
       this.showDecks();
       return;
@@ -166,24 +162,14 @@ class DuelDraftScene extends DraftScene {
     }
   }
 
-  // 덱 공개: 친구 덱 + 준비 완료 버튼 (20초 지나면 자동으로 준비 완료)
+  // 덱 공개: 친구 덱 8장 + 준비 완료 버튼 (20초 지나면 자동으로 준비 완료)
   showDecks() {
     const { WIDTH } = CONFIG;
     this.roundText.setText('덱 완성!');
     SOUND.play(this, 'deck_reveal');
     this.helpText.setText(`${PROFILE.josa(DUEL.oppLabel(), '과', '와')}의 전적: ${PROFILE.recordText(NET.oppId)}. 작전을 세워 보세요`);
-    this.add.text(WIDTH / 2, 300, `${DUEL.oppLabel()}의 덱`, {
-      fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ff9b9b',
-    }).setOrigin(0.5);
-    this.enemyDeck.forEach((key, i) => {
-      const c = createCardView(this, this.slotX(i), 470, key, this.slotW);
-      c.setScale(0.2).setAlpha(0);
-      this.tweens.add({ targets: c, scale: 1, alpha: 1, duration: 260, delay: i * 90, ease: 'Back.easeOut' });
-    });
-    this.add.text(WIDTH / 2, 640, 'VS', {
-      fontFamily: CONFIG.FONT, fontSize: '72px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 10,
-    }).setOrigin(0.5);
-    this.startBtn = createButton(this, WIDTH / 2, Math.min(SCREEN.SAFE_BOTTOM - 150, this.slotY + 200 + Math.round(Math.max(0, SCREEN.EXTRA) * 0.1)), 420, 110, '준비 완료!', () => this.sendReady());
+    this.showEnemyDeck(`${DUEL.oppLabel()}의 덱`);
+    this.startBtn = createButton(this, WIDTH / 2, this.startBtnY(), 420, 104, '준비 완료!', () => this.sendReady());
     this.readyAt = performance.now() + CONFIG.NET.READY_SECONDS * 1000;
   }
 

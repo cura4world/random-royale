@@ -62,6 +62,8 @@ class BattleScene extends Phaser.Scene {
     }
     this.towerList = [...this.towers.player, ...this.towers.enemy];
 
+    // 내 카드 순환: 덱 8장을 섞어 손 4장 + 다음 카드 (친구 대결도 각자 자기 폰에서)
+    this.cycle = new CardCycle(this.deck);
     this.createTopBar();
     this.createBottomPanel();
     this.setupDragInput();
@@ -177,7 +179,7 @@ class BattleScene extends Phaser.Scene {
       c.add(this.add.text(0, -72, name, {
         fontFamily: CONFIG.FONT, fontSize: '34px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 6,
       }).setOrigin(0.5));
-      deck.forEach((key, i) => c.add(createCardView(this, -225 + i * 150, 22, key, 104)));
+      deck.forEach((key, i) => c.add(createCardView(this, -273 + i * 78, 26, key, 70)));
       this.tweens.add({ targets: c, x: WIDTH / 2, duration: 380, ease: 'Back.easeOut' });
       return c;
     };
@@ -318,19 +320,21 @@ class BattleScene extends Phaser.Scene {
     } else if (rows === 2) {
       deckY = T + 76;
       deckX0 = 44;
-      const it = this.add.text(deckX0 + 4 * 46, deckY, info, {
-        fontFamily: CONFIG.FONT, fontSize: '19px', fontStyle: 'bold', color: '#ffd98a',
+      // 2줄 배치: 정보 글자는 이름 뒤에 작게
+      const it = this.add.text(20 + nameText.displayWidth + 14, nameY + 2, info, {
+        fontFamily: CONFIG.FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffd98a',
       }).setOrigin(0, 0.5).setDepth(D + 1);
-      const room = leftW - deckX0 - 4 * 46;
-      if (it.width > room) it.setScale(Math.max(0.5, room / it.width));
+      const room = leftW - nameText.displayWidth - 14;
+      if (it.width > room) it.setScale(Math.max(0.4, room / it.width));
+      if (room < 60) it.setVisible(false);
     } else {
       deckY = nameY;
       deckX0 = 20 + nameText.displayWidth + 30;
     }
-    // 상대 덱 4장 (작은 얼굴) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
-    const r = rows === 1 ? 17 : 21;
+    // 상대 덱 8장 (작은 얼굴 한 줄) — 상대가 무엇을 낼 수 있는지 보면서 작전을 세운다
+    const r = Math.min(rows === 1 ? 15 : 17, Math.floor((leftW - deckX0 + 24) / this.enemyDeck.length / 2) - 2);
     this.enemyDeck.forEach((key, i) => {
-      const x = deckX0 + i * (r * 2 + 4);
+      const x = deckX0 - 20 + r + i * (r * 2 + 4);
       this.add.circle(x, deckY, r, 0x2a2f55).setStrokeStyle(3, 0xef4444, 0.9).setDepth(D + 1);
       const img = this.add.image(x, deckY, UNITS[key].art).setDepth(D + 2);
       ART.faceCrop(img, key);
@@ -460,32 +464,80 @@ class BattleScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffffff', stroke: '#3a1052', strokeThickness: 6,
     }).setOrigin(0.5).setDepth(D + 4);
 
-    // 카드 4장: 얼굴 중심 그림 + 아래 가운데 비용 배지 (끌어서 낸다)
+    // 손 4장 (오른쪽) + "다음" 카드 (왼쪽 작게): 얼굴 중심 그림 + 아래 가운데 비용 배지 (끌어서 낸다)
     const hint = extra >= 44;
     const cardsTop = barY + barH / 2 + 18;
     const cardsBottom = B - (hint ? 40 : 8);
-    const cardW = Math.max(120, Math.min(160, Math.floor((cardsBottom - cardsTop) / 1.26)));
+    const nextW = 84;
+    const left = 14 + nextW + 14;                   // 손 카드가 시작하는 x
+    const cardW = Math.max(110, Math.min(140, Math.floor((WIDTH - left - 10 - 3 * 12) / 4), Math.floor((cardsBottom - cardsTop) / 1.26)));
     const cardH = Math.round(cardW * 1.26);
     const cardY = Math.round((cardsTop + cardsBottom) / 2);
-    const gap = cardW + 16;
+    const gap = cardW + 12;
+    this.hand = { y: cardY, w: cardW, h: cardH, x0: left + cardW / 2, gap };
     this.cardViews = [];
-    for (let i = 0; i < CONFIG.HAND_SIZE; i++) {
-      const x = WIDTH / 2 + (i - (CONFIG.HAND_SIZE - 1) / 2) * gap;
-      const key = this.deck[i];
-      const card = this.handCard(x, cardY, key, cardW, cardH).setDepth(3010);
-      card.key = key;
-      card.homeY = cardY;
-      card.homeX = x;
-      card.frame.setInteractive({ useHandCursor: true });
-      card.frame.on('pointerdown', (p) => this.startDrag(i, p));
-      this.cardViews.push(card);
-    }
+    for (let i = 0; i < CONFIG.HAND_SIZE; i++) this.cardViews.push(this.makeHandSlot(i, this.cycle.hand[i]));
+    // 다음 카드
+    const nx = 14 + nextW / 2;
+    this.nextPos = { x: nx, y: cardY + 10 };
+    this.add.text(nx, cardY - nextW * 0.63 - 14, '다음', {
+      fontFamily: CONFIG.FONT, fontSize: '20px', fontStyle: 'bold', color: '#9fb4ff',
+    }).setOrigin(0.5).setDepth(D + 1);
+    this.nextView = null;
+    this.refreshNext();
 
     if (hint) {
       this.add.text(WIDTH / 2, B - 20, '카드를 끌어서 내 진영(아래쪽)에 놓으세요', {
         fontFamily: CONFIG.FONT, fontSize: '20px', color: '#8a93b8',
       }).setOrigin(0.5).setDepth(D + 1);
     }
+  }
+
+  // 손의 i 번째 칸에 카드 놓기 (누르면 끌기 시작)
+  makeHandSlot(i, key) {
+    const h = this.hand;
+    const x = h.x0 + i * h.gap;
+    const card = this.handCard(x, h.y, key, h.w, h.h).setDepth(3010);
+    card.key = key;
+    card.homeY = h.y;
+    card.homeX = x;
+    card.frame.setInteractive({ useHandCursor: true });
+    card.frame.on('pointerdown', (p) => this.startDrag(i, p));
+    return card;
+  }
+
+  // "다음" 카드 (작게, 누를 수 없음)
+  refreshNext() {
+    if (this.nextView) this.nextView.destroy();
+    this.nextView = null;
+    const k = this.cycle.next;
+    if (!k) return;
+    this.nextView = this.handCard(this.nextPos.x, this.nextPos.y, k, 84, Math.round(84 * 1.26)).setDepth(3010).setAlpha(0.9);
+  }
+
+  // 손의 slot 카드를 냈다: 카드 순환을 돌리고 그 칸에 다음 카드가 날아 들어온다
+  playSlot(slot) {
+    if (!this.cycle.play(slot) && this.cycle.hand[slot] === undefined) return;
+    this.refreshSlot(slot, true);
+    this.refreshNext();
+  }
+
+  refreshSlot(slot, animate) {
+    const old = this.cardViews[slot];
+    if (old) { this.tweens.killTweensOf(old); old.destroy(); }
+    const card = this.makeHandSlot(slot, this.cycle.hand[slot]);
+    this.cardViews[slot] = card;
+    if (animate) {
+      card.setPosition(this.nextPos.x, this.nextPos.y).setScale(0.6).setAlpha(0.6);
+      this.tweens.add({ targets: card, x: card.homeX, y: card.homeY, scale: 1, alpha: 1, duration: 220, ease: 'Cubic.easeOut' });
+    }
+  }
+
+  // 손 전체를 카드 순환 상태대로 다시 그리기 (친구 대결에서 방장이 카드를 거절했을 때)
+  rebuildHand() {
+    this.cancelDrag();
+    for (let i = 0; i < CONFIG.HAND_SIZE; i++) this.refreshSlot(i, false);
+    this.refreshNext();
   }
 
   // 손에 든 카드 한 장: 얼굴·상반신을 크게 (ART.faceCrop), 이름은 작게, 에너지 비용은 아래 가운데 둥근 배지
@@ -665,14 +717,15 @@ class BattleScene extends Phaser.Scene {
       return;
     }
     HAPTIC.buzz('deploy');
-    this.deploy(d.key, d.x, d.y);
+    this.deploy(d.key, d.x, d.y, d.slot);
   }
 
   // 내 카드 내기. 혼자 하기는 바로 소환, 친구 대결은 js/duel.js 가 처리 (방장: 양쪽 같은 지연 뒤 소환 / 상대 폰: 방장에게 요청)
-  deploy(key, x, y) {
-    if (this.duel) return this.duel.localDeploy(key, x, y);
+  deploy(key, x, y, slot = this.cycle.slotOf(key)) {
+    if (this.duel) return this.duel.localDeploy(key, x, y, slot);
     if (this.spawnUnit(key, 'player', x, y)) {
       this.energy -= UNITS[key].cost;
+      if (slot >= 0) this.playSlot(slot);
     }
   }
 

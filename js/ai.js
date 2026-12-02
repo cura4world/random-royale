@@ -3,6 +3,41 @@
 //   보통: 상성이 좋은 카드로 맞대응하고, 거인 뒤에 원거리 유닛을 붙여 밀고, 일부러 합체도 노린다.
 // 컴퓨터도 플레이어와 똑같은 규칙(에너지, 놓을 수 있는 구역, 합체)을 따른다.
 // team 을 'player' 로 주면 아래쪽 편에서도 싸울 수 있다 (밸런스 확인용 컴퓨터끼리 대전).
+// 카드 순환: 덱 8장을 섞어 손 4장 + 기다리는 줄 4장. 낸 카드는 줄 맨 뒤로, 줄 맨 앞("다음")이 빈 칸에 들어온다.
+// 플레이어·컴퓨터·자동 대전 봇이 모두 같은 규칙을 쓴다 (섞을 때 Math.random → 고정 씨앗이면 같은 순서)
+class CardCycle {
+  constructor(deck, size = CONFIG.HAND_SIZE) {
+    const order = Phaser.Utils.Array.Shuffle(deck.slice());
+    this.hand = order.slice(0, size);
+    this.queue = order.slice(size);
+  }
+
+  get next() { return this.queue.length ? this.queue[0] : null; }
+
+  slotOf(key) { return this.hand.indexOf(key); }
+
+  // slot 의 카드를 냈다: 줄 맨 뒤로 보내고 다음 카드를 그 칸에. 낸 카드 키를 돌려준다
+  play(slot) {
+    const k = this.hand[slot];
+    if (k === undefined) return null;
+    if (this.queue.length) {
+      this.hand[slot] = this.queue.shift();
+      this.queue.push(k);
+    }
+    return k;
+  }
+
+  snapshot() { return { hand: this.hand.slice(), queue: this.queue.slice() }; }
+
+  restore(st) { this.hand = st.hand.slice(); this.queue = st.queue.slice(); }
+}
+
+// 덱에 같은 카드를 몇 장까지: 보통 2장, 나올 수 있는 카드가 적어 8장을 못 채우면 채울 수 있을 만큼 (3장이면 3장까지)
+function deckMaxCopies(pool) {
+  const n = (pool || Object.keys(UNITS).filter((k) => !UNITS[k].token)).length;
+  return Math.max(CONFIG.DECK_MAX_COPIES, Math.ceil(CONFIG.DECK_SIZE / Math.max(1, n)));
+}
+
 class EnemyAI {
   constructor(scene, deck, levelKey = SETTINGS.level(), team = 'enemy') {
     this.scene = scene;
@@ -16,8 +51,11 @@ class EnemyAI {
     this.thinkTimer = 1.5;
     this.waitTimer = 2.0;
     this.followUp = null;    // 거인 뒤에 붙일 유닛 예약
+    this.cycle = new CardCycle(deck); // 컴퓨터도 손 4장 + 다음 카드 (플레이어와 같은 규칙)
     this.pickNext();
   }
+
+  get hand() { return this.cycle.hand; }
 
   // ---------- 카드 고르기 (덱 만들기) ----------
   // 라운드마다 보여 준 카드(offer) 중 하나를 고른다.
@@ -38,16 +76,31 @@ class EnemyAI {
     return offer.reduce((a, b) => (score(b) > score(a) ? b : a));
   }
 
-  // 라운드 방식 그대로 컴퓨터 덱을 만든다 (DraftScene.offer 와 같은 규칙). pool = 나올 수 있는 카드 (없으면 전부)
+  // 한 라운드: 보여 준 카드(offer) 중 DRAFT_PICKS 장을 차례로 고른다 (덱에 다 찬 카드는 못 고름)
+  static draftRound(deck, pool, levelKey) {
+    const offer = DraftScene.offer(deck, pool);
+    const max = deckMaxCopies(pool);
+    for (let p = 0; p < CONFIG.DRAFT_PICKS; p++) {
+      const ok = offer.filter((k) => deck.filter((x) => x === k).length < max);
+      if (!ok.length) break;
+      const k = EnemyAI.draftPick(ok, deck, levelKey);
+      deck.push(k);
+      offer.splice(offer.indexOf(k), 1);
+    }
+    return deck;
+  }
+
+  // 라운드 방식 그대로 컴퓨터 덱 8장을 만든다 (DraftScene 과 같은 규칙). pool = 나올 수 있는 카드 (없으면 전부)
   static buildDeck(levelKey, pool = null) {
     const deck = [];
-    for (let r = 0; r < CONFIG.DRAFT_ROUNDS; r++) deck.push(EnemyAI.draftPick(DraftScene.offer(deck, pool), deck, levelKey));
+    for (let r = 0; r < CONFIG.DRAFT_ROUNDS && deck.length < CONFIG.DECK_SIZE; r++) EnemyAI.draftRound(deck, pool, levelKey);
+    while (deck.length < CONFIG.DECK_SIZE) EnemyAI.draftRound(deck, pool, levelKey); // 혹시 모자라면 (카드가 아주 적을 때)
     return deck;
   }
 
   // ---------- 전투 ----------
   pickNext() {
-    this.nextKey = Phaser.Utils.Array.GetRandom(this.deck);
+    this.nextKey = Phaser.Utils.Array.GetRandom(this.hand);
     this.reserve = Phaser.Math.Between(0, 2); // 가끔 에너지를 조금 더 모았다가 낸다
     if (this.level.PUSH && UNITS[this.nextKey].targets === 'tower') this.reserve = 3; // 거인은 뒤에 붙일 에너지까지 모은다
   }
@@ -64,7 +117,7 @@ class EnemyAI {
     if (this.followUp && this.followUp.delay <= 0) {
       const f = this.followUp;
       this.followUp = null;
-      if (f.anchor.alive && this.energy >= UNITS[f.key].cost) {
+      if (f.anchor.alive && this.hand.includes(f.key) && this.energy >= UNITS[f.key].cost) {
         this.play(f.key, f.anchor.x + Phaser.Math.Between(-40, 40), f.anchor.y + this.back * 70);
         return;
       }
@@ -80,7 +133,7 @@ class EnemyAI {
 
     // 거인을 냈으면 원거리 유닛을 뒤에 붙일 예약
     if (this.level.PUSH && UNITS[plan.key].targets === 'tower') {
-      const support = this.deck.find((k) => UNITS[k].projectile);
+      const support = this.hand.find((k) => UNITS[k].projectile);
       if (support) this.followUp = { key: support, anchor: u, delay: 1.4 };
     }
   }
@@ -91,7 +144,12 @@ class EnemyAI {
     x = Phaser.Math.Clamp(x, z.x + m, z.x + z.w - m);
     y = Phaser.Math.Clamp(y, z.y + m, z.y + z.h - m);
     const u = this.scene.spawnUnit(key, this.team, x, y);
-    if (u) this.energy -= UNITS[key].cost;
+    if (u) {
+      this.energy -= UNITS[key].cost;
+      const slot = this.cycle.slotOf(key);
+      if (slot >= 0) this.cycle.play(slot);
+      if (!this.hand.includes(this.nextKey)) this.pickNext(); // 예정 카드가 손에서 빠졌으면 다시 고름
+    }
     return u;
   }
 
@@ -110,7 +168,7 @@ class EnemyAI {
       const t = threats.reduce((a, b) => ((a.y - b.y) * this.back > 0 ? a : b));
       let key = this.nextKey;
       if (Math.random() < lv.COUNTER_CHANCE) {
-        const counters = this.deck.filter((k) => (UNITS[k].goodVs || []).includes(t.key) && affordable(k));
+        const counters = this.hand.filter((k) => (UNITS[k].goodVs || []).includes(t.key) && affordable(k));
         if (counters.length) key = Phaser.Utils.Array.GetRandom(counters);
       }
       if (affordable(key)) {
@@ -121,7 +179,7 @@ class EnemyAI {
 
     // 2) 일부러 합체: 내 진영에 있는 자기 유닛 위에 같은 카드를 겹쳐 낸다
     if (Math.random() < lv.MERGE_CHANCE) {
-      const mine = this.scene.units.filter((u) => u.alive && u.team === this.team && this.deck.includes(u.key) &&
+      const mine = this.scene.units.filter((u) => u.alive && u.team === this.team && this.hand.includes(u.key) &&
         !u.def.noMerge && u.tier < CONFIG.MERGE.MAX_TIER && affordable(u.key) && u.y > z.y && u.y < z.y + z.h);
       if (mine.length) {
         const u = Phaser.Utils.Array.GetRandom(mine);

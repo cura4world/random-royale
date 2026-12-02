@@ -275,20 +275,27 @@ function createButton(scene, x, y, w, h, label, onClick, color = 0x2fbf71) {
   c.add([g, text, hit]);
 
   let enabled = true;
-  let down = false; // 눌려 있는 동안: 버튼 면이 그림자 쪽으로 내려간다
+  let down = false; // 눌려 있는 동안: 버튼 면이 아래 두께만큼 쑥 내려간다
+  // 깊이 (RR-15): 버튼 높이의 약 10% 두께. 바닥 그림자 → 남색 바닥 → 진한 같은 색 옆면 → 면(누르면 내려감)
+  const depth = Math.max(7, Math.round(h * 0.1));
   const draw = () => {
     g.clear();
     const col = enabled ? color : 0x5a5f72;
-    const dy = down ? 4 : 0;
-    g.fillStyle(0x1d1f33, 1);
-    g.fillRoundedRect(-w / 2, -h / 2 + 6, w, h, 20);
-    g.fillStyle(col, 1);
-    g.fillRoundedRect(-w / 2, -h / 2 + dy, w, h - 4, 20);
+    const dy = down ? depth - 2 : 0;
+    const fh = h - 4; // 면 높이
+    g.fillStyle(0x000000, down ? 0.18 : 0.28);                         // 바닥에 떨어진 그림자
+    g.fillRoundedRect(-w / 2 + 4, -h / 2 + depth + 6, w, fh, 20);
+    g.fillStyle(0x1d1f33, 1);                                           // 아래 두께 (남색 테두리)
+    g.fillRoundedRect(-w / 2, -h / 2 + depth, w, fh, 20);
+    g.fillStyle(shade(col, -0.4), 1);                                   // 옆면 (진한 같은 색)
+    g.fillRoundedRect(-w / 2 + 5, -h / 2 + depth - 4, w - 10, fh - 2, 18);
+    g.fillStyle(col, 1);                                                // 면
+    g.fillRoundedRect(-w / 2, -h / 2 + dy, w, fh, 20);
     // 위쪽 빛 (입체감)
-    g.fillStyle(0xffffff, enabled ? 0.18 : 0.06);
+    g.fillStyle(0xffffff, enabled ? (down ? 0.1 : 0.2) : 0.06);
     g.fillRoundedRect(-w / 2 + 8, -h / 2 + dy + 5, w - 16, Math.min(16, h * 0.18), 8);
     g.lineStyle(5, 0x1d1f33, 1);
-    g.strokeRoundedRect(-w / 2, -h / 2 + dy, w, h - (down ? 4 : 0), 20);
+    g.strokeRoundedRect(-w / 2, -h / 2 + dy, w, fh, 20);
     text.setY(-3 + dy);
     text.setAlpha(enabled ? 1 : 0.6);
   };

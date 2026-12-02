@@ -73,7 +73,11 @@ const CONFIG = {
         label: '보통', MIN_GAP: 2.2, EXTRA_GAP: 1.6, REACT_CHANCE: 0.7,
         COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.8,
       },
-      // 어려움(hard)을 여기에 추가하면 연습 난이도 고르기에 자동으로 나온다
+      // 어려움 (RR-12): 트로피 900부터 로비 "전투"의 컴퓨터, 연습에서도 고를 수 있다. 맞대응·상성·길 판단·에너지 운용을 보통보다 강하게
+      hard: {
+        label: '어려움', MIN_GAP: 1.7, EXTRA_GAP: 1.1, REACT_CHANCE: 0.85,
+        COUNTER_CHANCE: 0.95, MERGE_CHANCE: 0.45, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.95,
+      },
     },
   },
 
@@ -117,6 +121,7 @@ const CONFIG = {
   },
   // 로비 "전투"의 컴퓨터 난이도 (아레나 번호 → CONFIG.AI.LEVELS 키). 'hard' 가 생기면 여기만 고친다
   ARENA_AI: { 1: 'easy', 2: 'normal', 3: 'normal' },
+  HARD_FROM: 900,            // 트로피가 이만큼 되면 로비 "전투"의 컴퓨터가 어려움 (카드 레벨 4와 같은 때)
   LEVEL_MAX: 5,
   // 카드 레벨: 레벨마다 체력·공격 +8% (합체 배율과 곱함). 올리는 골드: 1→2, 2→3, 3→4, 4→5
   //   친구 대결은 모든 카드가 레벨 1. 컴퓨터 카드 레벨은 아레나 번호(트로피 900부터 4)

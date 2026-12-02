@@ -236,6 +236,12 @@ const PROGRESS = (() => {
     return trophies >= 900 ? CONFIG.AI_CARD_LEVEL_900 : arena(trophies).n;
   }
 
+  // 로비 "전투"의 컴퓨터 난이도: 아레나 번호(CONFIG.ARENA_AI), 트로피 900부터 어려움 (RR-12)
+  function aiDifficulty(trophies = get().trophies) {
+    if (trophies >= CONFIG.HARD_FROM && CONFIG.AI.LEVELS.hard) return 'hard';
+    return CONFIG.ARENA_AI[arena(trophies).n] || 'easy';
+  }
+
   // 전투에 넘길 레벨 { player: {카드: 레벨}, enemy: 숫자 }
   function battleLevels() {
     return { player: { ...get().cards }, enemy: aiLevel() };
@@ -359,7 +365,7 @@ const PROGRESS = (() => {
 
   return {
     get, load, save, unlocked, level, cardCount, soon, pool, arena, nextRoad, cardName, encode, decode, importCode, persist, takeNotes, today,
-    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain, upgradeCost, upgrade, aiLevel, battleLevels,
+    addMatch, openChest, claimable, claimRoad, titles, takeNews, takeGain, upgradeCost, upgrade, aiLevel, battleLevels, aiDifficulty,
     VETERAN_GOLD, KEY, BAK,
   };
 })();

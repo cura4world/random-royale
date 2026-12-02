@@ -390,6 +390,7 @@ class TitleScene extends Phaser.Scene {
   }
 
   roadLabel(r) {
+    if (r.at === CONFIG.HARD_FROM && r.type === 'gold') return `골드 ${r.gold} · 컴퓨터 어려움 시작`;
     if (r.type === 'card') return `${PROGRESS.cardName(r.key)} 열림`;
     if (r.type === 'arena') return `아레나 ${r.arena}`;
     if (r.type === 'title') return `칭호 '${r.title}'`;
@@ -1163,6 +1164,7 @@ class TitleScene extends Phaser.Scene {
     if (lvKey && lvKey !== prevKey) lines.push(`컴퓨터가 더 똑똑해져요 (${CONFIG.AI.LEVELS[lvKey].label})`);
     const cards = CONFIG.CARD_UNLOCKS.filter((u) => u.at >= a.from && (!CONFIG.ARENAS[n] || u.at < CONFIG.ARENAS[n].from));
     if (cards.length) lines.push(`이 아레나에서 열리는 카드: ${cards.map((u) => PROGRESS.cardName(u.key)).join(' · ')}`);
+    if (!CONFIG.ARENAS[n] && CONFIG.AI.LEVELS.hard) lines.push(`트로피 ${CONFIG.HARD_FROM}부터는 컴퓨터가 어려움이에요`);
     lines.push(`트로피가 ${a.from} 아래로는 내려가지 않아요`);
     const info = this.add.text(WIDTH / 2, 930, lines.join('\n'), {
       fontFamily: CONFIG.FONT, fontSize: '27px', fontStyle: 'bold', color: '#ffffff', align: 'center', lineSpacing: 10,
@@ -1310,7 +1312,7 @@ class TitleScene extends Phaser.Scene {
   // "전투": 지금 아레나 기준 난이도 (CONFIG.ARENA_AI), 트로피·골드가 바뀌는 판
   startBattle() {
     this.scene.stop('HowTo');
-    goScene(this, 'Draft', { levelKey: CONFIG.ARENA_AI[PROGRESS.arena().n] || 'easy', practice: false, ranked: true });
+    goScene(this, 'Draft', { levelKey: PROGRESS.aiDifficulty(), practice: false, ranked: true });
   }
 
   startPractice(k) {

@@ -7,6 +7,8 @@
 //                  받은 상태를 0.12초 늦게 보여 주면서 사이를 부드럽게 이어 그린다.
 //
 // 공평하게: 친구 폰의 카드는 방장에게 도착하는 데 시간이 걸리므로, 방장 카드도 그만큼(최대 0.15초) 늦게 소환한다.
+// 주문 카드(RR-14): 방장이 효과(피해·끌기·멈춤)를 계산하고, 상대 폰에는 일 'sp'(주문 종류·편·자리)를 보내 같은 연출을 그린다.
+//   피해는 'h', 쓰러짐은 'd', 끌려간 자리는 상태(유닛 위치), 멈춤은 상태 비트 8 로 따라온다.
 // 카드를 놓는 순간 양쪽 다 그 자리에 반투명 그림이 바로 떠서 늦게 느껴지지 않는다.
 const DUEL = (() => {
   const KEYS = Object.keys(UNITS);
@@ -63,6 +65,16 @@ const DUEL = (() => {
   // 카드를 놓은 자리에 바로 뜨는 반투명 그림 (실제 소환 전까지)
   function marker(scene, key, team, x, y) {
     const def = UNITS[key];
+    if (def.spell) {
+      // 주문: 범위 원 + 카드 그림 (효과가 시작될 때까지)
+      const c = scene.add.container(x, y).setDepth(-2).setAlpha(0.7);
+      c.add(scene.add.circle(0, 0, def.spell.radius, CONFIG.COLORS[team], 0.14).setStrokeStyle(4, CONFIG.COLORS[team], 0.7));
+      const icon = scene.add.image(0, 0, def.art);
+      icon.setScale(Math.min(64 / icon.width, 64 / icon.height));
+      c.add(icon);
+      scene.tweens.add({ targets: c, alpha: 0.35, duration: 220, yoyo: true, repeat: -1 });
+      return c;
+    }
     const c = scene.add.container(x, y).setDepth(y + 0.5).setAlpha(0.55);
     const r = unitArtR(def);
     const lift = def.flying ? (ART.placement(def.art).lift || 1.2) * r : 0;
@@ -126,9 +138,9 @@ const DUEL = (() => {
       if (s.phase !== 'playing') why = 'end';
       else if (!def || !s.enemyDeck.includes(m.k)) why = 'card';
       else if (s.ai.energy < def.cost) why = 'energy';
-      else if (!s.inZone('enemy', m.x, m.y)) why = 'zone';
+      else if (def.spell ? !s.inField(m.x, m.y) : !s.inZone('enemy', m.x, m.y)) why = 'zone';
       if (!why) {
-        if (s.spawnUnit(m.k, 'enemy', m.x, m.y)) s.ai.energy -= def.cost;
+        if (s.playCard(m.k, 'enemy', m.x, m.y)) s.ai.energy -= def.cost;
         else why = 'zone';
       }
       this.lastAck = Math.max(this.lastAck, m.q);
@@ -144,8 +156,9 @@ const DUEL = (() => {
     }
 
     // 상대 폰에 보여 줄 일 모으기 (BattleScene.netEvent 에서 부른다)
-    event(type, a, b, c) {
+    event(type, a, b, c, d) {
       const ev = this.events;
+      if (type === 'sp') { ev.push(['sp', KEYIDX[a], b === 'player' ? 0 : 1, Math.round(c), Math.round(d)]); return; } // 주문 (종류·편·자리)
       if (type === 'a') ev.push(['a', this.ref(a), this.ref(b)]);
       else if (type === 'h') ev.push(['h', this.ref(a), Math.round(b)]);
       else if (type === 'd') ev.push(['d', a.id]);
@@ -171,7 +184,7 @@ const DUEL = (() => {
       while (this.queue.length && this.queue[0].at <= now) {
         const q = this.queue.shift();
         q.marker.destroy();
-        if (!s.spawnUnit(q.key, 'player', q.x, q.y) && s.phase === 'playing') s.energy += UNITS[q.key].cost;
+        if (!s.playCard(q.key, 'player', q.x, q.y) && s.phase === 'playing') s.energy += UNITS[q.key].cost;
       }
       return true;
     }
@@ -196,8 +209,8 @@ const DUEL = (() => {
       const u = [];
       for (const x of s.units) {
         if (!x.alive) continue;
-        // 상태 비트: 1 방패 있음 · 2 느려짐 · 4 돌격 중, 그리고 방패 체력
-        const st = (x.shieldHp > 0 ? 1 : 0) | (x.slowT > 0 ? 2 : 0) | (x.charging ? 4 : 0);
+        // 상태 비트: 1 방패 있음 · 2 느려짐 · 4 돌격 중 · 8 멈춤(회오리), 그리고 방패 체력
+        const st = (x.shieldHp > 0 ? 1 : 0) | (x.slowT > 0 ? 2 : 0) | (x.charging ? 4 : 0) | (x.stunT > 0 ? 8 : 0);
         u.push([x.id, KEYIDX[x.key], x.team === 'player' ? 0 : 1, Math.round(x.x), Math.round(x.y), Math.ceil(x.hp), x.tier, st, Math.ceil(x.shieldHp || 0)]);
       }
       NET.send({
@@ -267,7 +280,7 @@ const DUEL = (() => {
       // 카드는 바로 손에서 빼고(다음 카드가 들어옴), 방장이 거절하면 되돌린다
       const snap = s.cycle.snapshot();
       if (slot >= 0) s.playSlot(slot);
-      this.pending.push({ q, cost: UNITS[key].cost, marker: marker(s, key, 'player', x, y), acked: false, snap });
+      this.pending.push({ q, cost: UNITS[key].cost, marker: marker(s, key, 'player', x, y), acked: false, snap, spell: !!UNITS[key].spell });
     }
 
     onSnap(m) {
@@ -298,7 +311,8 @@ const DUEL = (() => {
         if (this.pending[this.pending.length - 1] === p && p.snap) { this.s.cycle.restore(p.snap); this.s.rebuildHand(); }
       }
       this.pending = this.pending.filter((x) => x.q !== m.q);
-      const msg = { energy: '에너지가 부족해요', zone: '내 진영(아래쪽)에만 놓을 수 있어요', end: '', card: '' }[m.why];
+      const zoneMsg = p && p.spell ? '전장 안에 놓아 주세요' : '내 진영(아래쪽)에만 놓을 수 있어요';
+      const msg = { energy: '에너지가 부족해요', zone: zoneMsg, end: '', card: '' }[m.why];
       if (msg) {
         this.s.toast(msg, '#ffb0b0', 30);
         SOUND.play(this.s, 'invalid');
@@ -435,6 +449,7 @@ const DUEL = (() => {
           else if (ev[0] === 'hl') s.healFx(this.byId.get(ev[1]), ev[2]);
           else if (ev[0] === 'hs') s.healPulseFx(this.byId.get(ev[1]));
           else if (ev[0] === 'c') { const u = this.byId.get(ev[1]); if (u) u.chargeFx(); }
+          else if (ev[0] === 'sp') { const [x, y] = flip(ev[3], ev[4]); s.spellFx(KEYS[ev[1]], this.team(ev[2]), x, y); }
         }
       }
       // 3) 체력·단계 맞추기, 없어진 유닛 지우기

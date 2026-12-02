@@ -1,0 +1,7122 @@
+{
+ "kind": "seeded",
+ "commit": "c98dd1b",
+ "made": "2026-12-02T04:41:27.534Z",
+ "games": [
+  {
+   "seed": 1,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "charger",
+    "scout",
+    "mage",
+    "healer",
+    "turtle",
+    "healer",
+    "kite",
+    "frost"
+   ],
+   "deckB": [
+    "swordsman",
+    "archer",
+    "giant",
+    "griffon",
+    "giant",
+    "shield",
+    "turtle",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     1000,
+     1000
+    ],
+    [
+     0,
+     0,
+     220
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 103.85,
+   "spawnedCards": [
+    30,
+    27
+   ],
+   "merges": [
+    9,
+    0
+   ],
+   "unitsLeft": [
+    8,
+    2
+   ],
+   "steps": 2077,
+   "sig": "3b388556",
+   "spawned": {
+    "player": {
+     "frost": 4,
+     "healer": 8,
+     "kite": 5,
+     "charger": 4,
+     "scout": 4,
+     "turtle": 3,
+     "mage": 2
+    },
+    "enemy": {
+     "griffon": 4,
+     "giant": 7,
+     "archer": 4,
+     "shield": 2,
+     "healer": 4,
+     "swordsman": 3,
+     "turtle": 3
+    }
+   },
+   "line": "1:w:2400/1000/1000:0/0/220:30:27:9:0:2077"
+  },
+  {
+   "seed": 2,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "swordsman",
+    "frost",
+    "griffon",
+    "shield",
+    "turtle",
+    "frost",
+    "shield"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "archer",
+    "griffon",
+    "mage",
+    "shield",
+    "swordsman",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     651,
+     0
+    ],
+    [
+     2400,
+     107,
+     762
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": true,
+   "seconds": 145.3,
+   "spawnedCards": [
+    39,
+    42
+   ],
+   "merges": [
+    7,
+    6
+   ],
+   "unitsLeft": [
+    2,
+    5
+   ],
+   "steps": 2906,
+   "sig": "60bb0520",
+   "spawned": {
+    "player": {
+     "swordsman": 4,
+     "shield": 9,
+     "griffon": 11,
+     "frost": 11,
+     "turtle": 4
+    },
+    "enemy": {
+     "mage": 5,
+     "archer": 15,
+     "griffon": 10,
+     "giant": 5,
+     "shield": 5,
+     "swordsman": 2
+    }
+   },
+   "line": "2:l:2400/651/0:2400/107/762:39:42:7:6:2906"
+  },
+  {
+   "seed": 3,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "archer",
+    "mage",
+    "healer",
+    "healer",
+    "griffon",
+    "kite",
+    "archer"
+   ],
+   "deckB": [
+    "kite",
+    "healer",
+    "scout",
+    "shield",
+    "scout",
+    "archer",
+    "shield",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     567,
+     449
+    ],
+    [
+     1980,
+     0,
+     284
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    35
+   ],
+   "merges": [
+    5,
+    1
+   ],
+   "unitsLeft": [
+    5,
+    2
+   ],
+   "steps": 2401,
+   "sig": "e451131d",
+   "spawned": {
+    "player": {
+     "archer": 9,
+     "griffon": 10,
+     "mage": 5,
+     "healer": 8,
+     "kite": 3
+    },
+    "enemy": {
+     "scout": 11,
+     "shield": 6,
+     "archer": 5,
+     "swordsman": 3,
+     "kite": 6,
+     "healer": 4
+    }
+   },
+   "line": "3:w:2400/567/449:1980/0/284:35:35:5:1:2401"
+  },
+  {
+   "seed": 4,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "frost",
+    "giant",
+    "archer",
+    "archer",
+    "giant",
+    "turtle",
+    "swordsman"
+   ],
+   "deckB": [
+    "archer",
+    "charger",
+    "archer",
+    "turtle",
+    "griffon",
+    "swordsman",
+    "charger",
+    "kite"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2400,
+     525,
+     417
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 99.45,
+   "spawnedCards": [
+    27,
+    27
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    2,
+    8
+   ],
+   "steps": 1989,
+   "sig": "13c992c0",
+   "spawned": {
+    "player": {
+     "healer": 2,
+     "archer": 9,
+     "frost": 4,
+     "swordsman": 4,
+     "giant": 5,
+     "turtle": 3
+    },
+    "enemy": {
+     "archer": 8,
+     "charger": 6,
+     "turtle": 2,
+     "griffon": 4,
+     "swordsman": 4,
+     "kite": 3
+    }
+   },
+   "line": "4:l:0/0/0:2400/525/417:27:27:3:3:1989"
+  },
+  {
+   "seed": 5,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "archer",
+    "frost",
+    "shield",
+    "archer",
+    "mage",
+    "healer",
+    "giant"
+   ],
+   "deckB": [
+    "frost",
+    "shield",
+    "kite",
+    "griffon",
+    "griffon",
+    "kite",
+    "healer",
+    "turtle"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     796
+    ],
+    [
+     1679,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 126.15,
+   "spawnedCards": [
+    39,
+    35
+   ],
+   "merges": [
+    7,
+    3
+   ],
+   "unitsLeft": [
+    8,
+    1
+   ],
+   "steps": 2523,
+   "sig": "5221df36",
+   "spawned": {
+    "player": {
+     "healer": 10,
+     "archer": 11,
+     "giant": 3,
+     "frost": 5,
+     "mage": 5,
+     "shield": 5
+    },
+    "enemy": {
+     "griffon": 10,
+     "kite": 9,
+     "healer": 5,
+     "frost": 4,
+     "shield": 4,
+     "turtle": 3
+    }
+   },
+   "line": "5:w:2400/0/796:1679/0/0:39:35:7:3:2523"
+  },
+  {
+   "seed": 6,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "kite",
+    "giant",
+    "frost",
+    "turtle",
+    "giant",
+    "shield",
+    "mage",
+    "swordsman"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "kite",
+    "frost",
+    "healer",
+    "swordsman",
+    "scout",
+    "kite"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2296,
+     0,
+     306
+    ],
+    [
+     2400,
+     155,
+     243
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    36
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    5,
+    4
+   ],
+   "steps": 2401,
+   "sig": "6a2c5eab",
+   "spawned": {
+    "player": {
+     "swordsman": 4,
+     "mage": 6,
+     "giant": 6,
+     "kite": 6,
+     "frost": 5,
+     "turtle": 4,
+     "shield": 2
+    },
+    "enemy": {
+     "kite": 12,
+     "griffon": 6,
+     "scout": 8,
+     "healer": 5,
+     "frost": 3,
+     "swordsman": 2
+    }
+   },
+   "line": "6:l:2296/0/306:2400/155/243:33:36:2:2:2401"
+  },
+  {
+   "seed": 7,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "griffon",
+    "healer",
+    "turtle",
+    "scout",
+    "frost",
+    "frost",
+    "griffon"
+   ],
+   "deckB": [
+    "griffon",
+    "scout",
+    "mage",
+    "giant",
+    "shield",
+    "kite",
+    "archer",
+    "healer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2344,
+     0,
+     0
+    ],
+    [
+     2400,
+     822,
+     580
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    38
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    3,
+    7
+   ],
+   "steps": 2401,
+   "sig": "266d5937",
+   "spawned": {
+    "player": {
+     "griffon": 11,
+     "scout": 5,
+     "healer": 5,
+     "frost": 8,
+     "turtle": 4
+    },
+    "enemy": {
+     "scout": 6,
+     "kite": 6,
+     "archer": 5,
+     "mage": 6,
+     "shield": 5,
+     "healer": 4,
+     "griffon": 3,
+     "giant": 3
+    }
+   },
+   "line": "7:l:2344/0/0:2400/822/580:33:38:3:1:2401"
+  },
+  {
+   "seed": 8,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "kite",
+    "swordsman",
+    "griffon",
+    "scout",
+    "kite",
+    "giant",
+    "frost",
+    "griffon"
+   ],
+   "deckB": [
+    "healer",
+    "mage",
+    "charger",
+    "turtle",
+    "scout",
+    "mage",
+    "frost",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2288,
+     569,
+     0
+    ],
+    [
+     2400,
+     814,
+     396
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    33
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    2,
+    7
+   ],
+   "steps": 2401,
+   "sig": "7132f2cc",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "griffon": 9,
+     "frost": 6,
+     "swordsman": 5,
+     "giant": 5,
+     "kite": 7
+    },
+    "enemy": {
+     "turtle": 4,
+     "charger": 4,
+     "frost": 6,
+     "giant": 3,
+     "healer": 2,
+     "mage": 10,
+     "scout": 4
+    }
+   },
+   "line": "8:l:2288/569/0:2400/814/396:38:33:3:3:2401"
+  },
+  {
+   "seed": 9,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "kite",
+    "mage",
+    "frost",
+    "swordsman",
+    "charger",
+    "kite",
+    "charger",
+    "healer"
+   ],
+   "deckB": [
+    "giant",
+    "frost",
+    "swordsman",
+    "scout",
+    "healer",
+    "turtle",
+    "scout",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     1418,
+     0,
+     0
+    ],
+    [
+     2400,
+     682,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": true,
+   "seconds": 138.4,
+   "spawnedCards": [
+    41,
+    43
+   ],
+   "merges": [
+    2,
+    1
+   ],
+   "unitsLeft": [
+    2,
+    10
+   ],
+   "steps": 2768,
+   "sig": "b5fd28d0",
+   "spawned": {
+    "player": {
+     "kite": 12,
+     "swordsman": 6,
+     "charger": 8,
+     "mage": 6,
+     "frost": 5,
+     "healer": 4
+    },
+    "enemy": {
+     "mage": 7,
+     "healer": 5,
+     "frost": 6,
+     "scout": 11,
+     "turtle": 5,
+     "swordsman": 4,
+     "giant": 5
+    }
+   },
+   "line": "9:l:1418/0/0:2400/682/0:41:43:2:1:2768"
+  },
+  {
+   "seed": 10,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "frost",
+    "giant",
+    "griffon",
+    "charger",
+    "charger",
+    "mage",
+    "giant",
+    "griffon"
+   ],
+   "deckB": [
+    "scout",
+    "charger",
+    "swordsman",
+    "mage",
+    "archer",
+    "charger",
+    "giant",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     773,
+     0,
+     0
+    ],
+    [
+     2400,
+     190,
+     542
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    37
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    7,
+    5
+   ],
+   "steps": 2401,
+   "sig": "0a08c821",
+   "spawned": {
+    "player": {
+     "mage": 4,
+     "charger": 8,
+     "frost": 6,
+     "giant": 9,
+     "griffon": 8
+    },
+    "enemy": {
+     "mage": 7,
+     "charger": 10,
+     "archer": 6,
+     "scout": 4,
+     "griffon": 5,
+     "swordsman": 2,
+     "giant": 3
+    }
+   },
+   "line": "10:l:773/0/0:2400/190/542:35:37:2:2:2401"
+  },
+  {
+   "seed": 11,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "kite",
+    "scout",
+    "swordsman",
+    "shield",
+    "turtle",
+    "turtle",
+    "mage"
+   ],
+   "deckB": [
+    "shield",
+    "frost",
+    "mage",
+    "archer",
+    "archer",
+    "turtle",
+    "mage",
+    "kite"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     1000
+    ],
+    [
+     2400,
+     848,
+     944
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 83.35,
+   "spawnedCards": [
+    22,
+    22
+   ],
+   "merges": [
+    0,
+    6
+   ],
+   "unitsLeft": [
+    0,
+    8
+   ],
+   "steps": 1667,
+   "sig": "d426cf3d",
+   "spawned": {
+    "player": {
+     "shield": 3,
+     "scout": 6,
+     "turtle": 6,
+     "mage": 3,
+     "kite": 2,
+     "swordsman": 2
+    },
+    "enemy": {
+     "mage": 7,
+     "kite": 4,
+     "archer": 4,
+     "shield": 4,
+     "turtle": 2,
+     "frost": 1
+    }
+   },
+   "line": "11:l:0/0/1000:2400/848/944:22:22:0:6:1667"
+  },
+  {
+   "seed": 12,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "healer",
+    "giant",
+    "swordsman",
+    "shield",
+    "turtle",
+    "frost",
+    "mage"
+   ],
+   "deckB": [
+    "turtle",
+    "griffon",
+    "giant",
+    "frost",
+    "mage",
+    "scout",
+    "turtle",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     890,
+     611
+    ],
+    [
+     2290,
+     273,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    34
+   ],
+   "merges": [
+    2,
+    1
+   ],
+   "unitsLeft": [
+    11,
+    4
+   ],
+   "steps": 2401,
+   "sig": "3a9a5293",
+   "spawned": {
+    "player": {
+     "swordsman": 5,
+     "turtle": 4,
+     "mage": 5,
+     "healer": 5,
+     "frost": 4,
+     "shield": 4,
+     "giant": 6
+    },
+    "enemy": {
+     "mage": 5,
+     "scout": 10,
+     "turtle": 6,
+     "griffon": 6,
+     "frost": 4,
+     "giant": 3
+    }
+   },
+   "line": "12:w:2400/890/611:2290/273/0:33:34:2:1:2401"
+  },
+  {
+   "seed": 13,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "griffon",
+    "turtle",
+    "charger",
+    "turtle",
+    "griffon",
+    "mage",
+    "kite"
+   ],
+   "deckB": [
+    "scout",
+    "mage",
+    "shield",
+    "giant",
+    "scout",
+    "swordsman",
+    "charger",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1608,
+     0,
+     795
+    ],
+    [
+     2400,
+     153,
+     396
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    31,
+    36
+   ],
+   "merges": [
+    4,
+    0
+   ],
+   "unitsLeft": [
+    7,
+    4
+   ],
+   "steps": 2401,
+   "sig": "4a79feb0",
+   "spawned": {
+    "player": {
+     "charger": 5,
+     "turtle": 7,
+     "giant": 3,
+     "mage": 4,
+     "griffon": 8,
+     "kite": 4
+    },
+    "enemy": {
+     "giant": 6,
+     "griffon": 5,
+     "charger": 4,
+     "mage": 5,
+     "shield": 5,
+     "scout": 9,
+     "swordsman": 2
+    }
+   },
+   "line": "13:l:1608/0/795:2400/153/396:31:36:4:0:2401"
+  },
+  {
+   "seed": 14,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "kite",
+    "scout",
+    "griffon",
+    "frost",
+    "charger",
+    "archer",
+    "shield"
+   ],
+   "deckB": [
+    "healer",
+    "archer",
+    "charger",
+    "griffon",
+    "swordsman",
+    "healer",
+    "frost",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     1745,
+     0,
+     7
+    ],
+    [
+     1990,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 172.75,
+   "spawnedCards": [
+    50,
+    54
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    3,
+    3
+   ],
+   "steps": 3455,
+   "sig": "3a71beda",
+   "spawned": {
+    "player": {
+     "frost": 8,
+     "scout": 5,
+     "kite": 8,
+     "shield": 4,
+     "griffon": 7,
+     "charger": 6,
+     "healer": 5,
+     "archer": 7
+    },
+    "enemy": {
+     "frost": 7,
+     "griffon": 6,
+     "charger": 7,
+     "healer": 13,
+     "scout": 8,
+     "swordsman": 6,
+     "archer": 7
+    }
+   },
+   "line": "14:w:1745/0/7:1990/0/0:50:54:2:3:3455"
+  },
+  {
+   "seed": 15,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "turtle",
+    "mage",
+    "frost",
+    "charger",
+    "healer",
+    "scout",
+    "giant"
+   ],
+   "deckB": [
+    "charger",
+    "turtle",
+    "griffon",
+    "frost",
+    "turtle",
+    "giant",
+    "giant",
+    "shield"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     1000,
+     1000
+    ],
+    [
+     0,
+     0,
+     1000
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 71.7,
+   "spawnedCards": [
+    20,
+    16
+   ],
+   "merges": [
+    5,
+    1
+   ],
+   "unitsLeft": [
+    13,
+    1
+   ],
+   "steps": 1434,
+   "sig": "803bd958",
+   "spawned": {
+    "player": {
+     "mage": 6,
+     "frost": 3,
+     "scout": 4,
+     "turtle": 2,
+     "healer": 3,
+     "giant": 2
+    },
+    "enemy": {
+     "griffon": 3,
+     "shield": 2,
+     "turtle": 3,
+     "giant": 4,
+     "frost": 2,
+     "charger": 2
+    }
+   },
+   "line": "15:w:2400/1000/1000:0/0/1000:20:16:5:1:1434"
+  },
+  {
+   "seed": 16,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "charger",
+    "kite",
+    "giant",
+    "scout",
+    "healer",
+    "giant",
+    "swordsman",
+    "turtle"
+   ],
+   "deckB": [
+    "scout",
+    "turtle",
+    "mage",
+    "shield",
+    "charger",
+    "swordsman",
+    "charger",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     1000
+    ],
+    [
+     2400,
+     1000,
+     1000
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 89.75,
+   "spawnedCards": [
+    25,
+    23
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    8,
+    6
+   ],
+   "steps": 1795,
+   "sig": "9a9b1b53",
+   "spawned": {
+    "player": {
+     "charger": 4,
+     "turtle": 2,
+     "healer": 4,
+     "scout": 4,
+     "kite": 5,
+     "giant": 5,
+     "swordsman": 1
+    },
+    "enemy": {
+     "turtle": 3,
+     "scout": 4,
+     "giant": 3,
+     "mage": 4,
+     "shield": 2,
+     "swordsman": 2,
+     "charger": 5
+    }
+   },
+   "line": "16:l:0/0/1000:2400/1000/1000:25:23:2:3:1795"
+  },
+  {
+   "seed": 17,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "healer",
+    "frost",
+    "swordsman",
+    "kite",
+    "shield",
+    "frost",
+    "turtle"
+   ],
+   "deckB": [
+    "shield",
+    "charger",
+    "archer",
+    "mage",
+    "kite",
+    "healer",
+    "archer",
+    "shield"
+   ],
+   "result": "draw",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     501,
+     265
+    ],
+    [
+     2400,
+     518,
+     302
+    ]
+   ],
+   "broke": [
+    0,
+    0
+   ],
+   "overtime": true,
+   "seconds": 180.1,
+   "spawnedCards": [
+    50,
+    53
+   ],
+   "merges": [
+    4,
+    8
+   ],
+   "unitsLeft": [
+    4,
+    2
+   ],
+   "steps": 3602,
+   "sig": "00b18840",
+   "spawned": {
+    "player": {
+     "frost": 15,
+     "swordsman": 8,
+     "shield": 7,
+     "turtle": 6,
+     "kite": 5,
+     "mage": 6,
+     "healer": 3
+    },
+    "enemy": {
+     "archer": 17,
+     "charger": 7,
+     "mage": 7,
+     "shield": 12,
+     "healer": 5,
+     "kite": 5
+    }
+   },
+   "line": "17:d:2400/501/265:2400/518/302:50:53:4:8:3602"
+  },
+  {
+   "seed": 18,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "frost",
+    "giant",
+    "healer",
+    "scout",
+    "mage",
+    "scout",
+    "frost",
+    "archer"
+   ],
+   "deckB": [
+    "frost",
+    "mage",
+    "archer",
+    "swordsman",
+    "griffon",
+    "shield",
+    "shield",
+    "turtle"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     7,
+     865
+    ],
+    [
+     2290,
+     0,
+     622
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    32
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    2,
+    7
+   ],
+   "steps": 2401,
+   "sig": "48bc5e98",
+   "spawned": {
+    "player": {
+     "giant": 5,
+     "healer": 4,
+     "scout": 8,
+     "archer": 6,
+     "frost": 10,
+     "mage": 4
+    },
+    "enemy": {
+     "archer": 4,
+     "shield": 7,
+     "griffon": 5,
+     "frost": 5,
+     "swordsman": 4,
+     "mage": 4,
+     "turtle": 3
+    }
+   },
+   "line": "18:w:2400/7/865:2290/0/622:37:32:2:2:2401"
+  },
+  {
+   "seed": 19,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "turtle",
+    "griffon",
+    "mage",
+    "archer",
+    "griffon",
+    "shield",
+    "kite",
+    "healer"
+   ],
+   "deckB": [
+    "scout",
+    "mage",
+    "scout",
+    "turtle",
+    "kite",
+    "giant",
+    "archer",
+    "healer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     678,
+     0,
+     12
+    ],
+    [
+     2400,
+     1000,
+     880
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    38
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    6,
+    7
+   ],
+   "steps": 2401,
+   "sig": "357a9903",
+   "spawned": {
+    "player": {
+     "healer": 4,
+     "turtle": 4,
+     "shield": 5,
+     "griffon": 9,
+     "kite": 4,
+     "archer": 3,
+     "mage": 4
+    },
+    "enemy": {
+     "archer": 7,
+     "mage": 5,
+     "healer": 4,
+     "turtle": 4,
+     "scout": 11,
+     "kite": 5,
+     "giant": 2
+    }
+   },
+   "line": "19:l:678/0/12:2400/1000/880:33:38:2:2:2401"
+  },
+  {
+   "seed": 20,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "swordsman",
+    "griffon",
+    "mage",
+    "shield",
+    "scout",
+    "giant",
+    "mage"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "mage",
+    "archer",
+    "griffon",
+    "healer",
+    "charger",
+    "shield"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     1000,
+     925
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 116.45,
+   "spawnedCards": [
+    35,
+    32
+   ],
+   "merges": [
+    5,
+    0
+   ],
+   "unitsLeft": [
+    9,
+    2
+   ],
+   "steps": 2329,
+   "sig": "3adadd09",
+   "spawned": {
+    "player": {
+     "giant": 5,
+     "scout": 6,
+     "mage": 10,
+     "healer": 3,
+     "griffon": 4,
+     "swordsman": 4,
+     "shield": 3
+    },
+    "enemy": {
+     "shield": 4,
+     "griffon": 6,
+     "charger": 4,
+     "giant": 3,
+     "archer": 4,
+     "mage": 4,
+     "healer": 4,
+     "swordsman": 3
+    }
+   },
+   "line": "20:w:2400/1000/925:0/0/0:35:32:5:0:2329"
+  },
+  {
+   "seed": 21,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "frost",
+    "healer",
+    "shield",
+    "kite",
+    "swordsman",
+    "griffon",
+    "mage"
+   ],
+   "deckB": [
+    "turtle",
+    "scout",
+    "griffon",
+    "healer",
+    "scout",
+    "turtle",
+    "giant",
+    "frost"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2180,
+     0,
+     910
+    ],
+    [
+     0,
+     0,
+     492
+    ]
+   ],
+   "broke": [
+    3,
+    1
+   ],
+   "overtime": false,
+   "seconds": 94.85,
+   "spawnedCards": [
+    27,
+    26
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    9,
+    1
+   ],
+   "steps": 1897,
+   "sig": "fba1cede",
+   "spawned": {
+    "player": {
+     "healer": 3,
+     "mage": 5,
+     "griffon": 3,
+     "frost": 4,
+     "swordsman": 5,
+     "kite": 4,
+     "shield": 3
+    },
+    "enemy": {
+     "scout": 9,
+     "frost": 4,
+     "giant": 3,
+     "healer": 2,
+     "griffon": 3,
+     "turtle": 5
+    }
+   },
+   "line": "21:w:2180/0/910:0/0/492:27:26:3:1:1897"
+  },
+  {
+   "seed": 22,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "kite",
+    "scout",
+    "kite",
+    "healer",
+    "charger",
+    "healer",
+    "griffon",
+    "charger"
+   ],
+   "deckB": [
+    "healer",
+    "griffon",
+    "scout",
+    "kite",
+    "kite",
+    "griffon",
+    "scout",
+    "healer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2344,
+     578,
+     0
+    ],
+    [
+     2400,
+     475,
+     62
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    4,
+    4
+   ],
+   "unitsLeft": [
+    1,
+    7
+   ],
+   "steps": 2401,
+   "sig": "e3c3c513",
+   "spawned": {
+    "player": {
+     "kite": 10,
+     "charger": 9,
+     "scout": 3,
+     "griffon": 6,
+     "healer": 8
+    },
+    "enemy": {
+     "healer": 5,
+     "scout": 11,
+     "kite": 11,
+     "griffon": 9
+    }
+   },
+   "line": "22:l:2344/578/0:2400/475/62:36:36:4:4:2401"
+  },
+  {
+   "seed": 23,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "frost",
+    "archer",
+    "healer",
+    "turtle",
+    "swordsman",
+    "shield",
+    "scout"
+   ],
+   "deckB": [
+    "shield",
+    "turtle",
+    "swordsman",
+    "kite",
+    "mage",
+    "charger",
+    "mage",
+    "charger"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     950
+    ],
+    [
+     2400,
+     623,
+     198
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": true,
+   "seconds": 161,
+   "spawnedCards": [
+    46,
+    42
+   ],
+   "merges": [
+    2,
+    7
+   ],
+   "unitsLeft": [
+    5,
+    3
+   ],
+   "steps": 3220,
+   "sig": "cbefc6b1",
+   "spawned": {
+    "player": {
+     "turtle": 7,
+     "archer": 5,
+     "frost": 6,
+     "healer": 12,
+     "swordsman": 4,
+     "scout": 6,
+     "shield": 6
+    },
+    "enemy": {
+     "turtle": 7,
+     "mage": 14,
+     "shield": 4,
+     "swordsman": 6,
+     "charger": 8,
+     "kite": 3
+    }
+   },
+   "line": "23:l:2400/0/950:2400/623/198:46:42:2:7:3220"
+  },
+  {
+   "seed": 24,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "shield",
+    "giant",
+    "swordsman",
+    "shield",
+    "mage",
+    "archer",
+    "swordsman"
+   ],
+   "deckB": [
+    "archer",
+    "frost",
+    "healer",
+    "kite",
+    "griffon",
+    "archer",
+    "griffon",
+    "turtle"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     1216,
+     0,
+     0
+    ],
+    [
+     2400,
+     452,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": true,
+   "seconds": 132.7,
+   "spawnedCards": [
+    38,
+    39
+   ],
+   "merges": [
+    4,
+    5
+   ],
+   "unitsLeft": [
+    3,
+    7
+   ],
+   "steps": 2654,
+   "sig": "cea656f6",
+   "spawned": {
+    "player": {
+     "archer": 8,
+     "griffon": 4,
+     "shield": 10,
+     "swordsman": 8,
+     "giant": 4,
+     "mage": 4
+    },
+    "enemy": {
+     "griffon": 11,
+     "frost": 5,
+     "healer": 5,
+     "turtle": 3,
+     "archer": 10,
+     "kite": 5
+    }
+   },
+   "line": "24:l:1216/0/0:2400/452/0:38:39:4:5:2654"
+  },
+  {
+   "seed": 25,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "kite",
+    "swordsman",
+    "archer",
+    "charger",
+    "turtle",
+    "archer",
+    "kite"
+   ],
+   "deckB": [
+    "turtle",
+    "frost",
+    "frost",
+    "charger",
+    "griffon",
+    "kite",
+    "griffon",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     362
+    ],
+    [
+     1728,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 153.9,
+   "spawnedCards": [
+    45,
+    43
+   ],
+   "merges": [
+    7,
+    5
+   ],
+   "unitsLeft": [
+    6,
+    3
+   ],
+   "steps": 3078,
+   "sig": "d7f7a7f9",
+   "spawned": {
+    "player": {
+     "archer": 11,
+     "charger": 6,
+     "kite": 13,
+     "swordsman": 5,
+     "turtle": 5,
+     "mage": 5
+    },
+    "enemy": {
+     "healer": 6,
+     "charger": 5,
+     "griffon": 11,
+     "frost": 12,
+     "kite": 5,
+     "turtle": 4
+    }
+   },
+   "line": "25:w:2400/0/362:1728/0/0:45:43:7:5:3078"
+  },
+  {
+   "seed": 26,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "scout",
+    "mage",
+    "healer",
+    "archer",
+    "giant",
+    "swordsman",
+    "kite"
+   ],
+   "deckB": [
+    "turtle",
+    "healer",
+    "mage",
+    "kite",
+    "giant",
+    "swordsman",
+    "griffon",
+    "mage"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     5
+    ],
+    [
+     2400,
+     1000,
+     670
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    36
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    6,
+    2
+   ],
+   "steps": 2401,
+   "sig": "902f8668",
+   "spawned": {
+    "player": {
+     "giant": 3,
+     "archer": 11,
+     "swordsman": 5,
+     "kite": 5,
+     "mage": 5,
+     "scout": 5,
+     "healer": 5
+    },
+    "enemy": {
+     "mage": 11,
+     "kite": 6,
+     "giant": 4,
+     "healer": 5,
+     "griffon": 4,
+     "turtle": 2,
+     "swordsman": 4
+    }
+   },
+   "line": "26:l:2400/0/5:2400/1000/670:39:36:3:3:2401"
+  },
+  {
+   "seed": 27,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "turtle",
+    "archer",
+    "turtle",
+    "swordsman",
+    "giant",
+    "frost",
+    "charger"
+   ],
+   "deckB": [
+    "turtle",
+    "kite",
+    "shield",
+    "scout",
+    "frost",
+    "giant",
+    "giant",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     334
+    ],
+    [
+     2400,
+     75,
+     200
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    32,
+    34
+   ],
+   "merges": [
+    0,
+    4
+   ],
+   "unitsLeft": [
+    4,
+    6
+   ],
+   "steps": 2401,
+   "sig": "3df3dcbc",
+   "spawned": {
+    "player": {
+     "turtle": 6,
+     "mage": 4,
+     "swordsman": 3,
+     "giant": 6,
+     "archer": 5,
+     "frost": 5,
+     "charger": 3
+    },
+    "enemy": {
+     "frost": 6,
+     "turtle": 4,
+     "giant": 8,
+     "shield": 3,
+     "kite": 5,
+     "scout": 8
+    }
+   },
+   "line": "27:l:2400/0/334:2400/75/200:32:34:0:4:2401"
+  },
+  {
+   "seed": 28,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "kite",
+    "shield",
+    "charger",
+    "swordsman",
+    "shield",
+    "swordsman",
+    "turtle"
+   ],
+   "deckB": [
+    "kite",
+    "charger",
+    "frost",
+    "griffon",
+    "scout",
+    "shield",
+    "giant",
+    "shield"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2290,
+     271,
+     0
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    36
+   ],
+   "merges": [
+    4,
+    3
+   ],
+   "unitsLeft": [
+    6,
+    7
+   ],
+   "steps": 2401,
+   "sig": "1527a81d",
+   "spawned": {
+    "player": {
+     "turtle": 4,
+     "shield": 8,
+     "kite": 5,
+     "swordsman": 9,
+     "mage": 4,
+     "charger": 3
+    },
+    "enemy": {
+     "shield": 10,
+     "charger": 3,
+     "scout": 6,
+     "giant": 3,
+     "kite": 5,
+     "griffon": 5,
+     "frost": 4
+    }
+   },
+   "line": "28:w:2290/271/0:2400/0/0:33:36:4:3:2401"
+  },
+  {
+   "seed": 29,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "healer",
+    "healer",
+    "giant",
+    "kite",
+    "turtle",
+    "turtle",
+    "mage"
+   ],
+   "deckB": [
+    "archer",
+    "kite",
+    "swordsman",
+    "turtle",
+    "griffon",
+    "healer",
+    "charger",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     1000,
+     421
+    ],
+    [
+     0,
+     1000,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 59.85,
+   "spawnedCards": [
+    16,
+    16
+   ],
+   "merges": [
+    4,
+    1
+   ],
+   "unitsLeft": [
+    9,
+    2
+   ],
+   "steps": 1197,
+   "sig": "3e593a05",
+   "spawned": {
+    "player": {
+     "healer": 5,
+     "griffon": 2,
+     "giant": 3,
+     "kite": 3,
+     "mage": 2,
+     "turtle": 1
+    },
+    "enemy": {
+     "charger": 1,
+     "swordsman": 2,
+     "healer": 3,
+     "turtle": 2,
+     "griffon": 2,
+     "kite": 3,
+     "archer": 2,
+     "giant": 1
+    }
+   },
+   "line": "29:w:2400/1000/421:0/1000/0:16:16:4:1:1197"
+  },
+  {
+   "seed": 30,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "turtle",
+    "shield",
+    "shield",
+    "giant",
+    "swordsman",
+    "griffon",
+    "mage",
+    "griffon"
+   ],
+   "deckB": [
+    "archer",
+    "griffon",
+    "healer",
+    "swordsman",
+    "griffon",
+    "swordsman",
+    "shield",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     886,
+     0
+    ],
+    [
+     2400,
+     1000,
+     761
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 85,
+   "spawnedCards": [
+    20,
+    25
+   ],
+   "merges": [
+    3,
+    5
+   ],
+   "unitsLeft": [
+    2,
+    5
+   ],
+   "steps": 1700,
+   "sig": "d9ea7fd7",
+   "spawned": {
+    "player": {
+     "turtle": 4,
+     "griffon": 5,
+     "shield": 5,
+     "mage": 3,
+     "giant": 2,
+     "swordsman": 1
+    },
+    "enemy": {
+     "shield": 3,
+     "swordsman": 7,
+     "griffon": 6,
+     "archer": 5,
+     "healer": 4
+    }
+   },
+   "line": "30:l:0/886/0:2400/1000/761:20:25:3:5:1700"
+  },
+  {
+   "seed": 31,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "griffon",
+    "mage",
+    "charger",
+    "giant",
+    "scout",
+    "griffon",
+    "archer"
+   ],
+   "deckB": [
+    "mage",
+    "healer",
+    "turtle",
+    "mage",
+    "healer",
+    "archer",
+    "kite",
+    "giant"
+   ],
+   "result": "draw",
+   "reason": "overtime",
+   "hp": [
+    [
+     749,
+     0,
+     934
+    ],
+    [
+     2400,
+     0,
+     965
+    ]
+   ],
+   "broke": [
+    1,
+    1
+   ],
+   "overtime": true,
+   "seconds": 180.1,
+   "spawnedCards": [
+    55,
+    54
+   ],
+   "merges": [
+    4,
+    9
+   ],
+   "unitsLeft": [
+    4,
+    3
+   ],
+   "steps": 3602,
+   "sig": "f6f6993e",
+   "spawned": {
+    "player": {
+     "mage": 6,
+     "griffon": 14,
+     "archer": 14,
+     "charger": 8,
+     "scout": 8,
+     "giant": 5
+    },
+    "enemy": {
+     "mage": 16,
+     "healer": 12,
+     "archer": 8,
+     "kite": 8,
+     "turtle": 5,
+     "giant": 5
+    }
+   },
+   "line": "31:d:749/0/934:2400/0/965:55:54:4:9:3602"
+  },
+  {
+   "seed": 32,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "griffon",
+    "healer",
+    "charger",
+    "turtle",
+    "healer",
+    "shield",
+    "archer"
+   ],
+   "deckB": [
+    "scout",
+    "mage",
+    "turtle",
+    "griffon",
+    "giant",
+    "charger",
+    "kite",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2070,
+     0,
+     0
+    ],
+    [
+     2400,
+     694,
+     1000
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    35
+   ],
+   "merges": [
+    6,
+    0
+   ],
+   "unitsLeft": [
+    7,
+    3
+   ],
+   "steps": 2401,
+   "sig": "a801c137",
+   "spawned": {
+    "player": {
+     "turtle": 4,
+     "griffon": 6,
+     "charger": 4,
+     "archer": 9,
+     "healer": 7,
+     "shield": 3
+    },
+    "enemy": {
+     "kite": 6,
+     "scout": 9,
+     "turtle": 5,
+     "mage": 5,
+     "giant": 4,
+     "griffon": 3,
+     "charger": 3
+    }
+   },
+   "line": "32:l:2070/0/0:2400/694/1000:33:35:6:0:2401"
+  },
+  {
+   "seed": 33,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "frost",
+    "giant",
+    "kite",
+    "swordsman",
+    "archer",
+    "turtle",
+    "frost"
+   ],
+   "deckB": [
+    "healer",
+    "turtle",
+    "archer",
+    "scout",
+    "healer",
+    "shield",
+    "charger",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     1000,
+     700
+    ],
+    [
+     2400,
+     0,
+     406
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    35
+   ],
+   "merges": [
+    6,
+    2
+   ],
+   "unitsLeft": [
+    5,
+    7
+   ],
+   "steps": 2401,
+   "sig": "741d4f66",
+   "spawned": {
+    "player": {
+     "healer": 4,
+     "swordsman": 5,
+     "turtle": 4,
+     "frost": 9,
+     "archer": 4,
+     "giant": 5,
+     "kite": 4
+    },
+    "enemy": {
+     "archer": 4,
+     "scout": 10,
+     "healer": 9,
+     "charger": 5,
+     "shield": 4,
+     "turtle": 3
+    }
+   },
+   "line": "33:w:2400/1000/700:2400/0/406:35:35:6:2:2401"
+  },
+  {
+   "seed": 34,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "turtle",
+    "shield",
+    "healer",
+    "giant",
+    "charger",
+    "frost",
+    "kite",
+    "swordsman"
+   ],
+   "deckB": [
+    "scout",
+    "shield",
+    "griffon",
+    "kite",
+    "healer",
+    "archer",
+    "frost",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     910
+    ],
+    [
+     2400,
+     0,
+     1000
+    ]
+   ],
+   "broke": [
+    1,
+    3
+   ],
+   "overtime": false,
+   "seconds": 87.85,
+   "spawnedCards": [
+    23,
+    27
+   ],
+   "merges": [
+    1,
+    3
+   ],
+   "unitsLeft": [
+    1,
+    11
+   ],
+   "steps": 1757,
+   "sig": "45f22055",
+   "spawned": {
+    "player": {
+     "charger": 5,
+     "giant": 3,
+     "kite": 3,
+     "swordsman": 3,
+     "shield": 1,
+     "frost": 4,
+     "healer": 2,
+     "turtle": 2
+    },
+    "enemy": {
+     "scout": 5,
+     "healer": 4,
+     "archer": 5,
+     "kite": 3,
+     "frost": 4,
+     "giant": 2,
+     "shield": 3,
+     "griffon": 1
+    }
+   },
+   "line": "34:l:0/0/910:2400/0/1000:23:27:1:3:1757"
+  },
+  {
+   "seed": 35,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "shield",
+    "healer",
+    "kite",
+    "shield",
+    "scout",
+    "charger",
+    "healer"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "kite",
+    "giant",
+    "turtle",
+    "mage",
+    "archer",
+    "shield"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2180,
+     763,
+     0
+    ],
+    [
+     2400,
+     730,
+     137
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    36
+   ],
+   "merges": [
+    1,
+    2
+   ],
+   "unitsLeft": [
+    5,
+    9
+   ],
+   "steps": 2401,
+   "sig": "f58f3a15",
+   "spawned": {
+    "player": {
+     "healer": 9,
+     "kite": 5,
+     "scout": 12,
+     "charger": 4,
+     "shield": 5
+    },
+    "enemy": {
+     "giant": 8,
+     "archer": 7,
+     "mage": 6,
+     "swordsman": 5,
+     "kite": 3,
+     "turtle": 3,
+     "shield": 4
+    }
+   },
+   "line": "35:l:2180/763/0:2400/730/137:35:36:1:2:2401"
+  },
+  {
+   "seed": 36,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "kite",
+    "frost",
+    "archer",
+    "charger",
+    "turtle",
+    "mage",
+    "kite",
+    "shield"
+   ],
+   "deckB": [
+    "swordsman",
+    "frost",
+    "turtle",
+    "frost",
+    "scout",
+    "griffon",
+    "swordsman",
+    "mage"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     835,
+     608
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    32,
+    35
+   ],
+   "merges": [
+    1,
+    3
+   ],
+   "unitsLeft": [
+    5,
+    5
+   ],
+   "steps": 2401,
+   "sig": "22525f15",
+   "spawned": {
+    "player": {
+     "frost": 6,
+     "turtle": 4,
+     "charger": 5,
+     "archer": 3,
+     "mage": 5,
+     "shield": 3,
+     "kite": 6
+    },
+    "enemy": {
+     "scout": 6,
+     "turtle": 2,
+     "frost": 11,
+     "mage": 4,
+     "griffon": 4,
+     "swordsman": 8
+    }
+   },
+   "line": "36:w:2400/835/608:2400/0/0:32:35:1:3:2401"
+  },
+  {
+   "seed": 37,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "frost",
+    "mage",
+    "healer",
+    "turtle",
+    "archer",
+    "griffon",
+    "turtle"
+   ],
+   "deckB": [
+    "kite",
+    "swordsman",
+    "frost",
+    "archer",
+    "shield",
+    "charger",
+    "scout",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1524,
+     0,
+     38
+    ],
+    [
+     2400,
+     890,
+     895
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    31,
+    37
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    8,
+    2
+   ],
+   "steps": 2401,
+   "sig": "923d1bd2",
+   "spawned": {
+    "player": {
+     "griffon": 5,
+     "turtle": 8,
+     "giant": 3,
+     "archer": 4,
+     "mage": 4,
+     "frost": 5,
+     "healer": 2
+    },
+    "enemy": {
+     "shield": 5,
+     "scout": 4,
+     "frost": 6,
+     "kite": 6,
+     "archer": 5,
+     "swordsman": 4,
+     "charger": 4,
+     "giant": 3
+    }
+   },
+   "line": "37:l:1524/0/38:2400/890/895:31:37:3:3:2401"
+  },
+  {
+   "seed": 38,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "mage",
+    "frost",
+    "healer",
+    "archer",
+    "swordsman",
+    "kite",
+    "shield"
+   ],
+   "deckB": [
+    "griffon",
+    "scout",
+    "swordsman",
+    "giant",
+    "shield",
+    "healer",
+    "giant",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     280,
+     896
+    ],
+    [
+     0,
+     888,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 67.25,
+   "spawnedCards": [
+    19,
+    20
+   ],
+   "merges": [
+    4,
+    0
+   ],
+   "unitsLeft": [
+    11,
+    4
+   ],
+   "steps": 1345,
+   "sig": "8fd474de",
+   "spawned": {
+    "player": {
+     "swordsman": 2,
+     "mage": 3,
+     "shield": 2,
+     "archer": 2,
+     "frost": 3,
+     "kite": 2,
+     "healer": 2,
+     "griffon": 3
+    },
+    "enemy": {
+     "scout": 6,
+     "griffon": 3,
+     "shield": 2,
+     "giant": 5,
+     "healer": 2,
+     "swordsman": 2
+    }
+   },
+   "line": "38:w:2400/280/896:0/888/0:19:20:4:0:1345"
+  },
+  {
+   "seed": 39,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "giant",
+    "frost",
+    "giant",
+    "shield",
+    "kite",
+    "healer",
+    "griffon"
+   ],
+   "deckB": [
+    "swordsman",
+    "kite",
+    "archer",
+    "swordsman",
+    "shield",
+    "healer",
+    "scout",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1378,
+     0,
+     0
+    ],
+    [
+     2400,
+     340,
+     454
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    37
+   ],
+   "merges": [
+    2,
+    4
+   ],
+   "unitsLeft": [
+    8,
+    1
+   ],
+   "steps": 2401,
+   "sig": "2c6cffa6",
+   "spawned": {
+    "player": {
+     "healer": 6,
+     "giant": 7,
+     "mage": 5,
+     "griffon": 5,
+     "kite": 5,
+     "shield": 3,
+     "frost": 4
+    },
+    "enemy": {
+     "archer": 7,
+     "kite": 5,
+     "swordsman": 8,
+     "griffon": 6,
+     "scout": 5,
+     "healer": 4,
+     "shield": 2
+    }
+   },
+   "line": "39:l:1378/0/0:2400/340/454:35:37:2:4:2401"
+  },
+  {
+   "seed": 40,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "charger",
+    "archer",
+    "charger",
+    "frost",
+    "frost",
+    "giant",
+    "turtle",
+    "healer"
+   ],
+   "deckB": [
+    "frost",
+    "griffon",
+    "archer",
+    "swordsman",
+    "turtle",
+    "healer",
+    "shield",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     693,
+     313
+    ],
+    [
+     2400,
+     296,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": true,
+   "seconds": 135.45,
+   "spawnedCards": [
+    38,
+    38
+   ],
+   "merges": [
+    9,
+    3
+   ],
+   "unitsLeft": [
+    10,
+    2
+   ],
+   "steps": 2709,
+   "sig": "2fdf49f4",
+   "spawned": {
+    "player": {
+     "turtle": 5,
+     "giant": 4,
+     "frost": 9,
+     "charger": 10,
+     "archer": 5,
+     "healer": 5
+    },
+    "enemy": {
+     "swordsman": 8,
+     "archer": 4,
+     "frost": 6,
+     "turtle": 5,
+     "griffon": 5,
+     "shield": 6,
+     "healer": 4
+    }
+   },
+   "line": "40:w:2400/693/313:2400/296/0:38:38:9:3:2709"
+  },
+  {
+   "seed": 41,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "kite",
+    "charger",
+    "swordsman",
+    "frost",
+    "healer",
+    "frost",
+    "griffon"
+   ],
+   "deckB": [
+    "griffon",
+    "kite",
+    "kite",
+    "charger",
+    "giant",
+    "shield",
+    "charger",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1514,
+     0,
+     0
+    ],
+    [
+     2400,
+     569,
+     624
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    33
+   ],
+   "merges": [
+    6,
+    6
+   ],
+   "unitsLeft": [
+    4,
+    4
+   ],
+   "steps": 2401,
+   "sig": "4279bec0",
+   "spawned": {
+    "player": {
+     "frost": 12,
+     "charger": 4,
+     "griffon": 5,
+     "kite": 6,
+     "archer": 3,
+     "healer": 2,
+     "swordsman": 4
+    },
+    "enemy": {
+     "giant": 7,
+     "kite": 11,
+     "griffon": 4,
+     "charger": 8,
+     "shield": 3
+    }
+   },
+   "line": "41:l:1514/0/0:2400/569/624:36:33:6:6:2401"
+  },
+  {
+   "seed": 42,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "charger",
+    "griffon",
+    "turtle",
+    "frost",
+    "shield",
+    "mage",
+    "kite",
+    "mage"
+   ],
+   "deckB": [
+    "giant",
+    "shield",
+    "turtle",
+    "mage",
+    "frost",
+    "charger",
+    "frost",
+    "charger"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     1000,
+     1000
+    ],
+    [
+     649,
+     694,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    32,
+    30
+   ],
+   "merges": [
+    5,
+    3
+   ],
+   "unitsLeft": [
+    5,
+    3
+   ],
+   "steps": 2401,
+   "sig": "2f72e23d",
+   "spawned": {
+    "player": {
+     "griffon": 5,
+     "mage": 10,
+     "turtle": 3,
+     "frost": 5,
+     "kite": 4,
+     "charger": 2,
+     "shield": 3
+    },
+    "enemy": {
+     "mage": 2,
+     "frost": 9,
+     "charger": 7,
+     "giant": 2,
+     "turtle": 5,
+     "shield": 5
+    }
+   },
+   "line": "42:w:2400/1000/1000:649/694/0:32:30:5:3:2401"
+  },
+  {
+   "seed": 43,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "charger",
+    "scout",
+    "frost",
+    "kite",
+    "mage",
+    "charger",
+    "turtle",
+    "swordsman"
+   ],
+   "deckB": [
+    "scout",
+    "shield",
+    "giant",
+    "mage",
+    "healer",
+    "archer",
+    "swordsman",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     340,
+     761
+    ],
+    [
+     344,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    38
+   ],
+   "merges": [
+    3,
+    0
+   ],
+   "unitsLeft": [
+    10,
+    3
+   ],
+   "steps": 2401,
+   "sig": "94aa2c2c",
+   "spawned": {
+    "player": {
+     "frost": 5,
+     "scout": 5,
+     "turtle": 5,
+     "kite": 5,
+     "charger": 7,
+     "mage": 4,
+     "swordsman": 2
+    },
+    "enemy": {
+     "archer": 4,
+     "swordsman": 6,
+     "giant": 6,
+     "healer": 5,
+     "scout": 9,
+     "shield": 3,
+     "mage": 5
+    }
+   },
+   "line": "43:w:2400/340/761:344/0/0:33:38:3:0:2401"
+  },
+  {
+   "seed": 44,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "giant",
+    "turtle",
+    "archer",
+    "mage",
+    "swordsman",
+    "turtle",
+    "mage"
+   ],
+   "deckB": [
+    "griffon",
+    "frost",
+    "charger",
+    "mage",
+    "kite",
+    "giant",
+    "griffon",
+    "healer"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     0
+    ],
+    [
+     2400,
+     870,
+     327
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 115.6,
+   "spawnedCards": [
+    30,
+    33
+   ],
+   "merges": [
+    3,
+    6
+   ],
+   "unitsLeft": [
+    4,
+    8
+   ],
+   "steps": 2312,
+   "sig": "c3eda0b3",
+   "spawned": {
+    "player": {
+     "mage": 6,
+     "swordsman": 3,
+     "turtle": 9,
+     "archer": 5,
+     "scout": 4,
+     "giant": 3
+    },
+    "enemy": {
+     "healer": 5,
+     "frost": 5,
+     "griffon": 8,
+     "kite": 4,
+     "giant": 3,
+     "charger": 4,
+     "mage": 4
+    }
+   },
+   "line": "44:l:0/0/0:2400/870/327:30:33:3:6:2312"
+  },
+  {
+   "seed": 45,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "archer",
+    "scout",
+    "swordsman",
+    "frost",
+    "mage",
+    "kite",
+    "mage"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "swordsman",
+    "mage",
+    "swordsman",
+    "charger",
+    "frost",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     705,
+     1000
+    ],
+    [
+     1857,
+     0,
+     200
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    35
+   ],
+   "merges": [
+    4,
+    0
+   ],
+   "unitsLeft": [
+    4,
+    3
+   ],
+   "steps": 2401,
+   "sig": "fc3ed246",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "frost": 5,
+     "mage": 10,
+     "swordsman": 2,
+     "kite": 5,
+     "archer": 4,
+     "giant": 4
+    },
+    "enemy": {
+     "griffon": 4,
+     "mage": 6,
+     "scout": 6,
+     "healer": 6,
+     "swordsman": 6,
+     "charger": 3,
+     "frost": 4
+    }
+   },
+   "line": "45:w:2400/705/1000:1857/0/200:36:35:4:0:2401"
+  },
+  {
+   "seed": 46,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "shield",
+    "griffon",
+    "frost",
+    "scout",
+    "giant",
+    "healer",
+    "swordsman",
+    "griffon"
+   ],
+   "deckB": [
+    "scout",
+    "giant",
+    "kite",
+    "archer",
+    "shield",
+    "charger",
+    "frost",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2290,
+     0,
+     0
+    ],
+    [
+     2400,
+     0,
+     423
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    34,
+    35
+   ],
+   "merges": [
+    3,
+    0
+   ],
+   "unitsLeft": [
+    5,
+    7
+   ],
+   "steps": 2401,
+   "sig": "cd6ec155",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "griffon": 10,
+     "shield": 4,
+     "frost": 4,
+     "swordsman": 2,
+     "giant": 4,
+     "healer": 4
+    },
+    "enemy": {
+     "giant": 4,
+     "kite": 6,
+     "griffon": 5,
+     "frost": 5,
+     "charger": 4,
+     "scout": 4,
+     "archer": 5,
+     "shield": 2
+    }
+   },
+   "line": "46:l:2290/0/0:2400/0/423:34:35:3:0:2401"
+  },
+  {
+   "seed": 47,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "griffon",
+    "charger",
+    "swordsman",
+    "kite",
+    "griffon",
+    "healer",
+    "kite",
+    "shield"
+   ],
+   "deckB": [
+    "archer",
+    "charger",
+    "scout",
+    "mage",
+    "frost",
+    "griffon",
+    "giant",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2288,
+     0,
+     474
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    2,
+    6
+   ],
+   "steps": 2401,
+   "sig": "ee2f81ac",
+   "spawned": {
+    "player": {
+     "kite": 12,
+     "griffon": 9,
+     "charger": 4,
+     "swordsman": 5,
+     "shield": 3,
+     "healer": 3
+    },
+    "enemy": {
+     "scout": 5,
+     "mage": 5,
+     "healer": 5,
+     "frost": 4,
+     "archer": 6,
+     "giant": 4,
+     "charger": 3,
+     "griffon": 4
+    }
+   },
+   "line": "47:w:2288/0/474:2400/0/0:36:36:3:1:2401"
+  },
+  {
+   "seed": 48,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "scout",
+    "frost",
+    "charger",
+    "shield",
+    "kite",
+    "swordsman",
+    "mage"
+   ],
+   "deckB": [
+    "frost",
+    "mage",
+    "mage",
+    "healer",
+    "kite",
+    "giant",
+    "griffon",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     412
+    ],
+    [
+     2400,
+     187,
+     317
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    2,
+    4
+   ],
+   "unitsLeft": [
+    1,
+    6
+   ],
+   "steps": 2401,
+   "sig": "c0e3565c",
+   "spawned": {
+    "player": {
+     "charger": 4,
+     "frost": 5,
+     "scout": 5,
+     "shield": 4,
+     "archer": 5,
+     "kite": 5,
+     "mage": 4,
+     "swordsman": 4
+    },
+    "enemy": {
+     "frost": 5,
+     "kite": 3,
+     "healer": 5,
+     "mage": 11,
+     "giant": 9,
+     "griffon": 3
+    }
+   },
+   "line": "48:l:2400/0/412:2400/187/317:36:36:2:4:2401"
+  },
+  {
+   "seed": 49,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "charger",
+    "archer",
+    "scout",
+    "frost",
+    "turtle",
+    "kite",
+    "griffon"
+   ],
+   "deckB": [
+    "mage",
+    "shield",
+    "charger",
+    "griffon",
+    "shield",
+    "archer",
+    "scout",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     0
+    ],
+    [
+     2400,
+     0,
+     334
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": true,
+   "seconds": 159.35,
+   "spawnedCards": [
+    45,
+    47
+   ],
+   "merges": [
+    2,
+    5
+   ],
+   "unitsLeft": [
+    5,
+    2
+   ],
+   "steps": 3187,
+   "sig": "d983771d",
+   "spawned": {
+    "player": {
+     "charger": 5,
+     "turtle": 7,
+     "scout": 8,
+     "kite": 5,
+     "archer": 6,
+     "mage": 3,
+     "griffon": 5,
+     "frost": 6
+    },
+    "enemy": {
+     "scout": 7,
+     "mage": 7,
+     "shield": 11,
+     "griffon": 6,
+     "swordsman": 5,
+     "archer": 6,
+     "charger": 5
+    }
+   },
+   "line": "49:l:2400/0/0:2400/0/334:45:47:2:5:3187"
+  },
+  {
+   "seed": 50,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "giant",
+    "shield",
+    "mage",
+    "griffon",
+    "turtle",
+    "charger",
+    "giant"
+   ],
+   "deckB": [
+    "scout",
+    "healer",
+    "archer",
+    "turtle",
+    "charger",
+    "turtle",
+    "healer",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1979,
+     0,
+     56
+    ],
+    [
+     2400,
+     538,
+     613
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    34,
+    35
+   ],
+   "merges": [
+    2,
+    5
+   ],
+   "unitsLeft": [
+    10,
+    4
+   ],
+   "steps": 2401,
+   "sig": "21452eeb",
+   "spawned": {
+    "player": {
+     "mage": 6,
+     "charger": 4,
+     "griffon": 5,
+     "scout": 6,
+     "turtle": 5,
+     "giant": 7,
+     "shield": 1
+    },
+    "enemy": {
+     "healer": 7,
+     "scout": 6,
+     "charger": 5,
+     "archer": 5,
+     "turtle": 8,
+     "swordsman": 4
+    }
+   },
+   "line": "50:l:1979/0/56:2400/538/613:34:35:2:5:2401"
+  },
+  {
+   "seed": 51,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "mage",
+    "kite",
+    "turtle",
+    "shield",
+    "shield",
+    "frost",
+    "scout",
+    "swordsman"
+   ],
+   "deckB": [
+    "charger",
+    "giant",
+    "griffon",
+    "giant",
+    "swordsman",
+    "healer",
+    "frost",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     432,
+     886
+    ],
+    [
+     2200,
+     667,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    34,
+    36
+   ],
+   "merges": [
+    2,
+    0
+   ],
+   "unitsLeft": [
+    10,
+    3
+   ],
+   "steps": 2401,
+   "sig": "4700382c",
+   "spawned": {
+    "player": {
+     "frost": 6,
+     "kite": 6,
+     "mage": 4,
+     "shield": 8,
+     "scout": 5,
+     "turtle": 3,
+     "swordsman": 2
+    },
+    "enemy": {
+     "griffon": 6,
+     "charger": 4,
+     "scout": 6,
+     "frost": 4,
+     "swordsman": 5,
+     "giant": 7,
+     "healer": 4
+    }
+   },
+   "line": "51:w:2400/432/886:2200/667/0:34:36:2:0:2401"
+  },
+  {
+   "seed": 52,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "kite",
+    "shield",
+    "griffon",
+    "kite",
+    "shield",
+    "swordsman",
+    "griffon",
+    "mage"
+   ],
+   "deckB": [
+    "shield",
+    "turtle",
+    "swordsman",
+    "frost",
+    "shield",
+    "turtle",
+    "kite",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     470,
+     390
+    ],
+    [
+     63,
+     332,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    32
+   ],
+   "merges": [
+    5,
+    4
+   ],
+   "unitsLeft": [
+    3,
+    4
+   ],
+   "steps": 2401,
+   "sig": "df6424ba",
+   "spawned": {
+    "player": {
+     "shield": 8,
+     "kite": 10,
+     "mage": 3,
+     "griffon": 9,
+     "swordsman": 5
+    },
+    "enemy": {
+     "frost": 6,
+     "turtle": 8,
+     "giant": 3,
+     "kite": 5,
+     "swordsman": 4,
+     "shield": 6
+    }
+   },
+   "line": "52:w:2400/470/390:63/332/0:35:32:5:4:2401"
+  },
+  {
+   "seed": 53,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "giant",
+    "scout",
+    "healer",
+    "turtle",
+    "mage",
+    "giant",
+    "turtle",
+    "kite"
+   ],
+   "deckB": [
+    "swordsman",
+    "shield",
+    "frost",
+    "mage",
+    "healer",
+    "mage",
+    "griffon",
+    "scout"
+   ],
+   "result": "lose",
+   "reason": "tower",
+   "hp": [
+    [
+     0,
+     0,
+     1000
+    ],
+    [
+     2400,
+     560,
+     1000
+    ]
+   ],
+   "broke": [
+    0,
+    3
+   ],
+   "overtime": false,
+   "seconds": 67.85,
+   "spawnedCards": [
+    16,
+    20
+   ],
+   "merges": [
+    0,
+    3
+   ],
+   "unitsLeft": [
+    0,
+    10
+   ],
+   "steps": 1357,
+   "sig": "13bd8b67",
+   "spawned": {
+    "player": {
+     "mage": 3,
+     "giant": 4,
+     "turtle": 3,
+     "kite": 3,
+     "healer": 2,
+     "scout": 1
+    },
+    "enemy": {
+     "scout": 2,
+     "swordsman": 3,
+     "griffon": 3,
+     "mage": 4,
+     "frost": 3,
+     "shield": 3,
+     "healer": 2
+    }
+   },
+   "line": "53:l:0/0/1000:2400/560/1000:16:20:0:3:1357"
+  },
+  {
+   "seed": 54,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "shield",
+    "swordsman",
+    "kite",
+    "archer",
+    "swordsman",
+    "mage",
+    "healer",
+    "shield"
+   ],
+   "deckB": [
+    "charger",
+    "scout",
+    "mage",
+    "charger",
+    "scout",
+    "swordsman",
+    "shield",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     311,
+     523
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 117.35,
+   "spawnedCards": [
+    36,
+    36
+   ],
+   "merges": [
+    6,
+    0
+   ],
+   "unitsLeft": [
+    8,
+    3
+   ],
+   "steps": 2347,
+   "sig": "9d47b46b",
+   "spawned": {
+    "player": {
+     "archer": 5,
+     "kite": 6,
+     "shield": 8,
+     "healer": 4,
+     "mage": 4,
+     "swordsman": 9
+    },
+    "enemy": {
+     "charger": 9,
+     "swordsman": 4,
+     "mage": 6,
+     "scout": 9,
+     "giant": 4,
+     "shield": 4
+    }
+   },
+   "line": "54:w:2400/311/523:0/0/0:36:36:6:0:2347"
+  },
+  {
+   "seed": 55,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "scout",
+    "charger",
+    "frost",
+    "mage",
+    "shield",
+    "frost",
+    "archer",
+    "turtle"
+   ],
+   "deckB": [
+    "griffon",
+    "archer",
+    "frost",
+    "giant",
+    "healer",
+    "swordsman",
+    "charger",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1977,
+     0,
+     0
+    ],
+    [
+     2400,
+     180,
+     760
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    35
+   ],
+   "merges": [
+    3,
+    2
+   ],
+   "unitsLeft": [
+    3,
+    5
+   ],
+   "steps": 2401,
+   "sig": "f53442bf",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "mage": 5,
+     "shield": 3,
+     "frost": 11,
+     "charger": 4,
+     "turtle": 1,
+     "archer": 3
+    },
+    "enemy": {
+     "giant": 7,
+     "frost": 5,
+     "swordsman": 5,
+     "charger": 4,
+     "griffon": 5,
+     "healer": 4,
+     "archer": 5
+    }
+   },
+   "line": "55:l:1977/0/0:2400/180/760:33:35:3:2:2401"
+  },
+  {
+   "seed": 56,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "turtle",
+    "shield",
+    "griffon",
+    "shield",
+    "giant",
+    "charger",
+    "kite"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "archer",
+    "mage",
+    "frost",
+    "giant",
+    "swordsman",
+    "scout"
+   ],
+   "result": "draw",
+   "reason": "overtime",
+   "hp": [
+    [
+     1739,
+     0,
+     197
+    ],
+    [
+     2400,
+     51,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    1
+   ],
+   "overtime": true,
+   "seconds": 180.1,
+   "spawnedCards": [
+    52,
+    60
+   ],
+   "merges": [
+    4,
+    5
+   ],
+   "unitsLeft": [
+    5,
+    9
+   ],
+   "steps": 3602,
+   "sig": "cfa05862",
+   "spawned": {
+    "player": {
+     "kite": 8,
+     "swordsman": 8,
+     "charger": 7,
+     "giant": 3,
+     "griffon": 8,
+     "shield": 13,
+     "turtle": 5
+    },
+    "enemy": {
+     "archer": 11,
+     "giant": 14,
+     "mage": 8,
+     "swordsman": 10,
+     "frost": 10,
+     "scout": 7
+    }
+   },
+   "line": "56:d:1739/0/197:2400/51/0:52:60:4:5:3602"
+  },
+  {
+   "seed": 57,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "healer",
+    "shield",
+    "swordsman",
+    "turtle",
+    "kite",
+    "healer",
+    "shield",
+    "frost"
+   ],
+   "deckB": [
+    "mage",
+    "scout",
+    "kite",
+    "scout",
+    "kite",
+    "archer",
+    "mage",
+    "healer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     0
+    ],
+    [
+     2400,
+     0,
+     1000
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    34,
+    35
+   ],
+   "merges": [
+    4,
+    6
+   ],
+   "unitsLeft": [
+    5,
+    4
+   ],
+   "steps": 2401,
+   "sig": "c5c03bb0",
+   "spawned": {
+    "player": {
+     "shield": 10,
+     "turtle": 5,
+     "frost": 4,
+     "swordsman": 4,
+     "kite": 4,
+     "healer": 7
+    },
+    "enemy": {
+     "scout": 9,
+     "healer": 5,
+     "mage": 9,
+     "kite": 8,
+     "archer": 4
+    }
+   },
+   "line": "57:l:2400/0/0:2400/0/1000:34:35:4:6:2401"
+  },
+  {
+   "seed": 58,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "archer",
+    "kite",
+    "kite",
+    "griffon",
+    "swordsman",
+    "mage",
+    "swordsman",
+    "shield"
+   ],
+   "deckB": [
+    "kite",
+    "charger",
+    "shield",
+    "frost",
+    "healer",
+    "griffon",
+    "giant",
+    "frost"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1850,
+     780,
+     0
+    ],
+    [
+     2400,
+     133,
+     235
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    36,
+    32
+   ],
+   "merges": [
+    6,
+    1
+   ],
+   "unitsLeft": [
+    4,
+    1
+   ],
+   "steps": 2401,
+   "sig": "9bcec1a5",
+   "spawned": {
+    "player": {
+     "mage": 5,
+     "shield": 5,
+     "griffon": 5,
+     "kite": 11,
+     "swordsman": 6,
+     "archer": 4
+    },
+    "enemy": {
+     "healer": 5,
+     "shield": 4,
+     "giant": 3,
+     "charger": 5,
+     "griffon": 5,
+     "kite": 3,
+     "frost": 7
+    }
+   },
+   "line": "58:l:1850/780/0:2400/133/235:36:32:6:1:2401"
+  },
+  {
+   "seed": 59,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "swordsman",
+    "charger",
+    "turtle",
+    "frost",
+    "archer",
+    "swordsman",
+    "giant",
+    "turtle"
+   ],
+   "deckB": [
+    "giant",
+    "charger",
+    "frost",
+    "scout",
+    "healer",
+    "shield",
+    "kite",
+    "archer"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2362,
+     0,
+     0
+    ],
+    [
+     2290,
+     0,
+     864
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    32,
+    37
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    2,
+    15
+   ],
+   "steps": 2401,
+   "sig": "1cd4d90c",
+   "spawned": {
+    "player": {
+     "giant": 4,
+     "archer": 5,
+     "turtle": 7,
+     "frost": 5,
+     "swordsman": 7,
+     "charger": 4
+    },
+    "enemy": {
+     "kite": 6,
+     "frost": 6,
+     "giant": 5,
+     "healer": 5,
+     "scout": 4,
+     "shield": 4,
+     "charger": 3,
+     "archer": 4
+    }
+   },
+   "line": "59:l:2362/0/0:2290/0/864:32:37:2:3:2401"
+  },
+  {
+   "seed": 60,
+   "sideA": "normal",
+   "sideB": "normal",
+   "deckA": [
+    "frost",
+    "archer",
+    "archer",
+    "turtle",
+    "scout",
+    "charger",
+    "griffon",
+    "swordsman"
+   ],
+   "deckB": [
+    "shield",
+    "charger",
+    "griffon",
+    "giant",
+    "kite",
+    "giant",
+    "kite",
+    "frost"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     1000,
+     1000
+    ],
+    [
+     2136,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    33,
+    34
+   ],
+   "merges": [
+    4,
+    6
+   ],
+   "unitsLeft": [
+    4,
+    4
+   ],
+   "steps": 2401,
+   "sig": "ea28a9cf",
+   "spawned": {
+    "player": {
+     "griffon": 5,
+     "turtle": 5,
+     "frost": 6,
+     "archer": 7,
+     "scout": 4,
+     "swordsman": 4,
+     "charger": 2
+    },
+    "enemy": {
+     "frost": 5,
+     "charger": 4,
+     "kite": 12,
+     "giant": 7,
+     "griffon": 4,
+     "shield": 2
+    }
+   },
+   "line": "60:w:2400/1000/1000:2136/0/0:33:34:4:6:2401"
+  },
+  {
+   "seed": 101,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "giant",
+    "giant",
+    "shield",
+    "charger",
+    "archer",
+    "griffon",
+    "frost"
+   ],
+   "deckB": [
+    "kite",
+    "charger",
+    "healer",
+    "griffon",
+    "kite",
+    "swordsman",
+    "swordsman",
+    "charger"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1978,
+     0,
+     0
+    ],
+    [
+     2250,
+     590,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    34
+   ],
+   "merges": [
+    1,
+    4
+   ],
+   "unitsLeft": [
+    6,
+    4
+   ],
+   "steps": 2401,
+   "sig": "dd1d0a9a",
+   "spawned": {
+    "player": {
+     "charger": 5,
+     "frost": 6,
+     "swordsman": 5,
+     "giant": 9,
+     "griffon": 4,
+     "shield": 4,
+     "archer": 4
+    },
+    "enemy": {
+     "griffon": 5,
+     "charger": 7,
+     "kite": 9,
+     "swordsman": 8,
+     "healer": 5
+    }
+   },
+   "line": "101:l:1978/0/0:2250/590/0:37:34:1:4:2401"
+  },
+  {
+   "seed": 102,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "swordsman",
+    "charger",
+    "archer",
+    "turtle",
+    "kite",
+    "shield",
+    "kite"
+   ],
+   "deckB": [
+    "swordsman",
+    "giant",
+    "turtle",
+    "charger",
+    "griffon",
+    "kite",
+    "charger",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     327
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    42,
+    31
+   ],
+   "merges": [
+    6,
+    2
+   ],
+   "unitsLeft": [
+    10,
+    2
+   ],
+   "steps": 2401,
+   "sig": "4e7b1a58",
+   "spawned": {
+    "player": {
+     "charger": 4,
+     "shield": 6,
+     "swordsman": 7,
+     "archer": 10,
+     "kite": 10,
+     "turtle": 5
+    },
+    "enemy": {
+     "kite": 4,
+     "swordsman": 4,
+     "turtle": 5,
+     "griffon": 6,
+     "charger": 8,
+     "giant": 4
+    }
+   },
+   "line": "102:w:2400/0/327:2400/0/0:42:31:6:2:2401"
+  },
+  {
+   "seed": 103,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "shield",
+    "turtle",
+    "turtle",
+    "frost",
+    "scout",
+    "griffon",
+    "giant",
+    "swordsman"
+   ],
+   "deckB": [
+    "griffon",
+    "turtle",
+    "turtle",
+    "scout",
+    "mage",
+    "kite",
+    "mage",
+    "charger"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     0,
+     857
+    ],
+    [
+     2400,
+     560,
+     330
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    31
+   ],
+   "merges": [
+    3,
+    5
+   ],
+   "unitsLeft": [
+    7,
+    6
+   ],
+   "steps": 2401,
+   "sig": "bb68c60c",
+   "spawned": {
+    "player": {
+     "swordsman": 7,
+     "shield": 5,
+     "scout": 5,
+     "frost": 5,
+     "turtle": 8,
+     "griffon": 4,
+     "giant": 3
+    },
+    "enemy": {
+     "turtle": 9,
+     "mage": 9,
+     "charger": 4,
+     "scout": 4,
+     "kite": 3,
+     "griffon": 2
+    }
+   },
+   "line": "103:l:2400/0/857:2400/560/330:37:31:3:5:2401"
+  },
+  {
+   "seed": 104,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "frost",
+    "shield",
+    "archer",
+    "swordsman",
+    "swordsman",
+    "frost",
+    "scout",
+    "archer"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "charger",
+    "archer",
+    "kite",
+    "archer",
+    "scout",
+    "swordsman"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     940,
+     236
+    ],
+    [
+     2344,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    42,
+    34
+   ],
+   "merges": [
+    5,
+    1
+   ],
+   "unitsLeft": [
+    5,
+    3
+   ],
+   "steps": 2401,
+   "sig": "8e93eee4",
+   "spawned": {
+    "player": {
+     "swordsman": 11,
+     "frost": 8,
+     "shield": 7,
+     "archer": 12,
+     "scout": 4
+    },
+    "enemy": {
+     "kite": 4,
+     "swordsman": 4,
+     "charger": 3,
+     "archer": 9,
+     "griffon": 6,
+     "scout": 8
+    }
+   },
+   "line": "104:w:2400/940/236:2344/0/0:42:34:5:1:2401"
+  },
+  {
+   "seed": 105,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "turtle",
+    "swordsman",
+    "turtle",
+    "scout",
+    "archer",
+    "frost",
+    "shield",
+    "swordsman"
+   ],
+   "deckB": [
+    "kite",
+    "griffon",
+    "kite",
+    "scout",
+    "scout",
+    "shield",
+    "giant",
+    "archer"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     683,
+     543
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 115.05,
+   "spawnedCards": [
+    37,
+    30
+   ],
+   "merges": [
+    3,
+    0
+   ],
+   "unitsLeft": [
+    15,
+    2
+   ],
+   "steps": 2301,
+   "sig": "9772387d",
+   "spawned": {
+    "player": {
+     "swordsman": 11,
+     "scout": 4,
+     "frost": 5,
+     "archer": 5,
+     "shield": 4,
+     "turtle": 8
+    },
+    "enemy": {
+     "giant": 4,
+     "kite": 8,
+     "shield": 2,
+     "archer": 4,
+     "griffon": 4,
+     "scout": 8
+    }
+   },
+   "line": "105:w:2400/683/543:0/0/0:37:30:3:0:2301"
+  },
+  {
+   "seed": 106,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "turtle",
+    "charger",
+    "healer",
+    "scout",
+    "shield",
+    "scout",
+    "charger"
+   ],
+   "deckB": [
+    "charger",
+    "kite",
+    "scout",
+    "shield",
+    "griffon",
+    "frost",
+    "charger",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     904,
+     109,
+     0
+    ],
+    [
+     1085,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 122.2,
+   "spawnedCards": [
+    43,
+    34
+   ],
+   "merges": [
+    1,
+    2
+   ],
+   "unitsLeft": [
+    7,
+    6
+   ],
+   "steps": 2444,
+   "sig": "e92ea456",
+   "spawned": {
+    "player": {
+     "scout": 13,
+     "charger": 11,
+     "swordsman": 5,
+     "turtle": 4,
+     "shield": 6,
+     "healer": 4
+    },
+    "enemy": {
+     "shield": 3,
+     "scout": 5,
+     "charger": 8,
+     "healer": 4,
+     "griffon": 6,
+     "kite": 5,
+     "frost": 3
+    }
+   },
+   "line": "106:w:904/109/0:1085/0/0:43:34:1:2:2444"
+  },
+  {
+   "seed": 107,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "griffon",
+    "kite",
+    "frost",
+    "charger",
+    "kite",
+    "turtle",
+    "shield"
+   ],
+   "deckB": [
+    "charger",
+    "turtle",
+    "healer",
+    "mage",
+    "turtle",
+    "frost",
+    "charger",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     890,
+     617
+    ],
+    [
+     1540,
+     0,
+     345
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    28
+   ],
+   "merges": [
+    4,
+    1
+   ],
+   "unitsLeft": [
+    12,
+    1
+   ],
+   "steps": 2401,
+   "sig": "c6dfed3e",
+   "spawned": {
+    "player": {
+     "turtle": 5,
+     "shield": 6,
+     "griffon": 5,
+     "archer": 4,
+     "charger": 4,
+     "frost": 5,
+     "kite": 9
+    },
+    "enemy": {
+     "mage": 4,
+     "turtle": 8,
+     "charger": 6,
+     "frost": 3,
+     "giant": 4,
+     "healer": 3
+    }
+   },
+   "line": "107:w:2400/890/617:1540/0/345:38:28:4:1:2401"
+  },
+  {
+   "seed": 108,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "mage",
+    "shield",
+    "archer",
+    "giant",
+    "mage",
+    "shield",
+    "scout"
+   ],
+   "deckB": [
+    "griffon",
+    "scout",
+    "turtle",
+    "charger",
+    "mage",
+    "frost",
+    "healer",
+    "frost"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     775,
+     898
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 109.75,
+   "spawnedCards": [
+    34,
+    29
+   ],
+   "merges": [
+    1,
+    1
+   ],
+   "unitsLeft": [
+    11,
+    3
+   ],
+   "steps": 2195,
+   "sig": "37a6deb3",
+   "spawned": {
+    "player": {
+     "giant": 5,
+     "shield": 9,
+     "scout": 4,
+     "mage": 8,
+     "swordsman": 5,
+     "archer": 3
+    },
+    "enemy": {
+     "frost": 8,
+     "scout": 4,
+     "mage": 4,
+     "charger": 4,
+     "griffon": 4,
+     "turtle": 3,
+     "healer": 2
+    }
+   },
+   "line": "108:w:2400/775/898:0/0/0:34:29:1:1:2195"
+  },
+  {
+   "seed": 109,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "scout",
+    "shield",
+    "swordsman",
+    "giant",
+    "scout",
+    "turtle",
+    "healer"
+   ],
+   "deckB": [
+    "scout",
+    "griffon",
+    "turtle",
+    "giant",
+    "kite",
+    "shield",
+    "charger",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     358,
+     972,
+     0
+    ],
+    [
+     1578,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 154.25,
+   "spawnedCards": [
+    57,
+    42
+   ],
+   "merges": [
+    5,
+    3
+   ],
+   "unitsLeft": [
+    13,
+    4
+   ],
+   "steps": 3085,
+   "sig": "553220eb",
+   "spawned": {
+    "player": {
+     "swordsman": 7,
+     "giant": 7,
+     "turtle": 7,
+     "scout": 16,
+     "griffon": 5,
+     "shield": 7,
+     "healer": 8
+    },
+    "enemy": {
+     "griffon": 7,
+     "healer": 5,
+     "kite": 5,
+     "charger": 5,
+     "turtle": 6,
+     "scout": 5,
+     "shield": 5,
+     "giant": 4
+    }
+   },
+   "line": "109:w:358/972/0:1578/0/0:57:42:5:3:3085"
+  },
+  {
+   "seed": 110,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "mage",
+    "healer",
+    "scout",
+    "shield",
+    "shield",
+    "scout",
+    "mage",
+    "griffon"
+   ],
+   "deckB": [
+    "turtle",
+    "mage",
+    "mage",
+    "griffon",
+    "kite",
+    "giant",
+    "griffon",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     340,
+     432
+    ],
+    [
+     1984,
+     497,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    42,
+    31
+   ],
+   "merges": [
+    5,
+    2
+   ],
+   "unitsLeft": [
+    10,
+    4
+   ],
+   "steps": 2401,
+   "sig": "66579dea",
+   "spawned": {
+    "player": {
+     "healer": 6,
+     "shield": 12,
+     "griffon": 3,
+     "scout": 10,
+     "mage": 11
+    },
+    "enemy": {
+     "kite": 3,
+     "turtle": 5,
+     "griffon": 8,
+     "mage": 9,
+     "giant": 6
+    }
+   },
+   "line": "110:w:2400/340/432:1984/497/0:42:31:5:2:2401"
+  },
+  {
+   "seed": 111,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "charger",
+    "frost",
+    "griffon",
+    "giant",
+    "scout",
+    "charger",
+    "giant",
+    "archer"
+   ],
+   "deckB": [
+    "swordsman",
+    "healer",
+    "giant",
+    "charger",
+    "shield",
+    "frost",
+    "mage",
+    "charger"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     1884,
+     26,
+     0
+    ],
+    [
+     2045,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    33
+   ],
+   "merges": [
+    3,
+    3
+   ],
+   "unitsLeft": [
+    9,
+    1
+   ],
+   "steps": 2401,
+   "sig": "4eed9f14",
+   "spawned": {
+    "player": {
+     "scout": 5,
+     "giant": 10,
+     "frost": 5,
+     "archer": 4,
+     "charger": 10,
+     "griffon": 4
+    },
+    "enemy": {
+     "giant": 2,
+     "charger": 7,
+     "shield": 5,
+     "swordsman": 5,
+     "frost": 6,
+     "mage": 4,
+     "healer": 4
+    }
+   },
+   "line": "111:w:1884/26/0:2045/0/0:38:33:3:3:2401"
+  },
+  {
+   "seed": 112,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "mage",
+    "scout",
+    "frost",
+    "griffon",
+    "charger",
+    "turtle",
+    "giant"
+   ],
+   "deckB": [
+    "giant",
+    "charger",
+    "turtle",
+    "scout",
+    "kite",
+    "turtle",
+    "giant",
+    "frost"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     112,
+     670
+    ],
+    [
+     1456,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    31
+   ],
+   "merges": [
+    2,
+    0
+   ],
+   "unitsLeft": [
+    11,
+    8
+   ],
+   "steps": 2401,
+   "sig": "7dc33d19",
+   "spawned": {
+    "player": {
+     "charger": 6,
+     "frost": 6,
+     "mage": 4,
+     "griffon": 5,
+     "swordsman": 4,
+     "giant": 5,
+     "scout": 3,
+     "turtle": 4
+    },
+    "enemy": {
+     "scout": 4,
+     "turtle": 8,
+     "giant": 7,
+     "charger": 3,
+     "frost": 5,
+     "kite": 4
+    }
+   },
+   "line": "112:w:2400/112/670:1456/0/0:37:31:2:0:2401"
+  },
+  {
+   "seed": 113,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "frost",
+    "kite",
+    "archer",
+    "giant",
+    "frost",
+    "charger",
+    "swordsman"
+   ],
+   "deckB": [
+    "charger",
+    "shield",
+    "shield",
+    "turtle",
+    "scout",
+    "griffon",
+    "mage",
+    "turtle"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     1000,
+     88
+    ],
+    [
+     1672,
+     0,
+     450
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    31
+   ],
+   "merges": [
+    6,
+    2
+   ],
+   "unitsLeft": [
+    8,
+    5
+   ],
+   "steps": 2401,
+   "sig": "24fb5289",
+   "spawned": {
+    "player": {
+     "giant": 5,
+     "frost": 12,
+     "kite": 5,
+     "swordsman": 5,
+     "charger": 3,
+     "griffon": 4,
+     "archer": 5
+    },
+    "enemy": {
+     "turtle": 6,
+     "scout": 3,
+     "shield": 10,
+     "griffon": 5,
+     "mage": 4,
+     "charger": 3
+    }
+   },
+   "line": "113:w:2400/1000/88:1672/0/450:39:31:6:2:2401"
+  },
+  {
+   "seed": 114,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "shield",
+    "kite",
+    "archer",
+    "griffon",
+    "scout",
+    "turtle",
+    "shield"
+   ],
+   "deckB": [
+    "scout",
+    "healer",
+    "griffon",
+    "turtle",
+    "turtle",
+    "charger",
+    "giant",
+    "kite"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     775,
+     0
+    ],
+    [
+     2400,
+     112,
+     235
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    31
+   ],
+   "merges": [
+    2,
+    4
+   ],
+   "unitsLeft": [
+    13,
+    3
+   ],
+   "steps": 2401,
+   "sig": "1719e16b",
+   "spawned": {
+    "player": {
+     "turtle": 5,
+     "griffon": 6,
+     "kite": 3,
+     "shield": 8,
+     "giant": 6,
+     "scout": 6,
+     "archer": 4
+    },
+    "enemy": {
+     "kite": 4,
+     "turtle": 9,
+     "healer": 4,
+     "griffon": 4,
+     "scout": 4,
+     "giant": 3,
+     "charger": 3
+    }
+   },
+   "line": "114:l:2400/775/0:2400/112/235:38:31:2:4:2401"
+  },
+  {
+   "seed": 115,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "shield",
+    "archer",
+    "frost",
+    "archer",
+    "turtle",
+    "scout",
+    "charger",
+    "swordsman"
+   ],
+   "deckB": [
+    "swordsman",
+    "mage",
+    "shield",
+    "charger",
+    "shield",
+    "swordsman",
+    "charger",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     2400,
+     0,
+     1000
+    ],
+    [
+     1846,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 130.95,
+   "spawnedCards": [
+    45,
+    37
+   ],
+   "merges": [
+    3,
+    5
+   ],
+   "unitsLeft": [
+    9,
+    3
+   ],
+   "steps": 2619,
+   "sig": "8c796e7d",
+   "spawned": {
+    "player": {
+     "archer": 12,
+     "charger": 8,
+     "turtle": 6,
+     "scout": 4,
+     "frost": 6,
+     "shield": 4,
+     "swordsman": 5
+    },
+    "enemy": {
+     "shield": 9,
+     "charger": 9,
+     "griffon": 6,
+     "mage": 5,
+     "swordsman": 8
+    }
+   },
+   "line": "115:w:2400/0/1000:1846/0/0:45:37:3:5:2619"
+  },
+  {
+   "seed": 116,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "kite",
+    "swordsman",
+    "charger",
+    "giant",
+    "griffon",
+    "scout",
+    "frost"
+   ],
+   "deckB": [
+    "charger",
+    "healer",
+    "shield",
+    "frost",
+    "mage",
+    "kite",
+    "griffon",
+    "healer"
+   ],
+   "result": "win",
+   "reason": "overtime",
+   "hp": [
+    [
+     1651,
+     103,
+     0
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": true,
+   "seconds": 125.3,
+   "spawnedCards": [
+    42,
+    35
+   ],
+   "merges": [
+    1,
+    1
+   ],
+   "unitsLeft": [
+    7,
+    6
+   ],
+   "steps": 2506,
+   "sig": "9cfe8d3e",
+   "spawned": {
+    "player": {
+     "griffon": 6,
+     "scout": 6,
+     "charger": 6,
+     "giant": 9,
+     "kite": 6,
+     "frost": 4,
+     "swordsman": 5
+    },
+    "enemy": {
+     "griffon": 5,
+     "healer": 5,
+     "mage": 4,
+     "charger": 5,
+     "kite": 6,
+     "shield": 5,
+     "frost": 5
+    }
+   },
+   "line": "116:w:1651/103/0:2400/0/0:42:35:1:1:2506"
+  },
+  {
+   "seed": 117,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "swordsman",
+    "kite",
+    "mage",
+    "giant",
+    "shield",
+    "kite",
+    "shield"
+   ],
+   "deckB": [
+    "turtle",
+    "mage",
+    "giant",
+    "kite",
+    "frost",
+    "charger",
+    "griffon",
+    "frost"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1740,
+     0,
+     0
+    ],
+    [
+     2400,
+     788,
+     802
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    31
+   ],
+   "merges": [
+    5,
+    4
+   ],
+   "unitsLeft": [
+    8,
+    7
+   ],
+   "steps": 2401,
+   "sig": "1d92f8a3",
+   "spawned": {
+    "player": {
+     "shield": 12,
+     "mage": 4,
+     "kite": 8,
+     "swordsman": 5,
+     "giant": 10
+    },
+    "enemy": {
+     "frost": 10,
+     "kite": 5,
+     "charger": 4,
+     "mage": 4,
+     "turtle": 3,
+     "griffon": 3,
+     "giant": 2
+    }
+   },
+   "line": "117:l:1740/0/0:2400/788/802:39:31:5:4:2401"
+  },
+  {
+   "seed": 118,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "charger",
+    "griffon",
+    "turtle",
+    "kite",
+    "swordsman",
+    "giant",
+    "frost",
+    "mage"
+   ],
+   "deckB": [
+    "scout",
+    "healer",
+    "shield",
+    "giant",
+    "kite",
+    "giant",
+    "mage",
+    "frost"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     1094,
+     0,
+     0
+    ],
+    [
+     2180,
+     0,
+     330
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    37,
+    32
+   ],
+   "merges": [
+    2,
+    3
+   ],
+   "unitsLeft": [
+    12,
+    1
+   ],
+   "steps": 2401,
+   "sig": "b74353de",
+   "spawned": {
+    "player": {
+     "swordsman": 5,
+     "kite": 5,
+     "frost": 5,
+     "charger": 5,
+     "turtle": 3,
+     "giant": 5,
+     "griffon": 4,
+     "mage": 5
+    },
+    "enemy": {
+     "healer": 5,
+     "mage": 4,
+     "shield": 4,
+     "kite": 2,
+     "giant": 9,
+     "scout": 4,
+     "frost": 4
+    }
+   },
+   "line": "118:l:1094/0/0:2180/0/330:37:32:2:3:2401"
+  },
+  {
+   "seed": 119,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "archer",
+    "griffon",
+    "mage",
+    "archer",
+    "mage",
+    "turtle",
+    "kite"
+   ],
+   "deckB": [
+    "healer",
+    "archer",
+    "frost",
+    "giant",
+    "shield",
+    "healer",
+    "frost",
+    "swordsman"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     176,
+     0
+    ],
+    [
+     2400,
+     149,
+     92
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    35
+   ],
+   "merges": [
+    4,
+    4
+   ],
+   "unitsLeft": [
+    7,
+    1
+   ],
+   "steps": 2401,
+   "sig": "826eafca",
+   "spawned": {
+    "player": {
+     "turtle": 6,
+     "swordsman": 5,
+     "archer": 9,
+     "kite": 4,
+     "mage": 9,
+     "griffon": 5
+    },
+    "enemy": {
+     "healer": 8,
+     "shield": 4,
+     "frost": 10,
+     "archer": 5,
+     "swordsman": 5,
+     "giant": 3
+    }
+   },
+   "line": "119:l:2400/176/0:2400/149/92:38:35:4:4:2401"
+  },
+  {
+   "seed": 120,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "kite",
+    "frost",
+    "swordsman",
+    "shield",
+    "swordsman",
+    "turtle",
+    "shield",
+    "charger"
+   ],
+   "deckB": [
+    "archer",
+    "healer",
+    "shield",
+    "griffon",
+    "shield",
+    "turtle",
+    "griffon",
+    "charger"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     160,
+     895
+    ],
+    [
+     1082,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    31
+   ],
+   "merges": [
+    4,
+    1
+   ],
+   "unitsLeft": [
+    11,
+    3
+   ],
+   "steps": 2401,
+   "sig": "fbe0c20d",
+   "spawned": {
+    "player": {
+     "shield": 10,
+     "kite": 6,
+     "frost": 3,
+     "turtle": 5,
+     "swordsman": 11,
+     "charger": 4
+    },
+    "enemy": {
+     "turtle": 5,
+     "charger": 5,
+     "healer": 5,
+     "griffon": 7,
+     "archer": 3,
+     "shield": 6
+    }
+   },
+   "line": "120:w:2400/160/895:1082/0/0:39:31:4:1:2401"
+  },
+  {
+   "seed": 121,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "mage",
+    "griffon",
+    "kite",
+    "mage",
+    "giant",
+    "healer",
+    "archer",
+    "giant"
+   ],
+   "deckB": [
+    "swordsman",
+    "archer",
+    "scout",
+    "mage",
+    "scout",
+    "frost",
+    "mage",
+    "giant"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     884,
+     0,
+     0
+    ],
+    [
+     2400,
+     470,
+     778
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    33
+   ],
+   "merges": [
+    2,
+    2
+   ],
+   "unitsLeft": [
+    8,
+    2
+   ],
+   "steps": 2401,
+   "sig": "e9eb7e6c",
+   "spawned": {
+    "player": {
+     "griffon": 5,
+     "mage": 9,
+     "kite": 5,
+     "archer": 5,
+     "healer": 5,
+     "giant": 10
+    },
+    "enemy": {
+     "scout": 8,
+     "mage": 7,
+     "giant": 5,
+     "frost": 5,
+     "swordsman": 4,
+     "archer": 4
+    }
+   },
+   "line": "121:l:884/0/0:2400/470/778:39:33:2:2:2401"
+  },
+  {
+   "seed": 122,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "archer",
+    "shield",
+    "charger",
+    "mage",
+    "kite",
+    "healer",
+    "healer",
+    "mage"
+   ],
+   "deckB": [
+    "charger",
+    "kite",
+    "swordsman",
+    "griffon",
+    "kite",
+    "archer",
+    "mage",
+    "scout"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     404,
+     1000
+    ],
+    [
+     2400,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    33
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    5,
+    1
+   ],
+   "steps": 2401,
+   "sig": "38a0cc0e",
+   "spawned": {
+    "player": {
+     "healer": 10,
+     "mage": 11,
+     "archer": 5,
+     "shield": 5,
+     "kite": 6,
+     "charger": 3
+    },
+    "enemy": {
+     "swordsman": 5,
+     "scout": 5,
+     "griffon": 5,
+     "charger": 5,
+     "kite": 7,
+     "mage": 3,
+     "archer": 3
+    }
+   },
+   "line": "122:w:2400/404/1000:2400/0/0:40:33:3:1:2401"
+  },
+  {
+   "seed": 123,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "healer",
+    "swordsman",
+    "healer",
+    "turtle",
+    "turtle",
+    "scout",
+    "swordsman",
+    "shield"
+   ],
+   "deckB": [
+    "giant",
+    "charger",
+    "turtle",
+    "shield",
+    "griffon",
+    "swordsman",
+    "kite",
+    "frost"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     529,
+     516,
+     0
+    ],
+    [
+     2400,
+     278,
+     776
+    ]
+   ],
+   "broke": [
+    0,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    30
+   ],
+   "merges": [
+    5,
+    4
+   ],
+   "unitsLeft": [
+    6,
+    6
+   ],
+   "steps": 2401,
+   "sig": "8f9431cf",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "healer": 10,
+     "turtle": 11,
+     "swordsman": 10,
+     "shield": 2
+    },
+    "enemy": {
+     "griffon": 5,
+     "turtle": 4,
+     "shield": 4,
+     "giant": 4,
+     "kite": 5,
+     "frost": 3,
+     "charger": 3,
+     "swordsman": 2
+    }
+   },
+   "line": "123:l:529/516/0:2400/278/776:39:30:5:4:2401"
+  },
+  {
+   "seed": 124,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "shield",
+    "turtle",
+    "archer",
+    "shield",
+    "kite",
+    "charger",
+    "scout",
+    "turtle"
+   ],
+   "deckB": [
+    "shield",
+    "turtle",
+    "shield",
+    "mage",
+    "griffon",
+    "scout",
+    "kite",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     337,
+     505
+    ],
+    [
+     1639,
+     15,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    39,
+    32
+   ],
+   "merges": [
+    1,
+    2
+   ],
+   "unitsLeft": [
+    12,
+    5
+   ],
+   "steps": 2401,
+   "sig": "d0ee27d7",
+   "spawned": {
+    "player": {
+     "scout": 6,
+     "shield": 11,
+     "kite": 5,
+     "charger": 5,
+     "turtle": 8,
+     "archer": 4
+    },
+    "enemy": {
+     "shield": 7,
+     "mage": 5,
+     "griffon": 8,
+     "scout": 4,
+     "kite": 4,
+     "turtle": 4
+    }
+   },
+   "line": "124:w:2400/337/505:1639/15/0:39:32:1:2:2401"
+  },
+  {
+   "seed": 125,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "scout",
+    "kite",
+    "scout",
+    "mage",
+    "giant",
+    "turtle",
+    "shield",
+    "mage"
+   ],
+   "deckB": [
+    "mage",
+    "scout",
+    "shield",
+    "giant",
+    "kite",
+    "scout",
+    "griffon",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     1960,
+     0,
+     72
+    ],
+    [
+     96,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    1
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    38,
+    35
+   ],
+   "merges": [
+    3,
+    1
+   ],
+   "unitsLeft": [
+    15,
+    1
+   ],
+   "steps": 2401,
+   "sig": "4e405e3e",
+   "spawned": {
+    "player": {
+     "shield": 4,
+     "scout": 9,
+     "turtle": 4,
+     "mage": 11,
+     "giant": 5,
+     "kite": 5
+    },
+    "enemy": {
+     "shield": 3,
+     "giant": 7,
+     "griffon": 6,
+     "scout": 9,
+     "kite": 5,
+     "mage": 5
+    }
+   },
+   "line": "125:w:1960/0/72:96/0/0:38:35:3:1:2401"
+  },
+  {
+   "seed": 126,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "giant",
+    "archer",
+    "archer",
+    "scout",
+    "kite",
+    "charger",
+    "swordsman",
+    "scout"
+   ],
+   "deckB": [
+    "charger",
+    "scout",
+    "turtle",
+    "griffon",
+    "kite",
+    "mage",
+    "giant",
+    "griffon"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     134,
+     888
+    ],
+    [
+     2400,
+     363,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    48,
+    32
+   ],
+   "merges": [
+    2,
+    1
+   ],
+   "unitsLeft": [
+    6,
+    6
+   ],
+   "steps": 2401,
+   "sig": "d95b14cd",
+   "spawned": {
+    "player": {
+     "kite": 5,
+     "archer": 13,
+     "scout": 14,
+     "swordsman": 7,
+     "charger": 4,
+     "giant": 5
+    },
+    "enemy": {
+     "scout": 5,
+     "turtle": 4,
+     "griffon": 11,
+     "kite": 3,
+     "mage": 4,
+     "charger": 2,
+     "giant": 3
+    }
+   },
+   "line": "126:w:2400/134/888:2400/363/0:48:32:2:1:2401"
+  },
+  {
+   "seed": 127,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "healer",
+    "griffon",
+    "griffon",
+    "archer",
+    "archer",
+    "healer",
+    "giant",
+    "charger"
+   ],
+   "deckB": [
+    "griffon",
+    "kite",
+    "healer",
+    "giant",
+    "charger",
+    "shield",
+    "swordsman",
+    "griffon"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     2290,
+     0,
+     0
+    ],
+    [
+     2400,
+     234,
+     0
+    ]
+   ],
+   "broke": [
+    1,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    41,
+    33
+   ],
+   "merges": [
+    3,
+    2
+   ],
+   "unitsLeft": [
+    9,
+    4
+   ],
+   "steps": 2401,
+   "sig": "5817eaf7",
+   "spawned": {
+    "player": {
+     "archer": 9,
+     "griffon": 12,
+     "charger": 6,
+     "healer": 9,
+     "giant": 5
+    },
+    "enemy": {
+     "charger": 2,
+     "griffon": 9,
+     "shield": 5,
+     "kite": 6,
+     "giant": 4,
+     "swordsman": 3,
+     "healer": 4
+    }
+   },
+   "line": "127:l:2290/0/0:2400/234/0:41:33:3:2:2401"
+  },
+  {
+   "seed": 128,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "frost",
+    "turtle",
+    "scout",
+    "kite",
+    "kite",
+    "turtle",
+    "healer",
+    "swordsman"
+   ],
+   "deckB": [
+    "mage",
+    "frost",
+    "archer",
+    "mage",
+    "kite",
+    "archer",
+    "healer",
+    "charger"
+   ],
+   "result": "win",
+   "reason": "time",
+   "hp": [
+    [
+     2400,
+     451,
+     240
+    ],
+    [
+     462,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    2,
+    0
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    40,
+    35
+   ],
+   "merges": [
+    2,
+    4
+   ],
+   "unitsLeft": [
+    15,
+    1
+   ],
+   "steps": 2401,
+   "sig": "0fdb9e3a",
+   "spawned": {
+    "player": {
+     "scout": 7,
+     "turtle": 10,
+     "frost": 2,
+     "healer": 6,
+     "kite": 10,
+     "swordsman": 5
+    },
+    "enemy": {
+     "mage": 8,
+     "frost": 5,
+     "archer": 11,
+     "charger": 3,
+     "kite": 4,
+     "healer": 4
+    }
+   },
+   "line": "128:w:2400/451/240:462/0/0:40:35:2:4:2401"
+  },
+  {
+   "seed": 129,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "swordsman",
+    "shield",
+    "mage",
+    "giant",
+    "mage",
+    "turtle",
+    "charger",
+    "archer"
+   ],
+   "deckB": [
+    "shield",
+    "healer",
+    "healer",
+    "charger",
+    "turtle",
+    "mage",
+    "griffon",
+    "shield"
+   ],
+   "result": "lose",
+   "reason": "time",
+   "hp": [
+    [
+     174,
+     0,
+     0
+    ],
+    [
+     2400,
+     686,
+     230
+    ]
+   ],
+   "broke": [
+    0,
+    2
+   ],
+   "overtime": false,
+   "seconds": 120.05,
+   "spawnedCards": [
+    35,
+    31
+   ],
+   "merges": [
+    0,
+    3
+   ],
+   "unitsLeft": [
+    9,
+    6
+   ],
+   "steps": 2401,
+   "sig": "c3a6f056",
+   "spawned": {
+    "player": {
+     "turtle": 4,
+     "mage": 8,
+     "giant": 6,
+     "shield": 4,
+     "archer": 4,
+     "charger": 5,
+     "swordsman": 4
+    },
+    "enemy": {
+     "healer": 8,
+     "shield": 9,
+     "mage": 4,
+     "turtle": 4,
+     "charger": 4,
+     "griffon": 2
+    }
+   },
+   "line": "129:l:174/0/0:2400/686/230:35:31:0:3:2401"
+  },
+  {
+   "seed": 130,
+   "sideA": "naive",
+   "sideB": "easy",
+   "deckA": [
+    "griffon",
+    "healer",
+    "griffon",
+    "kite",
+    "shield",
+    "charger",
+    "healer",
+    "charger"
+   ],
+   "deckB": [
+    "giant",
+    "healer",
+    "turtle",
+    "swordsman",
+    "mage",
+    "shield",
+    "turtle",
+    "giant"
+   ],
+   "result": "win",
+   "reason": "tower",
+   "hp": [
+    [
+     2400,
+     890,
+     796
+    ],
+    [
+     0,
+     0,
+     0
+    ]
+   ],
+   "broke": [
+    3,
+    0
+   ],
+   "overtime": false,
+   "seconds": 59,
+   "spawnedCards": [
+    17,
+    13
+   ],
+   "merges": [
+    4,
+    0
+   ],
+   "unitsLeft": [
+    11,
+    0
+   ],
+   "steps": 1180,
+   "sig": "b5ecec57",
+   "spawned": {
+    "player": {
+     "kite": 3,
+     "griffon": 4,
+     "healer": 4,
+     "charger": 4,
+     "shield": 2
+    },
+    "enemy": {
+     "swordsman": 2,
+     "mage": 2,
+     "giant": 4,
+     "turtle": 3,
+     "healer": 2
+    }
+   },
+   "line": "130:w:2400/890/796:0/0/0:17:13:4:0:1180"
+  }
+ ],
+ "summary": {
+  "normalVsNormal": {
+   "games": 60,
+   "A_win": 24,
+   "B_win": 33,
+   "draw": 3,
+   "A_rate": 0.4
+  },
+  "naiveVsEasy": {
+   "games": 30,
+   "A_win": 20,
+   "B_win": 10,
+   "draw": 0,
+   "A_rate": 0.667
+  }
+ }
+}

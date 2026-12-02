@@ -13,6 +13,9 @@ const TUTORIAL = (() => {
   const DECK = ['swordsman', 'swordsman', 'swordsman', 'archer', 'archer', 'archer', 'giant', 'giant'];
   const ENEMY_DECK = ['swordsman', 'archer', 'swordsman', 'archer', 'giant', 'swordsman', 'archer', 'giant'];
   const D = 3900; // 말풍선 깊이 (전장·유닛 위, 결과 화면 아래)
+  // 손가락으로 끌면 카드 그림이 손가락보다 90 위에 뜬다 (BattleScene.moveDrag). 그래서 손가락 그림은 놓일 자리보다 90 아래를 가리킨다
+  const TOUCH_UP = 90;
+  const drop = (x, y) => ({ x, y: y + TOUCH_UP });
 
   // 말풍선 (전장 좌표). 둥근 판 + 제목 + 본문
   function bubble(scene, x, y, title, body, w = 620) {
@@ -132,9 +135,10 @@ const TUTORIAL = (() => {
         this.ensureHand(0, 'swordsman');
         s.energy = Math.min(s.energy, 3); // 딱 한 장 낼 만큼 → ②에서 에너지가 차는 것을 보게
         this.say('① 카드 놓기', '아래 카드를 손가락으로 끌어서\n내 진영(강 아래쪽)에 놓아 보세요');
-        this.hand.go(this.cardPos(0), { x: 360, y: 800 });
+        this.hand.go(this.cardPos(0), drop(360, 760));
         this.goal = () => s.stats.player.spawned >= 1;
       } else if (n === 2) {
+        this.ensureHand(1, 'archer'); // 검사끼리 저절로 합체하지 않게 (합체는 ④에서)
         this.say('② 에너지', '카드를 내면 보라색 에너지가 줄어요.\n에너지가 차면 다음 카드를 낼 수 있어요');
         const e = s.energyBar;
         const ey = s.energyFill.y;
@@ -147,15 +151,16 @@ const TUTORIAL = (() => {
         this.say('③ 다리와 탑', '강은 다리 두 개로만 건너요.\n양옆 날개 탑을 먼저 깨면 상대 본진 탑이 깨어나요.\n거인은 탑만 노려요 — 다리 앞에 놓아 보세요', 800);
         this.rings = marks(s, [[L.BRIDGES[0], L.RIVER_Y, 58], [L.BRIDGES[1], L.RIVER_Y, 58],
           [L.TOWERS.enemy[1].x, L.TOWERS.enemy[1].y, 70], [L.TOWERS.enemy[2].x, L.TOWERS.enemy[2].y, 70]]);
-        this.hand.go(this.cardPos(3), { x: L.BRIDGES[0], y: 600 });
+        this.hand.go(this.cardPos(3), drop(L.BRIDGES[0], 620));
         this.goal = () => s.brokeBy('player') >= 1;
       } else if (n === 4) {
         this.ensureHand(0, 'swordsman');
         this.ensureHand(1, 'swordsman');
         this.lastId = Unit.nextId || 0;
+        this.merges0 = s.stats.player.merges; // 이 단계에서 합체해야 넘어간다
         this.say('④ 합체', '같은 유닛 둘이 닿으면 합체해서 더 세져요!\n검사를 놓고, 그 위에 검사를 하나 더 놓아 보세요');
-        this.hand.go(this.cardPos(0), { x: 360, y: 790 });
-        this.goal = () => s.stats.player.merges >= 1;
+        this.hand.go(this.cardPos(0), drop(360, 740));
+        this.goal = () => s.stats.player.merges > this.merges0;
       } else if (n === 5) {
         this.holdTime = false;
         this.say('⑤ 승리', '상대 본진 탑을 깨면 바로 승리!\n이제 컴퓨터도 조금씩 공격해요');
@@ -171,7 +176,7 @@ const TUTORIAL = (() => {
       if (this.step === 2 && this.sub === 0 && s.energy >= 3) {
         this.sub = 1;
         this.say('② 에너지', '이제 낼 수 있어요!\n카드를 한 장 더 놓아 보세요');
-        this.hand.go(this.cardPos(1), { x: 250, y: 820 });
+        this.hand.go(this.cardPos(1), drop(250, 760));
       }
       // ③: 날개 탑이 깨지면 본진이 깨어난다는 것을 잠깐 보여 준다
       if (this.step === 3 && this.sub === 0 && this.goal()) {
@@ -192,7 +197,7 @@ const TUTORIAL = (() => {
           this.sub = 1;
           const u = s.units.find((x) => x.alive && x.team === 'player' && x.key === 'swordsman' && x.deployTimer > 0.5);
           this.ensureHand(1, 'swordsman');
-          this.hand.go(this.cardPos(1), { x: u.x, y: u.y });
+          this.hand.go(this.cardPos(1), drop(u.x, u.y));
         }
       }
       if (this.step !== 3 && this.goal()) this.go(this.step + 1);
@@ -262,7 +267,7 @@ const TUTORIAL = (() => {
       const c = scene.cardViews[slot];
       const box = bubble(scene, CONFIG.WIDTH / 2, 700, '주문 카드', "보라색 '주문' 카드는 전장 어디든 놓을 수 있어요\n(강 건너 상대 진영도!)", 600);
       const f = finger(scene);
-      f.go({ x: c.homeX - 10, y: c.homeY - 20 }, { x: 360, y: 330 });
+      f.go({ x: c.homeX - 10, y: c.homeY - 20 }, drop(360, 330));
       const close = () => { if (box.active) box.destroy(); if (f.active) { f.hide(); f.destroy(); } };
       scene.time.delayedCall(4500, close);
       scene.input.once('pointerdown', () => scene.time.delayedCall(300, close));

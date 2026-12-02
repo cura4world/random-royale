@@ -270,6 +270,9 @@ class TitleScene extends Phaser.Scene {
     frame.lineStyle(3, 0xffd23f, 0.7);
     frame.strokeRoundedRect(px + 6, py + 6, pw - 12, ph - 12, 10);
     page.add([img, frame]);
+    // 살아 있는 배경: 판 위쪽에 천천히 흐르는 구름 + 판 가운데 강물 반짝임 (연출만)
+    driftClouds(this, { x0: px + 70, x1: px + pw - 70, ys: [py + 200, py + 240], scales: [0.55, 0.42], speed: 10, alpha: 0.55, parent: page });
+    riverSparkles(this, { xs: [px + 90, px + 210, px + 330, px + 450, px + 560], y: py + ph * 0.5 + 8, parent: page, spread: 14 });
 
     // 용병들 (거인, 궁수 뒤 / 검사 앞)
     const glow = this.add.graphics();

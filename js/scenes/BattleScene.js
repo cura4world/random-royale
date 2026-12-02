@@ -118,6 +118,12 @@ class BattleScene extends Phaser.Scene {
     this.add.rectangle(v.left, v.top, v.right - v.left, v.bottom - v.top, 0x6fb3e6).setOrigin(0).setDepth(-30);
     const img = this.add.image(CONFIG.WIDTH / 2, L.ARENA_TOP + FIELD / 2, bgKey).setDepth(-10);
     img.setScale(Math.max(FIELD / img.height, CONFIG.WIDTH / img.width));
+    // 살아 있는 배경 (연출만, 무작위 없음): 강물 반짝임 · 화면이 짧아 보이는 양옆 하늘에 구름
+    riverSparkles(this, { xs: [60, 270, 360, 450, 660, 120, 600], y: L.RIVER_Y, depth: -8, spread: 12 });
+    if (v.left < -10) {
+      driftClouds(this, { x0: v.left - 60, x1: -10, ys: [180, 520, 860], scales: [0.5, 0.4, 0.45], speed: 8, alpha: 0.7, depth: -25 });
+      driftClouds(this, { x0: CONFIG.WIDTH + 10, x1: v.right + 60, ys: [320, 700], scales: [0.45, 0.5], speed: 8, alpha: 0.7, depth: -25 });
+    }
     // 다리: 나무 판자 + 난간 (강물 위에)
     const g = this.add.graphics().setDepth(-5);
     const R = L.RIVER_Y;
@@ -385,6 +391,8 @@ class BattleScene extends Phaser.Scene {
       g.fillStyle(Phaser.Display.Color.GetColor(c.r, c.g, c.b), 1);
       g.fillRect(this.view.left, y0 + (h * i) / steps, this.view.right - this.view.left, h / steps + 1);
     }
+    // 흐르는 구름 (앞쪽, 천천히) + 아래 정지 구름
+    if (h > 40) driftClouds(this, { x0: this.view.left - 80, x1: this.view.right + 80, ys: [y0 + h * 0.35, y0 + h * 0.6], scales: [0.5, 0.65], speed: 9, alpha: 0.9, depth: -19 });
     // 구름 덩이 (흰 동그라미 겹치기)
     const clouds = [[70, 0.55, 1], [250, 0.8, 0.8], [430, 0.5, 1.1], [610, 0.75, 0.9], [690, 0.35, 0.7], [160, 0.3, 0.6], [520, 0.25, 0.65]];
     clouds.forEach(([x, fy, s]) => {

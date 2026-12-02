@@ -57,6 +57,46 @@ function drawPanel(g, x, y, w, h, opts = {}) {
   return g;
 }
 
+// ---------------- 살아 있는 배경 (RR-12): 천천히 흐르는 구름 · 강물 반짝임 ----------------
+// 연출만: 트윈(시간)으로 움직이고 무작위를 쓰지 않는다 (전투 판정·고정 씨앗과 상관없음).
+// 구름 한 덩이 (흰 동그라미 겹치기). 돌려주는 것은 graphics (x 를 트윈으로 옮긴다)
+function cloudPuff(scene, s = 1, alpha = 0.8) {
+  const g = scene.add.graphics();
+  g.fillStyle(0xffffff, alpha);
+  [[-34, 6, 26], [0, -4, 34], [34, 6, 26], [62, 12, 18], [-60, 12, 16]].forEach(([dx, dy, r]) => g.fillCircle(dx * s, dy * s, r * s));
+  g.fillStyle(0xd6e9fb, alpha);
+  g.fillRect(-70 * s, 12 * s, 140 * s, 10 * s);
+  return g;
+}
+// 구름 n 개를 x0~x1 사이로 천천히 흘려보낸다 (끝에서 다시 처음으로). ys = 높이들, speed = 초당 픽셀
+function driftClouds(scene, { x0, x1, ys, scales, speed = 12, alpha = 0.75, depth = 0, parent = null }) {
+  const out = [];
+  ys.forEach((y, i) => {
+    const s = scales[i % scales.length];
+    const c = cloudPuff(scene, s, alpha).setDepth(depth);
+    const span = x1 - x0;
+    const start = x0 + ((i * 0.37) % 1) * span;     // 정해진 자리에서 시작 (무작위 아님)
+    c.setPosition(start, y);
+    if (parent) parent.add(c);
+    const run = (from) => {
+      c.x = from;
+      scene.tweens.add({ targets: c, x: x1, duration: ((x1 - from) / speed) * 1000, ease: 'Linear', onComplete: () => run(x0) });
+    };
+    run(start);
+    out.push(c);
+  });
+  return out;
+}
+// 강물 반짝임: 정해진 자리의 작은 빛이 차례로 깜빡인다
+function riverSparkles(scene, { xs, y, depth = 0, parent = null, spread = 10 }) {
+  xs.forEach((x, i) => {
+    const sp = scene.add.image(x, y + ((i * 7) % (spread * 2)) - spread, 'fx_spark').setTint(0xffffff).setAlpha(0).setScale(0.7).setDepth(depth);
+    sp.setBlendMode(Phaser.BlendModes.ADD);
+    if (parent) parent.add(sp);
+    scene.tweens.add({ targets: sp, alpha: { from: 0, to: 0.9 }, scale: { from: 0.4, to: 0.9 }, duration: 520, yoyo: true, repeat: -1, delay: (i * 430) % 2600, repeatDelay: 1400 + (i % 3) * 600 });
+  });
+}
+
 // 묻는 창 (예: "정말 나갈까요?"). cancelLabel 이 없으면 확인 버튼 하나만.
 function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = '취소', okColor = 0xe0524d, onOk, onCancel }) {
   const { WIDTH, HEIGHT } = CONFIG;

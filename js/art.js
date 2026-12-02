@@ -17,10 +17,7 @@ const ART = (() => {
     'fx_spark', 'fx_ring', 'fx_beam', 'fx_glow', 'fx_shadow',
     'proj_fireball', // 불덩이 그림은 선택 (만들면 여기서 지운다)
     'chest_closed', 'chest_open', // 승리 상자 (그림을 만들면 여기서 지운다. 배치표 chest_* 크기)
-    // 새 카드 6장 + 아기 거북 + 발사체 2개: Arga 가 그림을 만들기 전까지 도형 (RR-09 그림 안내서).
-    //   그림을 assets/raw/ 에 넣고 tools/prepare_images.py 를 돌린 뒤, 여기서 그 키를 지우면 바로 그림이 쓰인다.
-    'unit_shield', 'unit_healer', 'unit_kite', 'unit_frost', 'unit_charger', 'unit_turtle', 'unit_turtle_baby',
-    'proj_heal', 'proj_frost',
+    // (RR-11: 새 카드 6장 + 아기 거북 + 발사체 2개 + 트로피·골드 아이콘은 그림이 들어와서 여기서 뺐다)
   ];
 
   // 아직 그림이 없는 키 (불러오지도, 도형으로 만들지도 않는다 → 아래 arenaBg 가 대신 arena_bg 를 쓴다).
@@ -58,10 +55,17 @@ const ART = (() => {
     // 그리폰은 날개를 펼친 가로로 넓은 그림이라 폭을 넉넉히(3.4배) 줘야 몸이 다른 유닛만큼 보인다.
     // 발밑 고리(그림자)와 발 사이가 떠 보이도록 lift 를 크게.
     unit_griffon: { ...UNIT_DEFAULT, width: 3.4, lift: 1.5, hpBarY: -2.0 },
-    // 새 카드 (그림이 들어오면 크기를 다시 맞춘다)
-    unit_kite: { ...UNIT_DEFAULT, width: 3.0, lift: 1.6, hpBarY: -2.0 },
-    unit_turtle: { ...UNIT_DEFAULT, width: 2.5 },
-    unit_turtle_baby: { ...UNIT_DEFAULT, width: 2.6, hpBarY: -1.9 },
+    // 새 카드 (RR-11 그림에 맞춘 값)
+    //   방패병은 큰 방패로 옆으로 넓고, 돌격병은 망치까지 넓어서 폭을 조금 더 준다
+    unit_shield: { ...UNIT_DEFAULT, width: 2.6, hpBarY: -1.6 },
+    unit_healer: { ...UNIT_DEFAULT, width: 2.5, hpBarY: -1.65 },
+    unit_frost: { ...UNIT_DEFAULT, width: 2.2, hpBarY: -1.7 },
+    unit_charger: { ...UNIT_DEFAULT, width: 2.6, hpBarY: -1.6 },
+    // 연 궁수: 연을 펼친 넓은 그림 + 하늘에 띄움 (그리폰처럼)
+    unit_kite: { ...UNIT_DEFAULT, width: 3.2, lift: 1.6, hpBarY: -2.05 }, // lift 는 화살이 노리는 높이에도 쓰여 판정에 영향 → RR-10 값 그대로
+    // 바위 거북: 낮고 넓은 그림, 아기 거북: 작고 통통
+    unit_turtle: { ...UNIT_DEFAULT, width: 2.7, y: -0.15, hpBarY: -1.35 },
+    unit_turtle_baby: { ...UNIT_DEFAULT, width: 2.7, y: -0.1, hpBarY: -1.35 },
     // 유닛 발밑 팀 고리 (숫자 × radius, 유닛 중심 기준)
     unit_base_player: { width: 2.6, y: 0.75 },
     unit_base_enemy: { width: 2.6, y: 0.75 },
@@ -83,8 +87,12 @@ const ART = (() => {
     proj_arrow: { width: 40 },
     proj_ball: { width: 22 },
     proj_fireball: { width: 30 },
-    proj_heal: { width: 26 },
-    proj_frost: { width: 42 },
+    proj_heal: { width: 30 },
+    proj_frost: { width: 48 },
+
+    // ---- 아이콘 (픽셀, 가로) ----
+    icon_trophy: { width: 36 },
+    icon_gold: { width: 36 },
 
     // ---- 카드 (가로 200px 카드 기준 픽셀. 전투 화면의 작은 카드는 비율대로 줄어든다) ----
     //   icon*  카드 안 유닛 그림 위치와 들어갈 상자 크기(가로·세로 중 먼저 닿는 쪽에 맞춤)
@@ -329,6 +337,24 @@ const ART = (() => {
     g.fillStyle(0xffe066, 1);
     g.fillCircle(14, 14, 5);
   });
+  // 트로피·골드 아이콘 (그림 icon_trophy / icon_gold 가 없을 때만)
+  register('icon_trophy', 64, 64, (g) => {
+    g.fillStyle(0xffc93c, 1);
+    g.fillRoundedRect(18, 8, 28, 26, 8);
+    g.fillRect(28, 34, 8, 12);
+    g.fillRoundedRect(18, 46, 28, 10, 3);
+    g.lineStyle(5, 0xffc93c, 1);
+    g.strokeCircle(16, 20, 8);
+    g.strokeCircle(48, 20, 8);
+  });
+  register('icon_gold', 64, 64, (g) => {
+    g.fillStyle(0x8a5a12, 1);
+    g.fillCircle(32, 32, 28);
+    g.fillStyle(0xffc93c, 1);
+    g.fillCircle(32, 32, 23);
+    g.fillStyle(0xfff3b0, 1);
+    g.fillCircle(24, 24, 6);
+  });
   // 치유사의 빛 구슬 (초록·금빛)
   register('proj_heal', 28, 28, (g) => {
     g.fillStyle(0x3f9e3a, 1);
@@ -547,6 +573,13 @@ const ART = (() => {
     unit_mage: { cx: 0.52, y: 0.03, s: 0.52 },
     unit_scout: { cx: 0.56, y: 0.03, s: 0.50 },
     unit_griffon: { cx: 0.62, y: 0.03, s: 0.66 },
+    unit_shield: { cx: 0.33, y: 0.02, s: 0.50 },
+    unit_healer: { cx: 0.47, y: 0.03, s: 0.52 },
+    unit_frost: { cx: 0.62, y: 0.03, s: 0.50 },
+    unit_charger: { cx: 0.62, y: 0.03, s: 0.55 },
+    unit_kite: { cx: 0.43, y: 0.12, s: 0.52 },
+    unit_turtle: { cx: 0.36, y: 0.30, s: 0.55 },
+    unit_turtle_baby: { cx: 0.33, y: 0.30, s: 0.58 },
   };
   const DEFAULT_FACE = { cx: 0.5, y: 0.03, s: 0.55 };
   const faceOf = (unitKey) => FACE[(UNITS[unitKey] || {}).art] || DEFAULT_FACE;

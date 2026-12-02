@@ -119,7 +119,7 @@ TINT_ALPHA = 0.35   # 반투명 바닥의 불투명도 (0 = 투명, 1 = 꽉 찬 
 
 # 가장자리를 더 넓게 부드럽게 처리할 그림 (원본 픽셀 수). 흰 배경으로 옅어지는 빛 번짐이
 # 불투명한 연한 테두리로 남지 않고, 반투명한 빛으로 바뀐다.
-SOFT_EDGE_BY_KEY = {"proj_ball": 48}
+SOFT_EDGE_BY_KEY = {"proj_ball": 48, "proj_heal": 48, "proj_frost": 40}
 
 
 class Skip(Exception):

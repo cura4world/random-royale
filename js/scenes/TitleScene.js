@@ -114,8 +114,8 @@ class TitleScene extends Phaser.Scene {
     this.refreshName();
     this.nameText.on('pointerup', () => this.askName());
     // 트로피 · 골드 칩
-    this.trophyChip = this.chip(355, y, 0xffd23f, '🏆');
-    this.goldChip = this.chip(520, y, 0xffc93c, '🪙');
+    this.trophyChip = this.chip(355, y, 0xffd23f, 'icon_trophy');
+    this.goldChip = this.chip(520, y, 0xffc93c, 'icon_gold');
     this.refreshChips();
     // 설정
     // 설정 톱니: 그림 문자(⚙️)는 폰마다 폭이 달라 오른쪽 끝에서 잘려 보였다(RR-10) → 직접 그린 톱니 단추
@@ -130,7 +130,8 @@ class TitleScene extends Phaser.Scene {
     g.fillRoundedRect(-70, -26, 140, 52, 26);
     g.lineStyle(3, color, 0.8);
     g.strokeRoundedRect(-70, -26, 140, 52, 26);
-    const i = this.add.text(-48, 0, icon, { fontSize: '28px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+    // 아이콘 그림 (icon_trophy / icon_gold, RR-11)
+    const i = ART.fitHeight(this.add.image(-46, 0, icon), 38);
     const t = this.add.text(12, 0, '0', {
       fontFamily: CONFIG.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
     }).setOrigin(0.5);
@@ -169,13 +170,15 @@ class TitleScene extends Phaser.Scene {
     const top = this.B - 120;
     this.add.rectangle(0, top, WIDTH, SCREEN.BOTTOM - top, 0x161a33, 0.98).setOrigin(0).setDepth(D);
     this.add.rectangle(0, top, WIDTH, 4, 0x0b0e1a, 1).setOrigin(0).setDepth(D);
-    const defs = { cards: ['🃏', '카드'], home: ['⚔️', '전투'], road: ['🏆', '트로피 길'] };
+    const defs = { cards: ['🃏', '카드'], home: ['⚔️', '전투'], road: ['icon_trophy', '트로피 길'] };
     this.tabBtns = {};
     this.TABS.forEach((t, i) => {
       const x = (WIDTH / 3) * (i + 0.5);
       const c = this.add.container(x, top + 60).setDepth(D + 1);
       const g = this.add.graphics();
-      const icon = this.add.text(0, -14, defs[t][0], { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+      const ic = defs[t][0];
+      const icon = ic.startsWith('icon_') ? ART.fitHeight(this.add.image(0, -14, ic), 46) : this.add.text(0, -14, ic, { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+      icon.baseScale = icon.scaleX;
       const label = this.add.text(0, 34, defs[t][1], {
         fontFamily: CONFIG.FONT, fontSize: '24px', fontStyle: 'bold', color: '#c9cfe8', stroke: '#1d1f33', strokeThickness: 4,
       }).setOrigin(0.5);
@@ -233,7 +236,7 @@ class TitleScene extends Phaser.Scene {
         b.g.strokeRoundedRect(-WIDTH / 6 + 10, -52, WIDTH / 3 - 20, 104, 22);
       }
       b.label.setColor(on ? '#ffd23f' : '#9aa3cc');
-      b.icon.setScale(on ? 1.12 : 0.92).setAlpha(on ? 1 : 0.75);
+      b.icon.setScale((b.icon.baseScale || 1) * (on ? 1.12 : 0.92)).setAlpha(on ? 1 : 0.75);
     });
     if (t === 'road' && prev !== 'road') this.scrollRoadToNow();
   }
@@ -749,7 +752,8 @@ class TitleScene extends Phaser.Scene {
       icon = this.add.image(220, 0, UNITS[r.key].art);
       icon.setScale(Math.min(64 / icon.width, 64 / icon.height));
     } else {
-      icon = this.add.text(220, 0, { card: '🃏', arena: '🏟️', title: '👑', gold: '🪙' }[r.type], { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
+      icon = r.type === 'gold' ? ART.fitHeight(this.add.image(220, 0, 'icon_gold'), 52)
+        : this.add.text(220, 0, { card: '🃏', arena: '🏟️', title: '👑' }[r.type], { fontSize: '40px', padding: { x: 8, y: 6 } }).setOrigin(0.5);
     }
     let title = this.roadLabel(r);
     let sub = '';
@@ -1007,8 +1011,7 @@ class TitleScene extends Phaser.Scene {
       const a = i * 2.39996;
       const r = 26 + (i % 3) * 16;
       const coin = this.add.container(x, y).setDepth(6500);
-      coin.add(this.add.circle(0, 0, 15, 0xffc93c).setStrokeStyle(4, 0x8a5a12));
-      coin.add(this.add.circle(-4, -4, 5, 0xfff3b0));
+      coin.add(ART.fitHeight(this.add.image(0, 0, 'icon_gold'), 34));
       coin.setScale(0.2);
       this.tweens.add({ targets: coin, x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, scale: 1, duration: 220, ease: 'Back.easeOut' });
       this.tweens.add({

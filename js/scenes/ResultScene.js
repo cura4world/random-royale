@@ -92,7 +92,8 @@ class ResultScene extends Phaser.Scene {
     box.fillRoundedRect(-230, -18, 460, 64, 32);
     box.lineStyle(3, 0xffd23f, 0.8);
     box.strokeRoundedRect(-230, -18, 460, 64, 32);
-    const tro = this.add.text(-40, 14, `🏆 ${r.before}`, {
+    const troIcon = ART.fitHeight(this.add.image(-118, 14, 'icon_trophy'), 46); // 트로피 그림 (RR-11)
+    const tro = this.add.text(-30, 14, `${r.before}`, {
       fontFamily: CONFIG.FONT, fontSize: '40px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 7,
     }).setOrigin(0.5);
     const sign = r.delta > 0 ? '+' : r.delta < 0 ? '−' : '±';
@@ -108,7 +109,7 @@ class ResultScene extends Phaser.Scene {
       fontFamily: CONFIG.FONT, fontSize: '27px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 5,
     }).setOrigin(0.5).setAlpha(0);
     if (goldText.width > 540) goldText.setScale(540 / goldText.width);
-    panel.add([box, tro, dTxt, goldText]);
+    panel.add([box, troIcon, tro, dTxt, goldText]);
     if (r.delta === 0 && r.result === 'lose') {
       dTxt.setText('지킴!'); // 아레나 문(하한)에서 더 안 떨어짐
     }
@@ -118,9 +119,9 @@ class ResultScene extends Phaser.Scene {
     this.tweens.add({ targets: dTxt, alpha: 1, scale: { from: 1.6, to: 1 }, delay: 450, duration: 260, ease: 'Back.easeOut' });
     this.tweens.add({
       targets: counter, v: r.after, delay: 600, duration: r.delta ? 900 : 1, ease: 'Cubic.easeOut',
-      onUpdate: () => tro.setText(`🏆 ${Math.round(counter.v)}`),
+      onUpdate: () => tro.setText(`${Math.round(counter.v)}`),
       onComplete: () => {
-        tro.setText(`🏆 ${r.after}`);
+        tro.setText(`${r.after}`);
         if (r.delta > 0) this.tweens.add({ targets: tro, scale: { from: 1.25, to: 1 }, duration: 260, ease: 'Back.easeOut' });
       },
     });

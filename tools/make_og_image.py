@@ -107,9 +107,11 @@ def main():
     glow(c, (330, 300, 870, 640), GOLD, 90, 60)
 
     # 양 끝 장식 (정사각형으로 잘리면 안 보여도 되는 것)
-    unit(c, "mage", 150, 600, 250)
-    unit(c, "scout", 1060, 606, 245, flip=True)
-    unit(c, "griffon", 1080, 300, 190, flip=True, shadow=False)
+    # (RR-11) 새 카드도 함께: 왼쪽 바위 거북·마법사, 오른쪽 망치 돌격병, 오른쪽 위 하늘의 연 궁수
+    unit(c, "turtle", 130, 612, 200)
+    unit(c, "mage", 236, 596, 210)
+    unit(c, "charger", 1070, 606, 240, flip=True)
+    unit(c, "kite", 1075, 300, 200, flip=True, shadow=False)
     # 주인공 셋 (가운데 정사각형 안): 거인·궁수 뒤, 검사 앞
     unit(c, "giant", 418, 598, 268)
     unit(c, "archer", 782, 598, 262, flip=True)

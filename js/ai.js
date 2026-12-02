@@ -2,6 +2,8 @@
 //   쉬움: 에너지가 모이면 거의 무작위로 내고, 가끔 다가오는 내 유닛 앞에 맞대응한다.
 //   보통: 상성이 좋은 카드로 맞대응하고, 거인 뒤에 원거리 유닛을 붙여 밀고, 일부러 합체도 노린다.
 // 컴퓨터도 플레이어와 똑같은 규칙(에너지, 놓을 수 있는 구역, 합체)을 따른다.
+// 주문 카드(RR-14): 떼 유닛·뭉친 유닛·원거리 유닛을 노리고, 한 방이면 깨지는 탑을 마무리할 때 쓴다 (spellPlan).
+//   손에 주문이 없으면 난수를 하나도 더 쓰지 않는다 → 주문 없는 판은 예전과 같은 결과.
 // team 을 'player' 로 주면 아래쪽 편에서도 싸울 수 있다 (밸런스 확인용 컴퓨터끼리 대전).
 // 카드 순환: 덱 8장을 섞어 손 4장 + 기다리는 줄 4장. 낸 카드는 줄 맨 뒤로, 줄 맨 앞("다음")이 빈 칸에 들어온다.
 // 플레이어·컴퓨터·자동 대전 봇이 모두 같은 규칙을 쓴다 (섞을 때 Math.random → 고정 씨앗이면 같은 순서)
@@ -63,10 +65,11 @@ class EnemyAI {
     const level = CONFIG.AI.LEVELS[levelKey] || CONFIG.AI.LEVELS[CONFIG.AI.DEFAULT_LEVEL];
     if (!level.SMART_DRAFT) return Phaser.Utils.Array.GetRandom(offer);
     const has = (fn) => deck.some((k) => fn(UNITS[k]));
-    const hitsAir = (d) => d.hitsAir !== undefined ? d.hitsAir : !!d.projectile;
+    const hitsAir = (d) => d.spell ? !!d.spell.air : d.hitsAir !== undefined ? d.hitsAir : !!d.projectile;
     const score = (k) => {
       const d = UNITS[k];
       let s = Math.random() * 0.8;
+      if (d.spell) s -= deck.filter((x) => UNITS[x].spell).length * 0.9;          // 주문은 덱에 한두 장만
       if (!has(hitsAir) && hitsAir(d)) s += 2;                                       // 하늘을 때릴 카드 하나는 꼭
       if (!has((u) => u.targets === 'tower' || u.flying) && (d.targets === 'tower' || d.flying)) s += 1.5; // 탑을 부술 카드
       if (!has((u) => u.cost <= 3) && d.cost <= 3) s += 1;                           // 싼 카드도 하나
@@ -141,9 +144,16 @@ class EnemyAI {
   play(key, x, y) {
     const z = this.zone;
     const m = 30;
-    x = Phaser.Math.Clamp(x, z.x + m, z.x + z.w - m);
-    y = Phaser.Math.Clamp(y, z.y + m, z.y + z.h - m);
-    const u = this.scene.spawnUnit(key, this.team, x, y);
+    if (UNITS[key].spell) {
+      // 주문: 전장 어디든 (강 건너 포함)
+      const L = CONFIG.LAYOUT;
+      x = Phaser.Math.Clamp(x, 10, CONFIG.WIDTH - 10);
+      y = Phaser.Math.Clamp(y, L.ARENA_TOP + 10, L.ARENA_BOTTOM - 10);
+    } else {
+      x = Phaser.Math.Clamp(x, z.x + m, z.x + z.w - m);
+      y = Phaser.Math.Clamp(y, z.y + m, z.y + z.h - m);
+    }
+    const u = this.scene.playCard(key, this.team, x, y);
     if (u) {
       this.energy -= UNITS[key].cost;
       const slot = this.cycle.slotOf(key);
@@ -169,12 +179,78 @@ class EnemyAI {
     return CONFIG.LAYOUT.BRIDGES[lane];
   }
 
+  // 주문을 쓸 곳 고르기. onlyKey 가 있으면 그 주문만. 쓸 만하면 { key, x, y, fromQueue }, 아니면 null
+  //   값 = 맞힐 적 유닛의 에너지 값 × 깎을 체력 비율 (+ 탑 피해). 값 ÷ 주문 에너지 ≥ minValue 일 때 쓴다.
+  //   화살비는 떼(정찰대 등)와 약한 원거리, 불덩이는 뭉친 적·원거리, 회오리는 내 탑 쪽으로 밀고 오는 땅 유닛 무리.
+  spellPlan(onlyKey, minValue) {
+    const lv = this.level;
+    if (Math.random() >= lv.SPELL_SMART) return null;
+    const keys = [...new Set(this.hand.filter((k) => UNITS[k].spell && this.energy >= UNITS[k].cost && (!onlyKey || k === onlyKey)))];
+    if (!keys.length) return null;
+    const foeUnits = this.scene.units.filter((u) => u.alive && u.team === this.foe);
+    const towers = this.scene.towers[this.foe].filter((t) => t.alive);
+    const R = CONFIG.LAYOUT.RIVER_Y;
+    let best = null;
+    for (const key of keys) {
+      const def = UNITS[key];
+      const S = def.spell;
+      const dmg = spellDamage(def, this.scene.levelOf(this.team, key));
+      const lead = S.kind === 'meteor' ? S.delay : S.kind === 'arrows' ? S.time * 0.5 : 0.3; // 맞기까지 걸어갈 시간
+      const cands = foeUnits.filter((u) => S.air || !u.flying).map((u) => ({ x: u.x, y: u.y + this.back * Math.min(45, u.moveSpeed * lead), tower: null }));
+      if (S.towerPct > 0) towers.forEach((t) => cands.push({ x: t.x, y: t.y, tower: t }));
+      for (const c of cands) {
+        let value = 0;
+        let n = 0;
+        for (const u of foeUnits) {
+          if (u.flying && !S.air) continue;
+          const d = Math.hypot(u.x - c.x, u.y - c.y) - u.radius;
+          if (d > S.radius * 0.85) continue;
+          const ud = u.def;
+          const worth = (ud.cost || 1) / (ud.count || 1) * Math.pow(CONFIG.MERGE.POWER, u.tier - 1);
+          n++;
+          if (S.kind === 'whirl') {
+            // 회오리: 내 강 쪽으로 넘어오는(넘어온) 땅 유닛일수록, 큰 유닛·근접 무리를 멈추는 값
+            const near = this.team === 'enemy' ? u.y < R + 120 : u.y > R - 120;
+            value += worth * (near ? 0.55 : 0.25);
+          } else {
+            value += worth * Math.min(1, dmg / Math.max(1, u.hp + (u.shieldHp || 0)));
+          }
+        }
+        if (S.kind === 'whirl' && n < 2) value *= 0.4; // 한 마리 멈추기는 아깝다
+        if (S.towerPct > 0) {
+          for (const t of towers) {
+            const d = Math.hypot(t.x - c.x, t.y - c.y) - t.radius;
+            if (d > S.radius) continue;
+            const td = dmg * S.towerPct;
+            value += td / 120;
+            if (t.hp <= td) value += 8; // 한 방이면 깨지는 탑 (마무리)
+          }
+        }
+        const score = value / def.cost;
+        if (score >= minValue && (!best || score > best.score)) best = { key, x: c.x, y: c.y, score };
+      }
+    }
+    if (!best) return null;
+    if (lv.SPELL_MISS) {
+      // 쉬움: 조준이 조금 빗나간다
+      best.x += Phaser.Math.Between(-lv.SPELL_MISS, lv.SPELL_MISS);
+      best.y += Phaser.Math.Between(-lv.SPELL_MISS, lv.SPELL_MISS);
+    }
+    return { key: best.key, x: best.x, y: best.y, fromQueue: best.key === this.nextKey };
+  }
+
   // 이번에 낼 카드와 자리
   decide() {
     const z = this.zone;
     const lv = this.level;
     const R = CONFIG.LAYOUT.RIVER_Y;
     const affordable = (k) => this.energy >= UNITS[k].cost;
+
+    // 0) 주문 (손에 낼 수 있는 주문이 있을 때만 생각한다)
+    if (this.hand.some((k) => UNITS[k].spell && affordable(k))) {
+      const sp = this.spellPlan(null, lv.SPELL_VALUE);
+      if (sp) return sp;
+    }
 
     // 1) 다가오는 상대 유닛에 맞대응 (내 쪽 강가 너머 150 안까지 온 적): 그 적이 오는 길 앞에
     const threats = this.scene.units.filter((u) => u.alive && u.team === this.foe &&
@@ -186,6 +262,10 @@ class EnemyAI {
       if (Math.random() < lv.COUNTER_CHANCE) {
         const counters = this.hand.filter((k) => (UNITS[k].goodVs || []).includes(t.key) && affordable(k));
         if (counters.length) key = Phaser.Utils.Array.GetRandom(counters);
+      }
+      if (affordable(key) && UNITS[key].spell) {
+        // 맞대응 카드가 주문이면 그 적 자리에
+        return { key, x: t.x, y: t.y, fromQueue: key === this.nextKey };
       }
       if (affordable(key)) {
         const back = UNITS[key].projectile ? 200 : 120; // 원거리는 조금 뒤에서
@@ -210,6 +290,19 @@ class EnemyAI {
 
     // 3) 예정된 카드를 에너지가 모이면 고른 길에 낸다
     const def = UNITS[this.nextKey];
+    if (def.spell) {
+      // 예정 카드가 주문: 쓸 만한 곳이 있을 때만 (기준을 조금 낮춰서). 한동안 없으면 다른 카드로 바꾼다
+      if (this.energy < def.cost) return null;
+      const sp = this.spellPlan(this.nextKey, lv.SPELL_VALUE * 0.7);
+      if (sp) return sp;
+      this.spellWait = (this.spellWait || 0) + 1;
+      if (this.spellWait >= 4) {
+        this.spellWait = 0;
+        const units = this.hand.filter((k) => !UNITS[k].spell);
+        if (units.length) this.nextKey = Phaser.Utils.Array.GetRandom(units);
+      }
+      return null;
+    }
     if (this.energy < Math.min(CONFIG.ENERGY_MAX, def.cost + this.reserve)) return null;
     const lane = this.chooseLane();
     this.lastLane = lane;

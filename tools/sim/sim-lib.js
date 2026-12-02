@@ -40,6 +40,19 @@
       this.energy = Math.min(CONFIG.ENERGY_MAX, this.energy + CONFIG.ENERGY_PER_SECOND * this.s.energyRate() * dt);
       this.wait -= dt;
       if (this.wait > 0 || this.energy < UNITS[this.next].cost) return;
+      if (UNITS[this.next].spell) {
+        // 주문 (RR-14): 아무 적 유닛 자리에 (없으면 아무 상대 탑에) — 초보처럼 무작위로
+        const foe = this.team === 'player' ? 'enemy' : 'player';
+        const us = this.s.units.filter((u) => u.alive && u.team === foe);
+        const tg = us.length ? Phaser.Utils.Array.GetRandom(us) : Phaser.Utils.Array.GetRandom(this.s.towers[foe].filter((t) => t.alive));
+        if (tg && this.s.castSpell(this.next, this.team, tg.x, tg.y)) {
+          this.energy -= UNITS[this.next].cost;
+          this.cycle.play(this.cycle.slotOf(this.next));
+          this.next = Phaser.Utils.Array.GetRandom(this.cycle.hand);
+          this.wait = 1 + Math.random() * 2;
+        }
+        return;
+      }
       const z = this.team === 'player' ? CONFIG.LAYOUT.PLAYER_ZONE : CONFIG.LAYOUT.ENEMY_ZONE;
       const x = Phaser.Math.Between(z.x + 40, z.x + z.w - 40);
       const y = Phaser.Math.Between(z.y + 40, z.y + z.h - 40);
@@ -115,9 +128,16 @@
         if (u) spawned[t][k] = (spawned[t][k] || 0) + 1;
         return u;
       };
+      const origCast = b.castSpell; // 주문을 낸 횟수도 같이 센다 (RR-14)
+      b.castSpell = function (k, t, x, y) {
+        const sp = origCast.call(this, k, t, x, y);
+        if (sp) spawned[t][k] = (spawned[t][k] || 0) + 1;
+        return sp;
+      };
       let steps = 0;
       while (b.phase === 'playing' && steps < 5000) { pa.update(0.05); b.update(0, 50); steps++; }
       b.spawnUnit = origSpawn;
+      b.castSpell = origCast;
       const r = b.lastResult || { result: 'draw', reason: 'steps' };
       const left = b.units.filter((u) => u.alive);
       const sig = fnv(JSON.stringify(left.map((u) => [u.key, u.team, u.tier, u.x.toFixed(4), u.y.toFixed(4), +u.hp.toFixed(4)])));

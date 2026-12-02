@@ -61,22 +61,25 @@ const CONFIG = {
   //   PUSH           거인을 낸 뒤 원거리 유닛을 뒤에 붙여 함께 밀기
   //   SMART_DRAFT    카드 고르기에서 역할(하늘 공격, 탑 공격 등)을 생각해서 고르기
   //   LANE_SMART     공격할 길(왼쪽·오른쪽 다리)을 상대 날개 탑 체력을 보고 고를 확률 (아니면 무작위 길)
+  //   SPELL_SMART    주문 카드(RR-14)를 노려 쓸 확률(생각할 때마다). 낮으면 떼·뭉친 적을 덜 보고, 조준도 조금 빗나간다
+  //   SPELL_VALUE    주문을 쓸 만하다고 보는 기준 (맞힐 적의 에너지 값 ÷ 주문 에너지). 낮을수록 아끼지 않고 쓴다
+  //   SPELL_MISS     주문 조준이 빗나가는 최대 거리 (쉬움만)
   AI: {
     THINK_INTERVAL: 0.6,     // 몇 초마다 생각할지
     DEFAULT_LEVEL: 'easy',
     LEVELS: {
       easy: {
         label: '쉬움', MIN_GAP: 2.3, EXTRA_GAP: 1.8, REACT_CHANCE: 0.55,
-        COUNTER_CHANCE: 0.45, MERGE_CHANCE: 0.1, PUSH: false, SMART_DRAFT: false, LANE_SMART: 0.5,
+        COUNTER_CHANCE: 0.45, MERGE_CHANCE: 0.1, PUSH: false, SMART_DRAFT: false, LANE_SMART: 0.5, SPELL_SMART: 0.45, SPELL_VALUE: 0.8, SPELL_MISS: 30,
       },
       normal: {
         label: '보통', MIN_GAP: 2.2, EXTRA_GAP: 1.6, REACT_CHANCE: 0.7,
-        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.8,
+        COUNTER_CHANCE: 0.85, MERGE_CHANCE: 0.35, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.8, SPELL_SMART: 0.8, SPELL_VALUE: 1.0, SPELL_MISS: 0,
       },
       // 어려움 (RR-12): 트로피 900부터 로비 "전투"의 컴퓨터, 연습에서도 고를 수 있다. 맞대응·상성·길 판단·에너지 운용을 보통보다 강하게
       hard: {
         label: '어려움', MIN_GAP: 1.7, EXTRA_GAP: 1.1, REACT_CHANCE: 0.85,
-        COUNTER_CHANCE: 0.95, MERGE_CHANCE: 0.45, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.95,
+        COUNTER_CHANCE: 0.95, MERGE_CHANCE: 0.45, PUSH: true, SMART_DRAFT: true, LANE_SMART: 0.95, SPELL_SMART: 0.95, SPELL_VALUE: 0.9, SPELL_MISS: 0,
       },
     },
   },

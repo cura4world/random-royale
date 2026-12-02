@@ -18,6 +18,45 @@ function goScene(scene, key, data, stop = []) {
   setTimeout(go, 500); // 혹시 화면 효과가 안 끝나도 넘어가게
 }
 
+// ---------------- 공용 그리기 (RR-12: 창·판 모양을 한 곳에서) ----------------
+// 창(패널): 아래 그림자 → 남색 테두리 → 두 톤 바탕(위가 조금 밝음) → 안쪽 가는 금색 줄 → 네 모서리 금색 마름모.
+//   g = graphics, (x, y) 왼쪽 위, w·h 크기. opts: fill 바탕색, edge 바깥 테두리색, gold 안쪽 줄 색(null 이면 없음), r 둥근 정도, shadow 그림자
+const UI_STYLE = { r: 30, fill: 0x1d2140, edge: 0x1d1f33, line: 0x3b4270, gold: 0xffd23f, goldAlpha: 0.55, shadow: 0.35 };
+function shade(col, k) {
+  const c = Phaser.Display.Color.IntegerToColor(col);
+  const f = (v) => Math.max(0, Math.min(255, Math.round(k >= 0 ? v + (255 - v) * k : v * (1 + k))));
+  return Phaser.Display.Color.GetColor(f(c.red), f(c.green), f(c.blue));
+}
+function drawPanel(g, x, y, w, h, opts = {}) {
+  const o = { ...UI_STYLE, ...opts };
+  const r = o.r;
+  if (o.shadow) {
+    g.fillStyle(0x000000, o.shadow);
+    g.fillRoundedRect(x + 4, y + 10, w, h, r);
+  }
+  g.fillStyle(o.edge, 1);
+  g.fillRoundedRect(x - 5, y - 5, w + 10, h + 10, r + 4);
+  g.fillStyle(o.fill, 1);
+  g.fillRoundedRect(x, y, w, h, r);
+  // 위쪽 절반을 조금 밝게 (빛을 받는 느낌)
+  g.fillStyle(shade(o.fill, 0.07), 1);
+  g.fillRoundedRect(x, y, w, Math.min(h * 0.45, 220), { tl: r, tr: r, bl: 0, br: 0 });
+  g.lineStyle(3, o.line, 1);
+  g.strokeRoundedRect(x, y, w, h, r);
+  if (o.gold !== null) {
+    const ins = 9;
+    g.lineStyle(2, o.gold, o.goldAlpha);
+    g.strokeRoundedRect(x + ins, y + ins, w - ins * 2, h - ins * 2, Math.max(6, r - ins));
+    // 모서리 마름모
+    g.fillStyle(o.gold, 0.9);
+    const d = 7;
+    for (const [cx, cy] of [[x + ins + 12, y + ins + 12], [x + w - ins - 12, y + ins + 12], [x + ins + 12, y + h - ins - 12], [x + w - ins - 12, y + h - ins - 12]]) {
+      g.fillPoints([{ x: cx, y: cy - d }, { x: cx + d, y: cy }, { x: cx, y: cy + d }, { x: cx - d, y: cy }], true);
+    }
+  }
+  return g;
+}
+
 // 묻는 창 (예: "정말 나갈까요?"). cancelLabel 이 없으면 확인 버튼 하나만.
 function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = '취소', okColor = 0xe0524d, onOk, onCancel }) {
   const { WIDTH, HEIGHT } = CONFIG;
@@ -26,10 +65,7 @@ function confirmBox(scene, { title, sub = '', okLabel = '확인', cancelLabel = 
   const c = scene.add.container(0, 0).setDepth(depth);
   const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
   const g = scene.add.graphics();
-  g.fillStyle(0x1d2140, 1);
-  g.fillRoundedRect(70, y - 190, WIDTH - 140, 360, 30);
-  g.lineStyle(5, 0x3b4270, 1);
-  g.strokeRoundedRect(70, y - 190, WIDTH - 140, 360, 30);
+  drawPanel(g, 70, y - 190, WIDTH - 140, 360);
   const t1 = scene.add.text(WIDTH / 2, y - 120, title, {
     fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8, align: 'center',
   }).setOrigin(0.5);
@@ -275,10 +311,7 @@ function panelBox(scene, { w = 620, h = 800, title = '', depth = 6000, onClose, 
   const c = scene.add.container(0, 0).setDepth(depth);
   const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.72).setOrigin(0).setInteractive();
   const g = scene.add.graphics();
-  g.fillStyle(color, 1);
-  g.fillRoundedRect(WIDTH / 2 - w / 2, top, w, h, 30);
-  g.lineStyle(5, line, 1);
-  g.strokeRoundedRect(WIDTH / 2 - w / 2, top, w, h, 30);
+  drawPanel(g, WIDTH / 2 - w / 2, top, w, h, { fill: color, line });
   // 창 안을 누르면 바탕 누름(닫기)으로 새지 않게
   const body = scene.add.rectangle(WIDTH / 2, HEIGHT / 2, w, h, 0x000000, 0).setInteractive();
   c.add([dim, g, body]);
@@ -318,10 +351,7 @@ function textInputBox(scene, { title, sub = '', placeholder = '', value = '', ma
   const c = scene.add.container(0, 0).setDepth(depth);
   const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
   const g = scene.add.graphics();
-  g.fillStyle(0x1d2140, 1);
-  g.fillRoundedRect(50, y - 240, WIDTH - 100, 450, 30);
-  g.lineStyle(5, 0xffd23f, 1);
-  g.strokeRoundedRect(50, y - 240, WIDTH - 100, 450, 30);
+  drawPanel(g, 50, y - 240, WIDTH - 100, 450, { line: 0xffd23f, goldAlpha: 0.35 });
   const t1 = scene.add.text(WIDTH / 2, y - 185, title, {
     fontFamily: CONFIG.FONT, fontSize: '42px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
   }).setOrigin(0.5);

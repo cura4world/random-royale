@@ -67,10 +67,7 @@ const PROFILE = (() => {
     const c = scene.add.container(0, 0).setDepth(depth);
     const dim = scene.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x0b0e1a, 0.78).setOrigin(0).setInteractive();
     const g = scene.add.graphics();
-    g.fillStyle(0x1d2140, 1);
-    g.fillRoundedRect(60, y - 230, WIDTH - 120, 430, 30);
-    g.lineStyle(5, 0xffd23f, 1);
-    g.strokeRoundedRect(60, y - 230, WIDTH - 120, 430, 30);
+    drawPanel(g, 60, y - 230, WIDTH - 120, 430, { line: 0xffd23f, goldAlpha: 0.35 });
     const t1 = scene.add.text(WIDTH / 2, y - 175, title, {
       fontFamily: CONFIG.FONT, fontSize: '44px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,
     }).setOrigin(0.5);

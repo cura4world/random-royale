@@ -39,10 +39,7 @@ class ResultScene extends Phaser.Scene {
     const solo = !data.duel && data.result !== 'void';
     const panel = this.add.container(WIDTH / 2, HEIGHT / 2 - 40);
     const g = this.add.graphics();
-    g.fillStyle(0x1d1f33, 1);
-    g.fillRoundedRect(-300, -300, 600, 720, 36);
-    g.fillStyle(look.panel, 1);
-    g.fillRoundedRect(-290, -290, 580, 700, 30);
+    drawPanel(g, -290, -290, 580, 700, { fill: look.panel, r: 32, line: shade(look.panel, -0.3) });
     const title = this.add.text(0, solo ? -205 : -190, look.title, {
       fontFamily: CONFIG.FONT, fontSize: '110px', fontStyle: 'bold', color: look.color, stroke: '#1d1f33', strokeThickness: 14,
     }).setOrigin(0.5);

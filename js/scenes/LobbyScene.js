@@ -124,10 +124,7 @@ class LobbyScene extends Phaser.Scene {
     this.clear();
     this.text(250, '방 코드', 30, '#c9cfe8', true);
     const g = this.add.graphics();
-    g.fillStyle(0x0f1328, 1);
-    g.fillRoundedRect(CONFIG.WIDTH / 2 - 250, 290, 500, 140, 24);
-    g.lineStyle(5, 0xffd23f, 1);
-    g.strokeRoundedRect(CONFIG.WIDTH / 2 - 250, 290, 500, 140, 24);
+    drawPanel(g, CONFIG.WIDTH / 2 - 250, 290, 500, 140, { fill: 0x0f1328, r: 24, line: 0xffd23f, gold: null, shadow: 0.25 });
     this.panel.add(g);
     this.text(360, code.split('').join(' '), 88, '#ffd23f', true);
     this.text(475, '친구에게 이 코드를 알려 주세요', 28, '#e8ebff');

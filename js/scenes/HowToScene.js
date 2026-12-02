@@ -10,10 +10,7 @@ class HowToScene extends Phaser.Scene {
     this.add.rectangle(0, SCREEN.TOP, WIDTH, SCREEN.H, 0x000000, 0.72).setOrigin(0).setInteractive(); // 뒤 화면 터치 막기
 
     const g = this.add.graphics();
-    g.fillStyle(0x1d1f33, 1);
-    g.fillRoundedRect(30, 120, WIDTH - 60, 1040, 36);
-    g.fillStyle(0x262c52, 1);
-    g.fillRoundedRect(40, 130, WIDTH - 80, 1020, 30);
+    drawPanel(g, 40, 130, WIDTH - 80, 1020, { fill: 0x262c52 });
 
     this.pageTitle = this.add.text(WIDTH / 2, 210, '', {
       fontFamily: CONFIG.FONT, fontSize: '52px', fontStyle: 'bold', color: '#ffd23f', stroke: '#1d1f33', strokeThickness: 8,

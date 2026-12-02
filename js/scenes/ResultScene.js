@@ -113,16 +113,26 @@ class ResultScene extends Phaser.Scene {
 
     // 숫자 굴리기 (0.5초 뒤 0.9초 동안)
     const counter = { v: r.before };
-    this.tweens.add({ targets: dTxt, alpha: 1, scale: { from: 1.6, to: 1 }, delay: 450, duration: 260, ease: 'Back.easeOut' });
+    let lastShown = r.before;
+    this.tweens.add({ targets: dTxt, alpha: 1, scale: { from: 1.6, to: 1 }, delay: 450, duration: 260, ease: 'Back.easeOut', onStart: () => { if (r.delta) SOUND.play(this, 'tick'); } });
     this.tweens.add({
       targets: counter, v: r.after, delay: 600, duration: r.delta ? 900 : 1, ease: 'Cubic.easeOut',
-      onUpdate: () => tro.setText(`${Math.round(counter.v)}`),
+      onUpdate: () => {
+        const v = Math.round(counter.v);
+        tro.setText(`${v}`);
+        // 숫자가 5씩 넘어갈 때마다 작은 째깍 (굴러가는 느낌, 소리 간격은 sound.js 가 막아 줌)
+        if (Math.floor(v / 5) !== Math.floor(lastShown / 5)) SOUND.play(this, 'tick', 0.5);
+        lastShown = v;
+      },
       onComplete: () => {
         tro.setText(`${r.after}`);
-        if (r.delta > 0) this.tweens.add({ targets: tro, scale: { from: 1.25, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+        if (r.delta > 0) {
+          this.tweens.add({ targets: [tro, troIcon], scale: { from: 1.25, to: 1 }, duration: 260, ease: 'Back.easeOut' });
+          SOUND.play(this, 'coin', 0.8);
+        }
       },
     });
-    this.tweens.add({ targets: goldText, alpha: 1, y: { from: 96, to: 76 }, delay: 1150, duration: 260, ease: 'Quad.easeOut' });
+    this.tweens.add({ targets: goldText, alpha: 1, y: { from: 96, to: 76 }, delay: 1150, duration: 260, ease: 'Quad.easeOut', onStart: () => SOUND.play(this, 'coin') });
     // 새 아레나·새 카드: 창 위쪽 테두리에 걸친 띠 (자세한 화면은 로비에서)
     if (r.arenaUp || r.newCards.length) {
       const news = this.add.text(0, -300, r.arenaUp ? `✨ 아레나 ${r.arenaUp} 도착!` : '✨ 새 카드 열림!', {

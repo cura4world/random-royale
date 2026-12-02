@@ -313,19 +313,39 @@ class TitleScene extends Phaser.Scene {
     const bar = this.add.graphics();
     bar.fillStyle(0x0b0e1a, 0.85);
     bar.fillRoundedRect(barX - 4, barY - 24, barW + 8, 48, 24);
-    if (next) {
-      const prevAt = [...CONFIG.ROAD].reverse().find((r) => r.at <= P.trophies);
-      const from = prevAt ? prevAt.at : 0;
-      const k = Phaser.Math.Clamp((P.trophies - from) / Math.max(1, next.at - from), 0, 1);
-      bar.fillStyle(0xffb020, 1);
-      if (k > 0) bar.fillRoundedRect(barX, barY - 20, Math.max(40, barW * k), 40, 20);
-    }
-    const label = next ? `🏆 ${P.trophies} / ${next.at}  ·  다음: ${this.roadLabel(next)}` : `🏆 ${P.trophies} · 트로피 길을 모두 지났어요!`;
-    const barText = this.add.text(WIDTH / 2, barY, label, {
+    const barFill = this.add.graphics();
+    const prevAt = [...CONFIG.ROAD].reverse().find((r) => r.at <= P.trophies);
+    const fromAt = prevAt ? prevAt.at : 0;
+    const labelOf = (t) => (next ? `🏆 ${t} / ${next.at}  ·  다음: ${this.roadLabel(next)}` : `🏆 ${t} · 트로피 길을 모두 지났어요!`);
+    const barText = this.add.text(WIDTH / 2, barY, labelOf(P.trophies), {
       fontFamily: CONFIG.FONT, fontSize: '25px', fontStyle: 'bold', color: '#ffffff', stroke: '#1d1f33', strokeThickness: 5,
     }).setOrigin(0.5);
-    if (barText.width > barW - 20) barText.setScale((barW - 20) / barText.width);
-    page.add([bar, barText]);
+    const fitText = () => barText.setScale(barText.width > barW - 20 ? (barW - 20) / barText.width : 1);
+    fitText();
+    const drawFill = (t) => {
+      barFill.clear();
+      if (!next) return;
+      const k = Phaser.Math.Clamp((t - fromAt) / Math.max(1, next.at - fromAt), 0, 1);
+      barFill.fillStyle(0xffb020, 1);
+      if (k > 0) barFill.fillRoundedRect(barX, barY - 20, Math.max(40, barW * k), 40, 20);
+      barFill.fillStyle(0xffffff, 0.22);
+      if (k > 0) barFill.fillRoundedRect(barX + 6, barY - 16, Math.max(28, barW * k - 12), 9, 4);
+    };
+    // 진행 바 차오르기 (RR-12): 지난번 로비에서 본 트로피 → 지금 트로피 (같은 칸 안에서 올랐을 때만)
+    const seen = SETTINGS.get('seenTrophies', P.trophies);
+    const start = seen < P.trophies && seen >= fromAt ? seen : P.trophies;
+    drawFill(start);
+    if (start < P.trophies) {
+      const roll = { t: start };
+      barText.setText(labelOf(start));
+      this.tweens.add({
+        targets: roll, t: P.trophies, delay: 500, duration: 900, ease: 'Cubic.easeOut',
+        onUpdate: () => { drawFill(roll.t); barText.setText(labelOf(Math.round(roll.t))); fitText(); },
+        onComplete: () => { drawFill(P.trophies); barText.setText(labelOf(P.trophies)); fitText(); SOUND.play(this, 'coin', 0.6); },
+      });
+    }
+    SETTINGS.set('seenTrophies', P.trophies);
+    page.add([bar, barFill, barText]);
 
     // 버튼
     page.add(createButton(this, WIDTH / 2, dy(0.6) + 700, 480, 130, '전투', () => this.startBattle(), 0xf0a81c));
